@@ -18,6 +18,7 @@ const starterPaths = __TINYDEL_STARTER_IDS__.map((id) => `/tiles/${id}.json`);
 const cacheName = __TINYDEL_STARTER_CACHE__;
 const isDelhiResource = (path: string) => /^(?:\/?data\/[^/]+\.json$|\/?tiles\/(?:index|starter)\.json$|\/?assets\/(?:HudOverlay-|three-).+\.js$)/.test(path);
 const isRegionalModule = (path: string) => /^\/?assets\/RegionalCityEngine-.+\.js$/.test(path);
+const isLocaleModule = (path: string) => /^\/?assets\/locale-(?:hi|bn)-.+\.js$/.test(path);
 const manifest = self.__WB_MANIFEST;
 const entryPath = (entry: string | PrecacheEntry) => typeof entry === "string" ? entry : entry.url;
 const delhiFiles = manifest.filter((entry) => isDelhiResource(entryPath(entry)));
@@ -28,7 +29,7 @@ const delhiCache = `miniature-delhi-${(delhiRevision >>> 0).toString(16)}`;
 void self.skipWaiting();
 clientsClaim();
 cleanupOutdatedCaches();
-precacheAndRoute(manifest.filter((entry) => !isDelhiResource(entryPath(entry)) && !isRegionalModule(entryPath(entry))));
+precacheAndRoute(manifest.filter((entry) => !isDelhiResource(entryPath(entry)) && !isRegionalModule(entryPath(entry)) && !isLocaleModule(entryPath(entry))));
 self.addEventListener("activate", (event) => {
   event.waitUntil(caches.keys().then((keys) => Promise.all(keys
     .filter((name) => name.startsWith("miniature-delhi-") && name !== delhiCache)
@@ -48,6 +49,10 @@ registerRoute(({ url, sameOrigin }) => sameOrigin && isDelhiResource(url.pathnam
 registerRoute(({ url, sameOrigin }) => sameOrigin && isRegionalModule(url.pathname), new CacheFirst({
   cacheName: "miniature-regional-code", matchOptions: staticMatch,
   plugins: [new ExpirationPlugin({ maxEntries: 6 })],
+}));
+registerRoute(({ url, sameOrigin }) => sameOrigin && isLocaleModule(url.pathname), new CacheFirst({
+  cacheName: "miniature-locale-code", matchOptions: staticMatch,
+  plugins: [new ExpirationPlugin({ maxEntries: 4 })],
 }));
 registerRoute(
   ({ url, sameOrigin }) => sameOrigin && starterPaths.includes(url.pathname),

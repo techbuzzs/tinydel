@@ -1,3 +1,4 @@
+import { useLocale } from "../lib/locale";
 import { useEffect, useRef, useState } from "react";
 import { Grip, X } from "lucide-react";
 import { places, type Place } from "../data/city";
@@ -8,6 +9,7 @@ export function Minimap({ centre, visible, onVisit, onClose }: {
   onVisit: (place: Place) => void;
   onClose: () => void;
 }) {
+  const { t } = useLocale();
   const panel = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number } | undefined>(undefined);
   const [point, setPoint] = useState<{ left: number; top: number }>();
@@ -31,11 +33,11 @@ export function Minimap({ centre, visible, onVisit, onClose }: {
   }, []);
 
   return (
-    <div ref={panel} id="delhi-minimap" hidden={!visible} className="minimap glass" role="region" aria-label="Delhi overview map"
+    <div ref={panel} id="delhi-minimap" hidden={!visible} className="minimap glass" role="region" aria-label={t("Delhi overview map")}
       style={point ? { ...point, right: "auto", bottom: "auto" } : undefined}>
       <div className="minimap-header">
         <span>N ↑</span>
-        <button type="button" className="minimap-grip" aria-label="Move minimap" title="Drag or use arrow keys"
+        <button type="button" className="minimap-grip" aria-label={t("Move minimap")} title={t("Drag or use arrow keys")}
           onPointerDown={(event) => {
             if (event.button !== 0 || !panel.current) return;
             const { left, top } = panel.current.getBoundingClientRect();
@@ -59,14 +61,14 @@ export function Minimap({ centre, visible, onVisit, onClose }: {
           }}>
           <Grip size={16} aria-hidden="true" />
         </button>
-        <button type="button" aria-label="Hide minimap" title="Hide minimap" onClick={onClose}>
+        <button type="button" aria-label={t("Hide minimap")} title={t("Hide minimap")} onClick={onClose}>
           <X size={16} aria-hidden="true" />
         </button>
       </div>
-      <svg viewBox="0 0 180 125" role="group" aria-label="Landmarks">
+      <svg viewBox="0 0 180 125" role="group" aria-label={t("Landmarks")}>
         <path d="M98 0 Q70 30 108 65 T132 125" fill="none" stroke="#75a9b1" strokeWidth="8" />
         {places.map((item) => (
-          <g key={item.name} role="button" tabIndex={0} aria-label={"Visit " + item.name}
+          <g key={item.name} role="button" tabIndex={0} aria-label={t("Visit {place}", { place: t(item.name) })}
             onClick={() => onVisit(item)} onKeyDown={(event) => {
               if (event.key !== "Enter" && event.key !== " ") return;
               event.preventDefault();
@@ -79,7 +81,7 @@ export function Minimap({ centre, visible, onVisit, onClose }: {
         <circle className="minimap-centre" cx={(centre[0] - 77.03) * 470} cy={(28.74 - centre[1]) * 430}
           r="8" fill="none" stroke="#d67b45" strokeWidth="2" />
       </svg>
-      <span>Delhi NCR</span>
+      <span>{t("Delhi NCR")}</span>
     </div>
   );
 }

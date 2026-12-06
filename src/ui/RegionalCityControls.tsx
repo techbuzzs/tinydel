@@ -1,3 +1,4 @@
+import { useLocale } from "../lib/locale";
 import { Building2, BusFront, Plane, TrainFront, TramFront } from "lucide-react";
 import { useState } from "react";
 import { regionalPoint, regionalScenes, type RegionalCity, type RegionalLayer, type RegionalRoute } from "../lib/regionalScene";
@@ -21,6 +22,7 @@ export function RegionalCityControls({ city, layer, setLayer, routes, flights, f
   flights: ReturnType<typeof useFlightFeed>;
   focus: (x: number, y: number, zoom: number, name: string) => void;
 }) {
+  const { t } = useLocale();
   const modeRoutes = routes.filter((route) => route.mode === layer);
   const [routeId, setRouteId] = useState<number>();
   const [flightId, setFlightId] = useState("");
@@ -28,16 +30,16 @@ export function RegionalCityControls({ city, layer, setLayer, routes, flights, f
   const { flightFeed, airport, airportName, schedules } = regionalScenes[city];
   const published = route && schedules?.[route.mode];
   const available = new Set<RegionalLayer>(["city", flightFeed ? "flights" : "airport", ...routes.map(({ mode }) => mode)]);
-  const cityName = cities[city].name;
+  const cityName = t(cities[city].name);
   const inRegion = (plane: { lon: number; lat: number }) => regionalPoint(city, plane.lon, plane.lat).every((x) => Math.abs(x) < 52000);
   const aircraft = flights.visible.filter(inRegion);
   const fresh = flights.fresh.filter(inRegion).length;
   const flight = aircraft.find((item) => item.id === flightId);
   const publishedMetro = city === "pune" && route && [13917123, 13916710].includes(route.id);
   const flyItaly = (flights.feed.flightProvider ?? aircraft[0]?.source) === "FlyItalyADSB";
-  const status = fresh ? `${fresh} live · ${flights.feed.flightProvider ?? "ADS-B"}` : aircraft.length
-    ? "Estimated positions · awaiting fresh ADS-B reports"
-    : flights.feed.source === "unavailable" ? "Live ADS-B unavailable" : "Awaiting fresh ADS-B reports";
+  const status = fresh ? t("{count} live · {provider}", { count: fresh, provider: flights.feed.flightProvider ?? "ADS-B" }) : aircraft.length
+    ? t("Estimated positions · awaiting fresh ADS-B reports")
+    : flights.feed.source === "unavailable" ? t("Live ADS-B unavailable") : t("Awaiting fresh ADS-B reports");
   const credit = flyItaly ? <a href="https://flyitalyadsb.com/" target="_blank" rel="noreferrer">FlyItalyADSB · CC BY-SA 4.0</a>
     : <a href="https://www.adsb.lol/docs/open-data/api" target="_blank" rel="noreferrer">ADS-B coverage and credits</a>;
 
@@ -47,7 +49,7 @@ export function RegionalCityControls({ city, layer, setLayer, routes, flights, f
     if (stop) focus(stop[1], stop[2], 2.4, stop[0]);
   }
 
-  return <section className="regional-controls glass" aria-label={`${cityName} 3D layers`}>
+  return <section className="regional-controls glass" aria-label={t("{city} 3D layers", { city: cityName })}>
     <div className="regional-modes">
       {modes.filter(({ id }) => available.has(id)).map(({ id, label, Icon }) => <button key={id} type="button" aria-pressed={layer === id}
         onClick={() => {
@@ -56,44 +58,44 @@ export function RegionalCityControls({ city, layer, setLayer, routes, flights, f
             const item = routes.find((entry) => entry.mode === id);
             if (item) openRoute(item);
           } else if (id === "flights" || id === "airport") focus(...regionalPoint(city, ...airport), flightFeed ? 0.7 : 4, airportName);
-        }} title={label}><Icon size={17} aria-hidden="true" /><span>{label}</span></button>)}
+        }} title={t(label)}><Icon size={17} aria-hidden="true" /><span>{t(label)}</span></button>)}
     </div>
     {route && <>
       <div className="regional-selects">
-        <select aria-label={`${cityName} route`} value={route.id} onChange={(event) => {
+        <select aria-label={t("{city} route", { city: cityName })} value={route.id} onChange={(event) => {
           const next = modeRoutes.find((entry) => entry.id === Number(event.target.value));
           if (next) openRoute(next);
         }}>
-          {modeRoutes.map((entry) => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+          {modeRoutes.map((entry) => <option key={entry.id} value={entry.id}>{t(entry.name)}</option>)}
         </select>
-        <select aria-label={`${cityName} stop`} value="" onChange={(event) => {
+        <select aria-label={t("{city} stop", { city: cityName })} value="" onChange={(event) => {
           const stop = route.stops[Number(event.target.value)];
           if (stop) focus(stop[1], stop[2], 6.2, stop[0]);
         }}>
-          <option value="" disabled>Find a station</option>
-          {route.stops.map(([name, x, z], index) => <option key={`${name}:${x}:${z}`} value={index}>{name}</option>)}
+          <option value="" disabled>{t("Find a station")}</option>
+          {route.stops.map(([name, x, z], index) => <option key={`${name}:${x}:${z}`} value={index}>{t(name)}</option>)}
         </select>
       </div>
-      <p>{route.mode === "bus" ? "Simulated buses · mapped corridor" : route.mode === "tram" ? "Simulated trams · check local service" : "Simulated trains"}{route.level === "underground" || route.underground?.length ? " · Underground alignment shown at surface" : ""}</p>
-      {published && <p><a href={published.url} target="_blank" rel="noreferrer">{published.label}</a></p>}
+      <p>{t(route.mode === "bus" ? "Simulated buses · mapped corridor" : route.mode === "tram" ? "Simulated trams · check local service" : "Simulated trains")}{route.level === "underground" || route.underground?.length ? " · " + t("Underground alignment shown at surface") : ""}</p>
+      {published && <p><a href={published.url} target="_blank" rel="noreferrer">{t(published.label)}</a></p>}
       {city === "pune" && <p>{route.mode === "rail" ? (
-        <><a href="https://cr.indianrailways.gov.in/offerings/schemes-and-services/preview/1123" target="_blank" rel="noreferrer">Pune local timetables</a>
+        <><a href="https://cr.indianrailways.gov.in/offerings/schemes-and-services/preview/1123" target="_blank" rel="noreferrer">{t("Pune local timetables")}</a>
           {route.name.includes("12128") && <> · <a href={erailTrainUrl("12128")} target="_blank" rel="noreferrer">12128 running status</a></>}</>
-      ) : route.name.startsWith("Pink") ? <a href="https://www.pmrda.gov.in/en/pune-metro-line-3/maan-hinjawadi-shivajinagar-metro-line/" target="_blank" rel="noreferrer">Pink Line alignment · phased service</a>
-        : <a href="https://www.punemetrorail.org/time-table?lang=en-US" target="_blank" rel="noreferrer">Maha Metro published timetable</a>}</p>}
-      {publishedMetro && <p>Published service 06:00–23:00 IST · every 6 min at peak, 10 min off-peak</p>}
+      ) : route.name.startsWith("Pink") ? <a href="https://www.pmrda.gov.in/en/pune-metro-line-3/maan-hinjawadi-shivajinagar-metro-line/" target="_blank" rel="noreferrer">{t("Pink Line alignment · phased service")}</a>
+        : <a href="https://www.punemetrorail.org/time-table?lang=en-US" target="_blank" rel="noreferrer">{t("Maha Metro published timetable")}</a>}</p>}
+      {publishedMetro && <p>{t("Published service 06:00–23:00 IST · every 6 min at peak, 10 min off-peak")}</p>}
     </>}
-    {layer === "tram" && <p><a href="https://transport.wb.gov.in/about-us/department-at-a-glance/corporation/wbtc/ctc/" target="_blank" rel="noreferrer">West Bengal Transport Corporation</a></p>}
-    {layer === "city" && <p>{available.has("bus") ? "Simulated buses and trains" : available.has("tram") ? "Simulated metro, trains and trams" : "Simulated metro and trains"}</p>}
-    {layer === "airport" && <p>{airportName} · mapped runway · Live aircraft coverage unverified</p>}
+    {layer === "tram" && <p><a href="https://transport.wb.gov.in/about-us/department-at-a-glance/corporation/wbtc/ctc/" target="_blank" rel="noreferrer">{t("West Bengal Transport Corporation")}</a></p>}
+    {layer === "city" && <p>{t(available.has("bus") ? "Simulated buses and trains" : available.has("tram") ? "Simulated metro, trains and trams" : "Simulated metro and trains")}</p>}
+    {layer === "airport" && <p>{t(airportName)} · {t("Mapped runway")} · {t("Live aircraft coverage unverified")}</p>}
     {layer === "flights" && <>
-      {aircraft.length > 0 && <select aria-label={`Live ${cityName} aircraft`} value={flight?.id ?? ""} onChange={(event) => {
+      {aircraft.length > 0 && <select aria-label={t("Live {city} aircraft", { city: cityName })} value={flight?.id ?? ""} onChange={(event) => {
         const plane = aircraft.find((item) => item.id === event.target.value);
         if (!plane) return;
         setFlightId(plane.id);
         focus(...regionalPoint(city, plane.lon, plane.lat), 0.85, plane.callsign);
       }}>
-        <option value="" disabled>Find a flight</option>
+        <option value="" disabled>{t("Find a flight")}</option>
         {aircraft.map((plane) => <option key={plane.id} value={plane.id}>{plane.callsign}{flights.now - plane.observedAt >= freshFlightMs ? " · estimated" : ""}</option>)}
       </select>}
       <p role="status">{status}{flight ? ` · ${Math.round(flight.altitude)} m · report ${Math.max(0, Math.floor((flights.now - flight.observedAt) / 1000))} s ago` : ""}</p>

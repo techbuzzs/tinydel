@@ -86,14 +86,14 @@ export class CityEngine {
   lastStatus = 0;
   flyTarget: T.Vector3 | undefined;
   inspect: (i: Inspection) => void;
-  status: (text: string) => void;
+  status: (text: string, values?: Record<string, number>, flight?: string) => void;
   resizeObserver: ResizeObserver;
   tileAbort = new AbortController();
   pointerStart = { x: 0, y: 0 };
   constructor(
     public host: HTMLElement,
     inspect: (i: Inspection) => void,
-    status: (s: string) => void,
+    status: CityEngine["status"],
     private openRadar: (point: [number, number]) => void,
     private onMapReady: () => void,
   ) {
@@ -697,7 +697,9 @@ export class CityEngine {
     if (this.openingRendered && now - this.lastStatus > 3000) {
       this.lastStatus = now;
       this.status(
-        `${this.layers.flights ? this.entities.mode + " · " : ""}${this.entities.vehicles.length} simulated services · ${this.loaded.size} tiles`,
+        "{services} simulated services · {tiles} tiles",
+        { services: this.entities.vehicles.length, tiles: this.loaded.size },
+        this.layers.flights ? this.entities.mode : undefined,
       );
     }
     if (openingUsable) {

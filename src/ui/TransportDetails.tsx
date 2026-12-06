@@ -1,3 +1,4 @@
+import { useLocale } from "../lib/locale";
 import { ArrowUpRight, BusFront, Plane, TrainFront } from "lucide-react";
 import { useState } from "react";
 import { stationDistance, type Station } from "../data/timetables";
@@ -21,11 +22,12 @@ const sources = {
 };
 
 export function TransportLinks({ mode }: { mode: TransportDetailMode }) {
+  const { t } = useLocale();
   return (
     <div className="transport-links">
       {sources[mode].map(([name, url]) => (
         <a key={url} href={url} target="_blank" rel="noreferrer">
-          {name}<ArrowUpRight size={13} aria-hidden="true" />
+          {t(name)}<ArrowUpRight size={13} aria-hidden="true" />
         </a>
       ))}
     </div>
@@ -33,16 +35,17 @@ export function TransportLinks({ mode }: { mode: TransportDetailMode }) {
 }
 
 function TrainLookup() {
+  const { t } = useLocale();
   const [number, setNumber] = useState("");
   const href = erailTrainUrl(number);
   return (
     <div className="train-lookup">
       <label>
-        Train number
+        {t("Train number")}
         <input value={number} onChange={(event) => setNumber(event.target.value)}
           type="text" inputMode="numeric" maxLength={5} />
       </label>
-      {href && <a href={href} target="_blank" rel="noreferrer">Open train on eRail</a>}
+      {href && <a href={href} target="_blank" rel="noreferrer">{t("Open train on eRail")}</a>}
     </div>
   );
 }
@@ -53,6 +56,7 @@ export function TransportDetails({ city, mode, centre, inspect }: {
   centre: [number, number];
   inspect: (item: Inspection, lon: number, lat: number) => void;
 }) {
+  const { t } = useLocale();
   const [airportCode, setAirportCode] = useState("");
   const airport = delhiAirports.find((entry) => entry.code === airportCode);
   const location = airport ?? { lon: centre[0], lat: centre[1] };
@@ -70,10 +74,10 @@ export function TransportDetails({ city, mode, centre, inspect }: {
       .slice(0, 12);
     return (
       <>
-        <p>{city.entities.mode}</p>
-        <label className="train-lookup">Airport
-          <select aria-label="NCR airport" value={airportCode} onChange={(event) => setAirportCode(event.target.value)}>
-            <option value="">All Delhi NCR</option>
+        <p>{t(city.entities.mode)}</p>
+        <label className="train-lookup">{t("Airport")}
+          <select aria-label={t("NCR airport")} value={airportCode} onChange={(event) => setAirportCode(event.target.value)}>
+            <option value="">{t("All Delhi NCR")}</option>
             {delhiAirports.map((entry) => <option key={entry.code} value={entry.code}>{entry.name} · {entry.code}</option>)}
           </select>
         </label>
@@ -81,9 +85,9 @@ export function TransportDetails({ city, mode, centre, inspect }: {
           <p>{airport.detail}. The list shows aircraft reported nearby.</p>
           <div className="transport-links">
             <button onClick={() => inspect({ name: airport.name, detail: airport.detail, transport: "flights" }, airport.lon, airport.lat)}>
-              <Plane size={17} aria-hidden="true" /> View {airport.name} on the map
+              <Plane size={17} aria-hidden="true" /> {t("View {place} on the map", { place: t(airport.name) })}
             </button>
-            <a href={airport.url} target="_blank" rel="noreferrer">Airport information <ArrowUpRight size={13} aria-hidden="true" /></a>
+            <a href={airport.url} target="_blank" rel="noreferrer">{t("Airport information")} <ArrowUpRight size={13} aria-hidden="true" /></a>
           </div>
         </>}
         <TransportLinks mode={mode} />
@@ -95,7 +99,7 @@ export function TransportDetails({ city, mode, centre, inspect }: {
             </button>
           ))}
         </div>
-        {!flights.length && <p>No aircraft positions to show. The airport board has flight-number lookup.</p>}
+        {!flights.length && <p>{t("No aircraft positions to show. The airport board has flight-number lookup.")}</p>}
       </>
     );
   }
@@ -136,13 +140,13 @@ export function TransportDetails({ city, mode, centre, inspect }: {
           <button key={station.id} onClick={() => visit(station)}>
             <Icon size={19} aria-hidden="true" />
             <span>
-              <strong>{station.name}</strong>
-              <small>{station.code ? station.code + " · " : ""}{(distance / 1000).toFixed(1)} km · Departures</small>
+              <strong>{t(station.name)}</strong>
+              <small>{station.code ? station.code + " · " : ""}{(distance / 1000).toFixed(1)} km · {t("Departures")}</small>
             </span>
           </button>
         ))}
       </div>
-      {!nearby.length && <p>{mode === "bus" ? "Bus stops are loading or unavailable." : "No railway stations available."}</p>}
+      {!nearby.length && <p>{t(mode === "bus" ? "Bus stops are loading or unavailable." : "No railway stations available.")}</p>}
     </>
   );
 }

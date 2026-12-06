@@ -1,6 +1,7 @@
+import { useLocale } from "./lib/locale";
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import { CityBrand, CityPicker } from "./components/CityPicker";
-import { cityFromUrl, cityIcon, cityTitle, type CityId, type DetailState, type DownloadMode } from "./lib/cities";
+import { cities, cityFromUrl, cityIcon, type CityId, type DetailState, type DownloadMode } from "./lib/cities";
 import { trackSharedOpening } from "./lib/shareAnalytics";
 import { isRegionalCity, regionalScenes, type RegionalCity } from "./lib/regionalScene";
 
@@ -8,7 +9,7 @@ const DelhiMap = lazy(() => import("./ui/HudOverlay"));
 const CityPreview = lazy(() => import("./ui/CityPreview"));
 const preference = "tinydel:map-downloads";
 
-class MapBoundary extends Component<{ city: CityId; children: ReactNode }, { failed: boolean }> {
+class MapBoundary extends Component<{ city: CityId; message: string; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
   static getDerivedStateFromError() {
@@ -17,7 +18,7 @@ class MapBoundary extends Component<{ city: CityId; children: ReactNode }, { fai
 
   render() {
     return this.state.failed ? (
-      <main className="city-opening"><CityBrand city={this.props.city} /><p role="alert">Map unavailable. Reload this city when online.</p></main>
+      <main className="city-opening"><CityBrand city={this.props.city} /><p role="alert">{this.props.message}</p></main>
     ) : this.props.children;
   }
 }
@@ -32,6 +33,7 @@ function initialMode(key: string, fallback: DownloadMode): DownloadMode {
 }
 
 export default function App() {
+  const { t } = useLocale();
   const [city, setCity] = useState(cityFromUrl);
   const [globalMode, setGlobalMode] = useState(() => initialMode(preference, "automatic"));
   const [regionalModes, setRegionalModes] = useState(() => Object.fromEntries(
@@ -65,13 +67,13 @@ export default function App() {
   }, [ready, city]);
 
   useEffect(() => {
-    const title = cityTitle(city);
+    const title = t("{city} in Miniature", { city: t(cities[city].name) });
     document.title = title;
     document.querySelector('meta[property="og:title"]')?.setAttribute("content", title);
     document.querySelector('link[rel="icon"]')?.setAttribute("href", cityIcon(city));
     document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute("href", `/cities/icons/${city}-192.png`);
     if (city !== "delhi") delete document.documentElement.dataset.lighting;
-  }, [city]);
+  }, [city, t]);
 
   useEffect(() => {
     if (!ready || !import.meta.env.PROD || !("serviceWorker" in navigator)) return;
@@ -138,8 +140,8 @@ export default function App() {
 
   return (
     <>
-      <MapBoundary key={city} city={city}>
-        <Suspense fallback={<main className="city-opening"><CityBrand city={city} /><p role="status">Opening {cityTitle(city)}…</p></main>}>
+      <MapBoundary key={city} city={city} message={t("Map unavailable. Reload this city when online.")}>
+        <Suspense fallback={<main className="city-opening"><CityBrand city={city} /><p role="status">{t("Opening {city}…", { city: t(cities[city].name) })}</p></main>}>
           {city === "delhi" ? <DelhiMap onReady={markReady} /> : (
             <CityPreview city={city} onReady={markReady} onDetail={updateDetail}
               mode={mode} requested={requested === city} onRequest={download} />

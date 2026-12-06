@@ -1,3 +1,5 @@
+import { waitForServiceWorker } from "../lib/offline";
+import { useLocale } from "../lib/locale";
 import { useEffect, useRef, useState } from "react";
 import { Box, Compass, Map, Minus, Plus, Share2 } from "lucide-react";
 import { CityBrand } from "../components/CityPicker";
@@ -71,6 +73,7 @@ export default function CityPreview({ city, onReady, onDetail, mode, requested, 
   requested: boolean;
   onRequest: () => void;
 }) {
+  const { t } = useLocale();
   const canvas = useRef<HTMLCanvasElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number } | undefined>(undefined);
@@ -311,7 +314,7 @@ export default function CityPreview({ city, onReady, onDetail, mode, requested, 
   return (
     <main className={`city-preview city-${city}`}>
       <div className="viewport city-preview-map" ref={frame}>
-        <canvas ref={canvas} tabIndex={0} aria-label={cities[city].name + " illustrated map"} onPointerDown={(e) => {
+        <canvas ref={canvas} tabIndex={0} aria-label={t("{city} illustrated map", { city: t(cities[city].name) })} onPointerDown={(e) => {
           if (e.button !== 0) return;
           drag.current = { x: e.clientX, y: e.clientY };
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -328,40 +331,40 @@ export default function CityPreview({ city, onReady, onDetail, mode, requested, 
             const step = steps[event.key];
             if (step) { event.preventDefault(); pan(...step); }
           }} />
-        {regionalCity && <canvas ref={regionalCanvas} className="regional-canvas" hidden={!enhanced} aria-label={`${cities[city].name} 3D map`} />}
+        {regionalCity && <canvas ref={regionalCanvas} className="regional-canvas" hidden={!enhanced} aria-label={t("{city} 3D map", { city: t(cities[city].name) })} />}
       </div>
       <CityBrand city={city} />
       {enhancedCity && regionalScenes[enhancedCity].explorePlaces && scene && <RegionalExplorer city={enhancedCity} routes={scene.routes} view={view} focus={focus} />}
       <div className="top-controls preview-controls">
         <ThemeSwitcher defaultTheme={APP_CONFIG.DEFAULT_THEME} />
-        <button className="utility-icon glass" aria-label="Share view" title="Share view" onClick={() => setShare(true)}>
+        <button className="utility-icon glass" aria-label={t("Share view")} title={t("Share view")} onClick={() => setShare(true)}>
           <Share2 size={18} aria-hidden="true" />
         </button>
       </div>
       <div className="side-controls glass">
-        <button aria-label="Zoom in" onClick={() => zoom(1.4)}><Plus /></button>
-        <button aria-label="Zoom out" onClick={() => zoom(1 / 1.4)}><Minus /></button>
-        <button aria-label="Home overview" onClick={() => { setView(home); setSelected(undefined); }}><Compass /></button>
+        <button aria-label={t("Zoom in")} onClick={() => zoom(1.4)}><Plus /></button>
+        <button aria-label={t("Zoom out")} onClick={() => zoom(1 / 1.4)}><Minus /></button>
+        <button aria-label={t("Home overview")} onClick={() => { setView(home); setSelected(undefined); }}><Compass /></button>
       </div>
       <section className="preview-map-footer">
-        {error ? <p role="alert">Map unavailable. Reopen this city when online.</p> : !ready ?
-          <p role="status">Opening {cities[city].name}…</p> : (
+        {error ? <p role="alert">{t("Map unavailable. Reopen this city when online.")}</p> : !ready ?
+          <p role="status">{t("Opening {city}…", { city: t(cities[city].name) })}</p> : (
             <>
               {enhancedCity && scene && <RegionalCityControls city={enhancedCity} layer={layer} setLayer={setLayer} routes={scene.routes} flights={flights} focus={focus} />}
               <div className="preview-places glass">
-                <span>{selected ?? "Explore landmarks"}</span>
+                <span>{t(selected ?? "Explore landmarks")}</span>
                 {regionalCity && <button type="button" onClick={toggle3D} aria-pressed={enhanced}
                   className="regional-scene-toggle" disabled={sceneStatus === "loading"}>
                   {enhanced ? <Map size={16} aria-hidden="true" /> : <Box size={16} aria-hidden="true" />}
-                  {enhanced ? "2D map" : sceneStatus === "loading" ? "Opening 3D…" : sharedScene && !scene ? "Open shared 3D view" : "Explore in 3D"}
+                  {t(enhanced ? "2D map" : sceneStatus === "loading" ? "Opening 3D…" : sharedScene && !scene ? "Open shared 3D view" : "Explore in 3D")}
                 </button>}
                 {shownMarkers.map(([name, lon, lat]) => (
                 <button type="button" key={name} onClick={() => {
                   if (data) focus(...position(data, lon, lat), enhanced ? (name === "Bandra–Worli Sea Link" || name.endsWith("Airport") ? 4 : 18) : 3.2, name);
-                }}>{name}</button>
+                }}>{t(name)}</button>
                 ))}
               </div>
-              {sceneStatus === "error" && <p role="alert">3D map unavailable. Try again online or on a device with WebGL.</p>}
+              {sceneStatus === "error" && <p role="alert">{t("3D map unavailable. Try again online or on a device with WebGL.")}</p>}
             </>
           )}
         <a className="preview-attribution" href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>
@@ -377,19 +380,4 @@ export default function CityPreview({ city, onReady, onDetail, mode, requested, 
         } : undefined} />}
     </main>
   );
-}
-
-function waitForServiceWorker(signal: AbortSignal) {
-  return new Promise<void>((resolve) => {
-    const finish = () => {
-      window.clearTimeout(timeout);
-      navigator.serviceWorker.removeEventListener("controllerchange", finish);
-      signal.removeEventListener("abort", finish);
-      resolve();
-    };
-    const timeout = window.setTimeout(finish, 2400);
-    navigator.serviceWorker.addEventListener("controllerchange", finish, { once: true });
-    signal.addEventListener("abort", finish, { once: true });
-    if (signal.aborted || navigator.serviceWorker.controller) finish();
-  });
 }

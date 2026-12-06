@@ -101,3 +101,6 @@
   .regional-modes button { padding: 0 6px; font-size: 12px; }
   .regional-explorer { left: 16px; top: 75px; }
 }
+
+.language-picker { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px; }
+.language-picker select { min-height: 34px; color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border); border-radius: 6px; padding: 0 6px; }

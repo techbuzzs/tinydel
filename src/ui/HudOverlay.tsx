@@ -1,3 +1,4 @@
+import { placeMatches, useLocale } from "../lib/locale";
 import { DepartureBoard } from "./DepartureBoard";
 import { modeLabels, stationDistance, type Station } from "../data/timetables";
 import { useEffect, useRef, useState } from "react";
@@ -75,10 +76,12 @@ const layerControls = [
 ];
 
 export default function HudOverlay({ onReady }: { onReady: () => void }) {
+  const { t } = useLocale();
+  const searchInput = useRef<HTMLInputElement>(null);
   const host = useRef<HTMLDivElement>(null),
     engine = useRef<CityEngine | undefined>(undefined);
   const [query, setQuery] = useState(""),
-    [status, setStatus] = useState("Preparing your miniature…"),
+    [status, setStatus] = useState<{ text: string; values?: Record<string, number>; flight?: string }>({ text: "Preparing your miniature…" }),
     [selected, setSelected] = useState<Inspection | null>(null),
     [lighting, setLighting] = useState("auto"),
     [layers, setLayers] = useState<Record<string, boolean>>({
@@ -124,7 +127,7 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
           setRadar(null);
           setSelected(item);
         },
-        setStatus,
+        (text, values, flight) => setStatus({ text, values, flight }),
         (point) => {
           setSelected(null);
           setRadar(point);
@@ -160,9 +163,7 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
         return;
       if (event.key === "/") {
         event.preventDefault();
-        document
-          .querySelector<HTMLInputElement>('input[aria-label="Search Delhi"]')
-          ?.focus();
+        searchInput.current?.focus();
       }
       if (event.key.toLowerCase() === "r") {
         const p = places[Math.floor(Math.random() * places.length)];
@@ -247,7 +248,7 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
   const results: SearchResult[] = [];
   if (needle)
     for (const candidate of candidates) {
-      if (!candidate.name.toLowerCase().includes(needle)) continue;
+      if (!placeMatches(candidate.name, needle, t)) continue;
       if (
         results.some(
           (other) =>
@@ -332,7 +333,7 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
       <div
         className="viewport"
         ref={host}
-        aria-label="Interactive 3D miniature of Delhi NCR. Arrow keys pan. Enter opens the radius radar."
+        aria-label={t("Interactive 3D miniature of Delhi NCR. Arrow keys pan. Enter opens the radius radar.")}
         tabIndex={0}
         onKeyDown={(event) => {
           const steps: Record<string, [number, number]> = {
@@ -351,18 +352,18 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
       />
       {error && (
         <div role="alert" className="error glass">
-          {error}
+          {t(error)}
         </div>
       )}
       <CityBrand city="delhi" />
       <div className="site-menu">
         <button className="glass utility-icon" type="button" aria-controls="map-site-nav"
-          aria-expanded={navOpen} aria-label="Site menu" title="Site menu" onClick={() => setNavOpen(!navOpen)}>
+          aria-expanded={navOpen} aria-label={t("Site menu")} title={t("Site menu")} onClick={() => setNavOpen(!navOpen)}>
           {navOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
         </button>
-        <nav id="map-site-nav" className="home-links glass" aria-label="Site navigation" hidden={!navOpen}>
-          <a href="/blog/"><BookOpen size={16} aria-hidden="true" /> Blog</a>
-          <a href="/contact/"><MessageSquare size={16} aria-hidden="true" /> Contact us</a>
+        <nav id="map-site-nav" className="home-links glass" aria-label={t("Site navigation")} hidden={!navOpen}>
+          <a href="/blog/"><BookOpen size={16} aria-hidden="true" /> {t("Blog")}</a>
+          <a href="/contact/"><MessageSquare size={16} aria-hidden="true" /> {t("Contact us")}</a>
         </nav>
       </div>
       <div className="search-panel glass">
@@ -374,8 +375,9 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
         >
           <Search size={18} />
           <input
-            aria-label="Search Delhi"
-            placeholder="Where in Delhi?"
+            ref={searchInput}
+            aria-label={t("Search Delhi")}
+            placeholder={t("Where in Delhi?")}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -386,57 +388,57 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
             {results.map((p) => (
               <button key={p.station?.id ?? p.name} onClick={() => choose(p)}>
                 <MapPin size={15} />
-                {p.name}
+                {t(p.name)}
                 {p.station && <small>{p.fact}</small>}
                 <ArrowUpRight size={14} />
               </button>
             ))}
-            <button onClick={search}>Search coordinates or flight</button>
+            <button onClick={search}>{t("Search coordinates or flight")}</button>
           </div>
         )}
         <button className="nearby" onClick={() => engine.current?.nearby()}>
-          <MapPin size={14} /> What’s around here?
+          <MapPin size={14} /> {t("What’s around here?")}
         </button>
       </div>
       <div className="top-controls">
-        <IconChoices label="Lighting" choices={lightingChoices} value={lighting} onChange={(value) => {
+        <IconChoices label={t("Lighting")} choices={lightingChoices} value={lighting} onChange={(value) => {
           setLighting(value);
           engine.current?.setLighting(value);
         }} />
         <ThemeSwitcher defaultTheme={APP_CONFIG.DEFAULT_THEME} />
         <button
           className="glass share"
-          aria-label="Share view"
+          aria-label={t("Share view")}
           onClick={() => setShareOpen(true)}
         >
           <Share2 size={16} />
-          Share
+          {t("Share")}
         </button>
       </div>
       {!stationScene && <section className="location-label">
-        <span>DELHI NATIONAL CAPITAL REGION</span>
-        <h2>{selected?.name ?? "Meet Delhi, in miniature."}</h2>
+        <span>{t("DELHI NATIONAL CAPITAL REGION")}</span>
+        <h2>{t(selected?.name ?? "Meet Delhi, in miniature.")}</h2>
         <p>
           {centre[1].toFixed(3)}° N &nbsp; {centre[0].toFixed(3)}° E
         </p>
       </section>}
       <div className="transit-shortcuts">
         <button className="glass utility-icon" type="button"
-          aria-label={showTransport ? "Hide transport shortcuts" : "Show transport shortcuts"}
-          title={showTransport ? "Hide transport shortcuts" : "Show transport shortcuts"}
+          aria-label={t(showTransport ? "Hide transport shortcuts" : "Show transport shortcuts")}
+          title={t(showTransport ? "Hide transport shortcuts" : "Show transport shortcuts")}
           aria-expanded={showTransport} aria-controls="transport-actions"
           onClick={() => setShowTransport(!showTransport)}>
           {showTransport ? <PanelLeftClose size={19} aria-hidden="true" /> : <PanelLeftOpen size={19} aria-hidden="true" />}
         </button>
         <div id="transport-actions" className="transport-actions glass" hidden={!showTransport}>
-          <button type="button" className="utility-icon airport-express" aria-label="Visit IGI Airport Express" title="Airport Express" onClick={() => visitStation(transitScenes[0])}>
+          <button type="button" className="utility-icon airport-express" aria-label={t("Visit IGI Airport Express")} title={t("Airport Express")} onClick={() => visitStation(transitScenes[0])}>
             <TrainFront size={19} aria-hidden="true" />
           </button>
-          <button type="button" className="utility-icon" aria-label="Metro and RRTS stations" title="Metro and RRTS stations" onClick={() => setStationsOpen(true)}>
+          <button type="button" className="utility-icon" aria-label={t("Metro and RRTS stations")} title={t("Metro and RRTS stations")} onClick={() => setStationsOpen(true)}>
             <TramFront size={20} aria-hidden="true" />
           </button>
           {transportShortcuts.map(({ mode, label, Icon }) => (
-            <button key={mode} type="button" className="utility-icon" aria-label={label} title={label} onClick={() => setTransport(mode)}>
+            <button key={mode} type="button" className="utility-icon" aria-label={t(label)} title={t(label)} onClick={() => setTransport(mode)}>
               <Icon size={19} aria-hidden="true" />
             </button>
           ))}
@@ -451,7 +453,7 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
       )}
       <div className="side-controls glass">
         <button
-          aria-label="Zoom in"
+          aria-label={t("Zoom in")}
           onClick={() => {
             if (engine.current) {
               engine.current.camera.zoom = Math.min(
@@ -465,7 +467,7 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
           <Plus />
         </button>
         <button
-          aria-label="Zoom out"
+          aria-label={t("Zoom out")}
           onClick={() => {
             if (engine.current) {
               engine.current.camera.zoom = Math.max(
@@ -479,15 +481,15 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
           <Minus />
         </button>
         <button
-          aria-label="Reset north"
-          title="North · N"
+          aria-label={t("Reset north")}
+          title={t("North · N")}
           onClick={() => engine.current?.north()}
         >
           <Compass />
         </button>
         <button
-          aria-label="Home overview"
-          title="Home · H"
+          aria-label={t("Home overview")}
+          title={t("Home · H")}
           onClick={() => {
             engine.current?.reset();
             setSelected(null);
@@ -495,8 +497,8 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
         >
           <House />
         </button>
-        <button type="button" aria-label={showMinimap ? "Hide overview map" : "Show overview map"}
-          title={showMinimap ? "Hide minimap" : "Show minimap"} aria-pressed={showMinimap} aria-controls="delhi-minimap"
+        <button type="button" aria-label={t(showMinimap ? "Hide overview map" : "Show overview map")}
+          title={t(showMinimap ? "Hide minimap" : "Show minimap")} aria-pressed={showMinimap} aria-controls="delhi-minimap"
           onClick={() => setShowMinimap(!showMinimap)}>
           <Map size={19} aria-hidden="true" />
         </button>
@@ -514,14 +516,14 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
           className={`inspector glass${selected.station ? " station-inspector" : ""}`}
         >
           <button
-            aria-label="Close inspector"
+            aria-label={t("Close inspector")}
             className="close"
             onClick={() => setSelected(null)}
           >
             <X size={17} />
           </button>
-          <span className="eyebrow">A CLOSER LOOK</span>
-          <h3>{selected.name}</h3>
+          <span className="eyebrow">{t("A CLOSER LOOK")}</span>
+          <h3>{t(selected.name)}</h3>
           <p>{selected.detail}</p>
           {trainRoute && <a href={trainRoute} target="_blank" rel="noreferrer">Train {selected.trainNumber} route on eRail</a>}
           {selected.transport && !selected.station && <TransportLinks mode={selected.transport} />}
@@ -536,7 +538,7 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
       <Minimap centre={centre} visible={showMinimap} onVisit={choose} onClose={() => setShowMinimap(false)} />
       <div className="bottom">
         <div className="dock glass">
-          <button className="layer-menu-button" aria-label="Map layers" title="Map layers" onClick={() => setLayersOpen(true)}>
+          <button className="layer-menu-button" aria-label={t("Map layers")} title={t("Map layers")} onClick={() => setLayersOpen(true)}>
             <Layers size={20} aria-hidden="true" />
           </button>
           {layerControls.map(({ value: key, label, Icon }) => (
@@ -544,8 +546,8 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
               className={"layer-icon " + key}
               key={key}
               aria-pressed={layers[key]}
-              aria-label={label}
-              title={label}
+              aria-label={t(label)}
+              title={t(label)}
               onClick={() => {
                 const next = { ...layers, [key]: !layers[key] };
                 setLayers(next);
@@ -555,8 +557,8 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
           ))}
           <button
             className="surprise"
-            aria-label="Surprise me"
-            title="Surprise me · R"
+            aria-label={t("Surprise me")}
+            title={t("Surprise me · R")}
             onClick={() =>
               choose(places[Math.floor(Math.random() * places.length)])
             }
@@ -567,21 +569,21 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
         <div className="status">
           <span>
             <i />
-            {status}
+            {status.flight && `${t(status.flight)} · `}{t(status.text, status.values)}
           </span>
-          <span>Drag to pan · Scroll to zoom · Right-drag to orbit</span>
+          <span>{t("Drag to pan · Scroll to zoom · Right-drag to orbit")}</span>
           <button onClick={() => setAbout(true)}>
-            <Info size={13} /> Map & sources
+            <Info size={13} /> {t("Map & sources")}
           </button>
         </div>
       </div>
       {layersOpen && (
-        <Modal title="Map layers" onClose={() => setLayersOpen(false)}>
+        <Modal title={t("Map layers")} onClose={() => setLayersOpen(false)}>
           <div className="layer-list">
             {layerControls.map(({ value, label, Icon }) => (
               <label key={value}>
                 <Icon size={20} aria-hidden="true" />
-                <span>{label}</span>
+                <span>{t(label)}</span>
                 <input type="checkbox" checked={layers[value]} onChange={(event) => {
                   const next = { ...layers, [value]: event.target.checked };
                   setLayers(next);
@@ -593,7 +595,7 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
         </Modal>
       )}
       {stationsOpen && (
-        <Modal title="Metro and RRTS stations" onClose={() => setStationsOpen(false)}>
+        <Modal title={t("Metro and RRTS stations")} onClose={() => setStationsOpen(false)}>
           <div className="station-scenes">
             {transitScenes.map((scene) => (
               <button key={scene.id} type="button" onClick={() => visitStation(scene)}>
@@ -605,7 +607,7 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
         </Modal>
       )}
       {transport && engine.current && (
-        <Modal title={transportShortcuts.find((entry) => entry.mode === transport)!.label} onClose={() => setTransport(undefined)}>
+        <Modal title={t(transportShortcuts.find((entry) => entry.mode === transport)!.label)} onClose={() => setTransport(undefined)}>
           <TransportDetails city={engine.current} mode={transport} centre={centre} inspect={inspectTransport} />
         </Modal>
       )}
@@ -643,13 +645,13 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
           <section
             role="dialog"
             aria-modal="true"
-            aria-label="About Delhi NCR in Miniature"
+            aria-label={t("About Delhi NCR in Miniature")}
             className="about glass"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               className="close"
-              aria-label="Close about"
+              aria-label={t("Close about")}
               onClick={() => setAbout(false)}
             >
               <X />
@@ -699,8 +701,8 @@ export default function HudOverlay({ onReady }: { onReady: () => void }) {
             >
               Sponsor / Claim a 3D Pin
             </button>
-            <nav className="tinydel-links" aria-label="Project links">
-              <a href="/blog/">Blog</a>
+            <nav className="tinydel-links" aria-label={t("Project links")}>
+              <a href="/blog/">{t("Blog")}</a>
               <a href="/contact/">Support &amp; contact</a>
               <a href={CONTACT.x}>X</a>
               <a href={CONTACT.linkedIn}>LinkedIn</a>

@@ -1,3 +1,4 @@
+import { useLocale } from "../lib/locale";
 import { useEffect, useState } from "react";
 import { modeLabels, type Station } from "../data/timetables";
 import type { CityEngine } from "../scene/CityEngine";
@@ -23,6 +24,7 @@ export function DepartureBoard({
   city: CityEngine;
   stations: Station[];
 }) {
+  const { t } = useLocale();
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 5000);
@@ -44,11 +46,11 @@ export function DepartureBoard({
     };
   }, [city, stations]);
   return (
-    <section className="departure-board" aria-label="Next departures">
+    <section className="departure-board" aria-label={t("Next departures")}>
       <h4>
-        Next departures <small>IST</small>
+        {t("Next departures")} <small>IST</small>
       </h4>
-      {!stations.length && <p>No mapped stops or stations in this radius.</p>}
+      {!stations.length && <p>{t("No mapped stops or stations in this radius.")}</p>}
       {stations.map((station) => {
         const rows = city.timetables.departures(
           station,
@@ -85,9 +87,9 @@ export function DepartureBoard({
         return (
           <section key={station.id} className="departure-stop">
             <h5>
-              {station.name} <small>{modeLabels[station.mode]}</small>
+              {t(station.name)} <small>{t(modeLabels[station.mode])}</small>
             </h5>
-            {station.mode === "rail" && station.code && <p>Station {station.code}</p>}
+            {station.mode === "rail" && station.code && <p>{t("Station {code}", { code: station.code })}</p>}
             {(station.mode === "rail" || station.mode === "bus") && <TransportLinks mode={station.mode} />}
             {coverage?.note && (
               <p>
@@ -112,15 +114,14 @@ export function DepartureBoard({
                   return (
                     <li key={row.id}>
                       <span>
-                        <strong>{row.line}</strong>
-                        {row.destination && <> to {row.destination}</>}
+                        <strong>{row.destination ? t("{line} to {destination}", { line: t(row.line), destination: t(row.destination) }) : t(row.line)}</strong>
                         {trainUrl && (
-                          <><br /><a href={trainUrl} target="_blank" rel="noreferrer">Train {row.trainNumber}{mapped ? " route" : ""} on eRail</a></>
+                          <><br /><a href={trainUrl} target="_blank" rel="noreferrer">{t(mapped ? "Train {number} route on eRail" : "Train {number} on eRail", { number: row.trainNumber ?? "" })}</a></>
                         )}
                       </span>
                       <span>
                         {row.headway && row.until ? (
-                          `Every ${Math.round(row.headway / 60)} min, ${format(row.at)}–${format(row.until)}`
+                          t("Every {minutes} min, {start}–{end}", { minutes: Math.round(row.headway / 60), start: format(row.at), end: format(row.until) })
                         ) : (
                           <time dateTime={new Date(row.at).toISOString()}>
                             {format(row.at)}
@@ -128,7 +129,7 @@ export function DepartureBoard({
                         )}
                         {" · "}
                         <span className="departure-status" title={row.source}>
-                          {row.status}
+                          {t(row.status)}
                         </span>
                       </span>
                     </li>
@@ -137,11 +138,11 @@ export function DepartureBoard({
               </ul>
             ) : (
               <p>
-                {city.timetables.status(station) === "loading"
+                {t(city.timetables.status(station) === "loading"
                   ? "Loading timetable…"
                   : city.timetables.status(station) === "unavailable"
                     ? "Timetable unavailable. Try again when online."
-                    : "No upcoming departures available."}
+                    : "No upcoming departures available.")}
               </p>
             )}
           </section>

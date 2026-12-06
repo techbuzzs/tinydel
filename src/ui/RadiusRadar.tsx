@@ -1,3 +1,4 @@
+import { useLocale } from "../lib/locale";
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
 import { project, unproject } from "../data/city";
@@ -17,6 +18,7 @@ export function RadiusRadar({
   onClose: () => void;
   inspect: (item: Inspection, lon: number, lat: number) => void;
 }) {
+  const { t } = useLocale();
   const [radius, setRadius] = useState(1500);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -61,14 +63,14 @@ export function RadiusRadar({
     <aside className="inspector radar glass" aria-labelledby="radar-title">
       <button
         className="close"
-        aria-label="Close radius radar"
+        aria-label={t("Close radius radar")}
         onClick={onClose}
       >
         <X size={17} />
       </button>
-      <h3 id="radar-title">What’s lying here?</h3>
+      <h3 id="radar-title">{t("What’s lying here?")}</h3>
       <fieldset>
-        <legend className="sr-only">Discovery radius</legend>
+        <legend className="sr-only">{t("Discovery radius")}</legend>
         {[
           [500, "500 m"],
           [1500, "1.5 km"],
@@ -83,20 +85,20 @@ export function RadiusRadar({
           </button>
         ))}
       </fieldset>
-      <h4>Nearby places</h4>
+      <h4>{t("Nearby places")}</h4>
       <ul>
         {places.map(({ place, distance }) => (
           <li key={`${place.id}-${place.lon}`}>
             <button onClick={() => city.fly(place.lon, place.lat, 4)}>
-              {place.name}
+              {t(place.name)}
             </button>{" "}
             · {Math.round(distance)} m
           </li>
         ))}
       </ul>
-      {!places.length && <p>No mapped places in this radius.</p>}
+      {!places.length && <p>{t("No mapped places in this radius.")}</p>}
       <DepartureBoard city={city} stations={stations} />
-      <h4>Aircraft</h4>
+      <h4>{t("Aircraft")}</h4>
       <ul>
         {aircraft.map((plane) => {
           const item: Inspection | undefined = plane.userData.entity;
@@ -110,23 +112,23 @@ export function RadiusRadar({
           );
         })}
       </ul>
-      {!aircraft.length && <p>No aircraft in this radius.</p>}
-      <h4>Events and screenings</h4>
+      {!aircraft.length && <p>{t("No aircraft in this radius.")}</p>}
+      <h4>{t("Events and screenings")}</h4>
       <ul>
         {events.map(({ venue, event }) => (
           <li key={`${venue.id}-${event.start}-${event.title}`}>
             {venue.name} · {event.title}
-            {event.sample ? " · Sample" : ""}
+            {event.sample ? " · " + t("Sample") : ""}
           </li>
         ))}
       </ul>
-      {!events.length && <p>No bundled listings in this radius.</p>}
+      {!events.length && <p>{t("No bundled listings in this radius.")}</p>}
       {city.pulse.venues.some(
         (venue) => venue.kind === "cinema" && visible(venue.lon, venue.lat),
       ) &&
         city.pulse.cinemaSpotlight.length > 0 && (
           <>
-            <h4>India cinema releases</h4>
+            <h4>{t("India cinema releases")}</h4>
             <p>
               Film listings from TMDB. Local showtimes appear above when
               available.

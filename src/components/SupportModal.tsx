@@ -1,3 +1,4 @@
+import { useLocale } from "../lib/locale";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Heart, QrCode, X } from "lucide-react";
@@ -12,6 +13,7 @@ export function Modal({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const { t } = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (dialog.current && !dialog.current.open) dialog.current.showModal();
@@ -29,7 +31,7 @@ export function Modal({
         <button
           type="button"
           className="icon-button"
-          aria-label="Close dialog"
+          aria-label={t("Close dialog")}
           onClick={() => dialog.current?.close()}
         >
           <X size={20} aria-hidden="true" />

@@ -1,7 +1,8 @@
+import { useLocale } from "../lib/locale";
 import { Camera, Clipboard, Linkedin, MessageCircle, Send, Share2 } from "lucide-react";
 import { useState } from "react";
 import { Modal } from "./SupportModal";
-import { cityTitle, type CityId } from "../lib/cities";
+import { cities, type CityId } from "../lib/cities";
 import { trackShare } from "../lib/shareAnalytics";
 import type { ShareChannel } from "../lib/shareChannels";
 
@@ -24,10 +25,11 @@ export function ShareView({ city, note, setNote, makeUrl, savePostcard, close }:
   savePostcard?: () => Promise<boolean>;
   close: () => void;
 }) {
+  const { t } = useLocale();
   const [status, setStatus] = useState("");
   const [manualLink, setManualLink] = useState("");
-  const title = cityTitle(city);
-  const text = note.trim() || `Explore ${title}`;
+  const title = t("{city} in Miniature", { city: t(cities[city].name) });
+  const text = note.trim() || t("Explore {title}", { title });
   function link(channel: ShareChannel) {
     const url = new URL(makeUrl(note));
     url.searchParams.set("via", channel);
@@ -56,11 +58,11 @@ export function ShareView({ city, note, setNote, makeUrl, savePostcard, close }:
     }
   }
 
-  return <Modal title="Share this view" onClose={close}>
-    <label className="share-note">Share note
+  return <Modal title={t("Share this view")} onClose={close}>
+    <label className="share-note">{t("Share note")}
       <textarea rows={3} maxLength={200} value={note} onChange={(event) => setNote(event.target.value)} />
     </label>
-    <div className="share-networks" aria-label="Share destinations">
+    <div className="share-networks" aria-label={t("Share destinations")}>
       {networks.map((network) => <a key={network.channel} href={destination(network)} target="_blank" rel="noopener noreferrer"
         onClick={(event) => {
           event.currentTarget.href = destination(network);
@@ -71,22 +73,22 @@ export function ShareView({ city, note, setNote, makeUrl, savePostcard, close }:
         }}><network.Icon size={16} aria-hidden="true" />{network.label}</a>)}
     </div>
     <div className="share-actions">
-      <button className="ui-btn-primary" onClick={copy}><Clipboard size={16} aria-hidden="true" />Copy view link</button>
+      <button className="ui-btn-primary" onClick={copy}><Clipboard size={16} aria-hidden="true" />{t("Copy view link")}</button>
       {typeof navigator.share === "function" && <button onClick={async () => {
         const url = link("native");
         rememberView();
         try { await navigator.share({ title, text, url }); trackShare(city, "native", "action"); }
         catch (error) { if (!(error instanceof Error) || error.name !== "AbortError") setStatus("Use Copy view link to share this view."); }
-      }}><Share2 size={16} aria-hidden="true" />More apps</button>}
+      }}><Share2 size={16} aria-hidden="true" />{t("More apps")}</button>}
       <button disabled={!savePostcard} onClick={async () => {
         try {
           if (!await savePostcard?.()) throw new Error("Postcard unavailable");
           trackShare(city, "postcard", "action");
           setStatus("Postcard saved");
         } catch { setStatus("Could not save the postcard"); }
-      }}><Camera size={16} aria-hidden="true" />PNG postcard</button>
+      }}><Camera size={16} aria-hidden="true" />{t("PNG postcard")}</button>
     </div>
-    {manualLink && <input className="share-manual-link" readOnly value={manualLink} aria-label="View link" onFocus={(event) => event.target.select()} />}
-    {status && <p role="status">{status}</p>}
+    {manualLink && <input className="share-manual-link" readOnly value={manualLink} aria-label={t("View link")} onFocus={(event) => event.target.select()} />}
+    {status && <p role="status">{t(status)}</p>}
   </Modal>;
 }
