@@ -148,9 +148,105 @@ kbd {
   display: flex;
   gap: 9px;
   align-items: center;
+  z-index: 5;
 }
-.light-switch,
-.theme,
+.site-menu {
+  position: absolute;
+  top: 84px;
+  right: 28px;
+  z-index: 4;
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+}
+.home-links {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.home-links[hidden], .minimap[hidden] { display: none; }
+.home-links a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding-inline: 13px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.home-links a + a { border-top: 1px solid var(--border); }
+.home-links a:hover { text-decoration: underline; }
+.home-links a:focus-visible { outline-offset: -4px; }
+.transit-shortcuts {
+  position: absolute;
+  top: 106px;
+  left: 338px;
+  display: flex;
+  gap: 6px;
+}
+.airport-express {
+  font-weight: 700;
+}
+.airport-express svg { color: #c35224; }
+.utility-icon { width: 44px; min-height: 44px; }
+.transport-actions { display: flex; }
+.transport-actions[hidden] { display: none; }
+.transport-actions button + button { border-inline-start: 1px solid var(--border); }
+.transport-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  margin-block: 6px;
+}
+.transport-links a { display: inline-flex; align-items: center; gap: 4px; }
+.train-lookup { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 14px; margin-block: 12px; }
+.train-lookup label { display: grid; gap: 4px; }
+.train-lookup input, .train-lookup select {
+  width: 8ch;
+  padding: 6px 8px;
+  color: inherit;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.train-lookup a { padding-block: 6px; }
+.station-scenes {
+  display: grid;
+  max-height: min(55vh, 28rem);
+  overflow: auto;
+  padding: 8px 4px 4px;
+  gap: 4px;
+}
+.station-scenes button { justify-content: flex-start; text-align: left; padding: 8px; }
+.station-scenes button:hover { background: var(--bg-elevated); }
+.station-scenes button span { display: grid; gap: 2px; }
+.station-scenes small { color: var(--text-muted); }
+.airport-caption {
+  position: absolute;
+  bottom: 143px;
+  right: 210px;
+  padding: 10px 14px;
+  display: grid;
+  gap: 3px;
+  pointer-events: none;
+}
+.airport-caption span { color: var(--text-muted); font-size: 12px; }
+.layer-list { display: grid; gap: 4px; margin-top: 14px; }
+.layer-list label {
+  display: grid;
+  grid-template-columns: 24px 1fr 22px;
+  align-items: center;
+  gap: 12px;
+  min-height: 42px;
+  cursor: pointer;
+}
+.layer-list input { width: 18px; height: 18px; accent-color: var(--accent); }
+.dock .layer-icon, .dock .layer-menu-button, .dock .surprise {
+  min-width: 44px;
+  min-height: 44px;
+}
 .share {
   height: 43px;
   padding: 0 12px;
@@ -158,14 +254,38 @@ kbd {
   align-items: center;
   gap: 7px;
 }
-.theme-switch {
+.icon-choices { position: relative; }
+.icon-choice-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
   display: flex;
-  align-items: center;
-  gap: 5px;
+  gap: 3px;
+  padding: 5px;
 }
-.sun-icon {
-  font-size: 22px;
-  color: #b48145;
+.icon-choice-menu button {
+  position: relative;
+  min-width: 42px;
+  min-height: 42px;
+  border-radius: 8px;
+}
+.icon-choice-menu button[aria-pressed="true"] { background: var(--bg-elevated); }
+.icon-choice-tooltip {
+  position: absolute;
+  top: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--text-primary);
+  color: var(--bg-surface);
+  font-size: 12px;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+}
+.icon-choice-menu button:is(:hover, :focus-visible) .icon-choice-tooltip {
+  visibility: visible;
 }
 select {
   border: 0;
@@ -212,7 +332,7 @@ select {
 }
 .minimap {
   position: absolute;
-  right: 28px;
+  right: 84px;
   bottom: 144px;
   width: 165px;
   padding: 10px;
@@ -224,10 +344,16 @@ select {
   letter-spacing: 1.5px;
   color: #465b50;
 }
-.minimap svg {
+.minimap > svg {
   width: 100%;
   height: 99px;
 }
+.minimap { z-index: 2; }
+.minimap-header { display: flex; align-items: center; justify-content: space-between; }
+.minimap-header button { min-width: 30px; min-height: 30px; color: #314c43; }
+.minimap-header .minimap-grip { cursor: grab; touch-action: none; }
+.minimap-header .minimap-grip:active { cursor: grabbing; }
+.minimap .minimap-centre { fill: none; pointer-events: none; }
 .minimap circle {
   fill: #536d59;
   cursor: pointer;
@@ -421,9 +547,6 @@ select {
   .dock button {
     padding: 10px 8px;
   }
-  .theme {
-    display: none;
-  }
   .status > span:nth-child(2) {
     display: none;
   }
@@ -447,18 +570,25 @@ select {
     right: 16px;
     gap: 6px;
   }
-  .light-switch {
-    padding: 0 7px;
-  }
   .share {
     font-size: 0;
     padding: 0 10px;
   }
   .search-panel {
     left: 16px;
-    top: 80px;
-    width: 245px;
+    top: 78px;
+    width: min(245px, calc(100% - 76px));
   }
+  .site-menu {
+    right: 16px;
+    top: 72px;
+  }
+  .search-panel:has(.search-results) {
+    z-index: 3;
+  }
+  .transit-shortcuts { top: 183px; left: 16px; }
+  .airport-caption { bottom: 111px; right: 16px; left: 16px; }
+  .dock .layer-icon:is(.bus, .landmarks, .pulse) { display: none; }
   .location-label {
     left: 18px;
     bottom: 180px;
@@ -475,7 +605,8 @@ select {
     top: 37%;
   }
   .minimap {
-    display: none;
+    right: 67px;
+    bottom: 184px;
   }
   .bottom {
     left: 12px;
@@ -509,7 +640,7 @@ select {
   }
   .inspector {
     left: 16px;
-    top: 200px;
+    top: 244px;
     width: 250px;
     padding: 18px;
   }
@@ -601,23 +732,6 @@ select {
   color: var(--accent);
 }
 @media (max-width: 650px) {
-  .top-controls .theme {
-    display: flex;
-    height: 43px;
-    padding: 0 5px;
-  }
-  .theme-switch svg {
-    display: none;
-  }
-  .theme-switch select {
-    width: 55px;
-  }
-  .light-switch select {
-    max-width: 76px;
-  }
-  .light-switch .sun-icon {
-    display: none;
-  }
   .radar {
     max-height: min(51dvh, 520px);
   }

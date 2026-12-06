@@ -8,7 +8,7 @@ export const themes = {
 export type Theme = keyof typeof themes;
 export const APP_CONFIG = {
   APP_SLUG: "tinydel",
-  APP_NAME: "TinyDel",
+  APP_NAME: "Delhi NCR in Miniature",
   DEFAULT_THEME: "paper-light" as Theme,
 };
 
@@ -31,7 +31,6 @@ function profileUrl(value: string | undefined, allowedHosts: string[]) {
 }
 
 export const CONTACT = {
-  email: "mailto:tilakrajchandan.off@gmail.com",
   x: profileUrl(import.meta.env.VITE_X_URL, ["x.com"]) ?? "https://x.com/tilakrajchandan",
   linkedIn: "https://www.linkedin.com/in/tilakrajchandan/",
   github: profileUrl(import.meta.env.VITE_GITHUB_URL, ["github.com"]) ?? "https://github.com/techbuzzs/tinydel",

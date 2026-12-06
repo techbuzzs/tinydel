@@ -1,5 +1,21 @@
 # Functional guide
 
+## V2
+
+The right-side Site menu expands vertically to show Blog and Contact us. The contact form accepts a reply address, subject and message. Send message delivers to the owner's private inbox. Copy message copies the visitor's draft. The blog includes creator and data credits, plus links to Small Hyderabad and Tiny SFO.
+
+Railway station cards include eRail and official NTES links for train-number lookup. The map labels observed aircraft, waiting for fresh reports and demo flights separately. The aircraft count and newest report age appear in the map status, with individual report age in the inspector.
+
+Published and live departures with a public train number link directly to that train's eRail running-status page. Railway Details also accepts a train number and links to the mapped train 64433's route. The mapped service's motion and times in TinyDel are simulated.
+
+Select **Airport Express** to visit the illustrated cutaway at the underground Terminal 3 station. A six-coach train arrives, pauses at the platform and leaves through the tunnel. The train is simulated. The map displays the cutaway when zoomed near the station with the Metro / RRTS layer enabled. Share preserves the location, zoom and layer state. The map dock uses icons and the **Map layers** dialog describes each toggle.
+
+Use **Metro and RRTS stations** beside Airport Express to visit the Yellow, Blue, Red, Green, Violet, Pink, Magenta and Grey lines, Gurugram Rapid Metro, and Namo Bharat's New Ashok Nagar station. Close-ups reflect the mapped elevated or underground alignment and use illustrated platforms and trains.
+
+Lighting and Theme use icon-only choices with labels on hover or keyboard focus. The overview map can be shown or hidden from the side controls. Drag by the grip or move it with the arrow keys while the grip has focus. Its position is kept when hidden and reopened.
+
+Collapse the transport shortcuts to hide Airport Express, Metro and RRTS, Railway, Flights, and Buses. Expand the same button to restore them. Railway and Bus list nearby stations and stops and open their departure boards. Flights opens tracked aircraft details when positions are available. The panels link to eRail and official NTES, Delhi Airport's flight board, and official DTC timetables.
+
 ## Experience
 
 Tiny Delhi presents a full-screen, orthographic miniature of Delhi NCR. The opening view centres on Central Delhi. The user can pan, zoom and orbit without page scrolling.
@@ -44,9 +60,23 @@ The landmarks layer includes Old Delhi kites, Yamuna boats and a miniature cerem
 
 ## Data and offline behaviour
 
+Use **Change city** on the right to switch between Delhi NCR, Mumbai, Pune, Bengaluru and Hyderabad. Each city has its own landmark icon, tab title and PNG postcard. Shared views reopen in the selected city and restore that view’s coordinates and zoom.
+
+Mumbai and Pune start with lightweight 2D maps. Choose **Explore in 3D** to open modeled landmarks, mapped transit, animated trains and the Flights view. Mumbai includes four Metro lines and the Western, Central and Harbour suburban corridors. Pune includes five landmark scenes, the Purple, Aqua and Pink Metro alignments, the Pune–Lonavala local and the Deccan Queen corridor. Use **Search Pune** or **Nearby places** to find landmarks and stations. The Purple and Aqua panels show Maha Metro’s published hours and frequencies. On-map train movements are simulated. Underground alignments are drawn at the surface for visibility. Bengaluru and Hyderabad have illustrated previews. [Maha Metro timetable](https://www.punemetrorail.org/time-table?lang=en-US) · [Pune suburban timetable](https://cr.indianrailways.gov.in/offerings/schemes-and-services/preview/1123)
+
 The production map bundles 715 tiles of OSM building polygons, roads, water and land use. IGI surfaces show the mapped runways, aprons, terminals and taxiways. Building heights use OSM height or level tags where available. The bundled gazetteer, venue programmes and opening map area work offline after the service worker installs.
 
-Once the opening map is usable, TinyDel saves the app and downloads the Central Delhi starter map in batches of up to three tiles. A later visit resumes missing tiles if the first download was interrupted. Other districts become available offline after visiting them. External account links and live telemetry require connectivity.
+Under **Change city → Map downloads**, choose **After the map opens** to save extra detail in the background, or **On demand** to start the download yourself. Mumbai and Pune start in On demand mode and remember their preferences separately. The other cities use the shared preference in the same browser. The preview cities save their opening maps as you visit. Delhi’s offline starter saves in batches of up to three tiles. A later visit can resume missing tiles. External account links and live telemetry require connectivity.
+
+Open **Flights** in Mumbai or Pune’s 3D view, or turn on **Flights** or open **Flight details** in Delhi. Aircraft updates pause when you leave the flight view or switch to another browser tab. Both hostnames share one 60-second snapshot for Mumbai and Pune together and another for Delhi NCR. Delhi’s airport selector covers IGI, Hindon, Noida International Airport at Jewar and Safdarjung. It shows aircraft reported near the selected airport, using the same NCR response. Safdarjung has no scheduled passenger services. The map gently adjusts to new reports, labels positions based on reports over one minute old as estimates and clears them after two minutes. [Hindon Airport](https://www.aai.aero/en/airports/hindon) · [Noida International Airport](https://www.niairport.in/en/passengers) · [Safdarjung Airport](https://www.aai.aero/en/airports/safdarjung)
+
+## Sharing and requests
+
+Share a map view to X, LinkedIn, WhatsApp, Telegram, the device’s share menu when supported, or the clipboard. The link retains the city, camera and note. A Mumbai or Pune 3D link lets the recipient open the same 3D view on demand. PNG postcards are available in the same menu.
+
+Share statistics count actions on TinyDel and visits from tagged links or recognizable social referrals. Reports group events by hostname, city and channel. TinyDel does not receive impressions, private reposts or completed-post confirmations from those platforms. Links can lose attribution when an app removes both the channel tag and the referrer. The analytics payload contains no share note, coordinates, full URL, or contact details. It respects browser Do Not Track and Global Privacy Control where available.
+
+**Request a city** and **Request a feature** appear in **Change city**. Each opens the contact form with a preset subject and an empty message field. Review and send the request from the form.
 
 ## About, contact and blog
 

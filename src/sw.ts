@@ -16,11 +16,24 @@ declare const __TINYDEL_STARTER_CACHE__: string;
 
 const starterPaths = __TINYDEL_STARTER_IDS__.map((id) => `/tiles/${id}.json`);
 const cacheName = __TINYDEL_STARTER_CACHE__;
+const isDelhiResource = (path: string) => /^(?:\/?data\/[^/]+\.json$|\/?tiles\/(?:index|starter)\.json$|\/?assets\/(?:HudOverlay-|three-).+\.js$)/.test(path);
+const isRegionalModule = (path: string) => /^\/?assets\/RegionalCityEngine-.+\.js$/.test(path);
+const manifest = self.__WB_MANIFEST;
+const entryPath = (entry: string | PrecacheEntry) => typeof entry === "string" ? entry : entry.url;
+const delhiFiles = manifest.filter((entry) => isDelhiResource(entryPath(entry)));
+const delhiRevision = JSON.stringify(delhiFiles).split("").reduce((hash, char) =>
+  Math.imul(hash ^ char.charCodeAt(0), 16777619), 2166136261);
+const delhiCache = `miniature-delhi-${(delhiRevision >>> 0).toString(16)}`;
 
 void self.skipWaiting();
 clientsClaim();
 cleanupOutdatedCaches();
-precacheAndRoute(self.__WB_MANIFEST);
+precacheAndRoute(manifest.filter((entry) => !isDelhiResource(entryPath(entry)) && !isRegionalModule(entryPath(entry))));
+self.addEventListener("activate", (event) => {
+  event.waitUntil(caches.keys().then((keys) => Promise.all(keys
+    .filter((name) => name.startsWith("miniature-delhi-") && name !== delhiCache)
+    .map((name) => caches.delete(name)))));
+});
 for (const page of ["blog", "contact"]) {
   registerRoute(new NavigationRoute(createHandlerBoundToURL(`${page}/index.html`), {
     allowlist: [new RegExp(`^/${page}/?(?:\\?|$)`)],
@@ -29,9 +42,16 @@ for (const page of ["blog", "contact"]) {
 registerRoute(new NavigationRoute(createHandlerBoundToURL("index.html"), {
   denylist: [/^\/api\//],
 }));
+// These versioned, same-origin assets have the same content for navigation preloads and normal fetches.
+const staticMatch = { ignoreVary: true };
+registerRoute(({ url, sameOrigin }) => sameOrigin && isDelhiResource(url.pathname), new CacheFirst({ cacheName: delhiCache, matchOptions: staticMatch }));
+registerRoute(({ url, sameOrigin }) => sameOrigin && isRegionalModule(url.pathname), new CacheFirst({
+  cacheName: "miniature-regional-code", matchOptions: staticMatch,
+  plugins: [new ExpirationPlugin({ maxEntries: 6 })],
+}));
 registerRoute(
   ({ url, sameOrigin }) => sameOrigin && starterPaths.includes(url.pathname),
-  new CacheFirst({ cacheName }),
+  new CacheFirst({ cacheName, matchOptions: staticMatch }),
 );
 registerRoute(
   ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith("/data/schedule/"),
@@ -48,19 +68,31 @@ registerRoute(
   }),
 );
 
-let warming: Promise<void> | undefined;
+let warming: Promise<boolean> | undefined;
 self.addEventListener("message", (event) => {
   if (event.data !== "TINYDEL_SAVE_STARTER") return;
   warming ??= saveStarter().finally(() => { warming = undefined; });
-  event.waitUntil(warming);
+  event.waitUntil(warming.then(
+    (saved) => event.ports[0]?.postMessage({ saved }),
+    () => event.ports[0]?.postMessage({ saved: false }),
+  ));
 });
 
 async function saveStarter() {
   const cache = await caches.open(cacheName);
+  const resources = await caches.open(delhiCache);
+  const metadata = delhiFiles.map((entry) => "/" + entryPath(entry).replace(/^\//, ""));
+  const savedResources = Promise.allSettled(metadata.map(async (path) => {
+    if (await resources.match(path, staticMatch)) return true;
+    const response = await fetch(path, { signal: AbortSignal.timeout(20000) });
+    if (!response.ok) return false;
+    await resources.put(path, response);
+    return true;
+  }));
   const batchSize = 3;
   for (let start = 0; start < starterPaths.length; start += batchSize) {
     await Promise.allSettled(starterPaths.slice(start, start + batchSize).map(async (path) => {
-      if (await cache.match(path)) return;
+      if (await cache.match(path, staticMatch)) return;
       const response = await fetch(path, {
         headers: { "X-TinyDel-Offline-Batch": String(start / batchSize + 1) },
         signal: AbortSignal.timeout(20000),
@@ -68,9 +100,10 @@ async function saveStarter() {
       if (response.ok) await cache.put(path, response);
     }));
   }
-  const saved = await Promise.all(starterPaths.map((path) => cache.match(path)));
-  if (saved.every(Boolean)) {
+  const saved = (await Promise.all(starterPaths.map((path) => cache.match(path, staticMatch)))).every(Boolean);
+  if (saved) {
     const older = (await caches.keys()).filter((name) => name.startsWith("tinydel-starter-") && name !== cacheName);
     await Promise.all(older.map((name) => caches.delete(name)));
   }
+  return (await savedResources).every((result) => result.status === "fulfilled" && result.value) && saved;
 }

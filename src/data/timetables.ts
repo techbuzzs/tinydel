@@ -1,6 +1,7 @@
 import { project } from "./city";
 import type { TransitRoute } from "./delhiTransit";
 import type { RailDelay, DepartureUpdate } from "../../worker/transit";
+import { publicTrainNumber } from "../lib/railLinks";
 
 export type Mode = "bus" | "metro" | "rrts" | "rail";
 export type Station = {
@@ -23,7 +24,8 @@ type Trip = [
   line: string,
   service: string,
   destination: string,
-  frequencies?: Headway[],
+  frequencies?: Headway[] | null,
+  trainNumber?: string,
 ];
 type FeedStop = {
   name: string;
@@ -47,6 +49,7 @@ export type Departure = {
   id: string;
   at: number;
   line: string;
+  trainNumber?: string;
   destination?: string;
   source: string;
   sourceUrl?: string;
@@ -150,7 +153,8 @@ export function scheduledDepartures(
     const weekday = (date.getUTCDay() + 6) % 7;
     const base = localDay - ist;
     for (const [tripId, offset] of stop.times ?? []) {
-      const [line, service, destination, frequencies] = feed.trips[tripId];
+      const [line, service, destination, frequencies, publishedNumber] = feed.trips[tripId];
+      const trainNumber = feed.mode === "rail" ? publicTrainNumber(publishedNumber) : undefined;
       if (!active(feed.services[service], serviceDate, weekday)) continue;
       function add(seconds: number) {
         const scheduledAt = base + seconds * 1000;
@@ -162,6 +166,7 @@ export function scheduledDepartures(
             id: key,
             at,
             line,
+            trainNumber,
             destination,
             source: feed.source,
             status: update ? "Live" : "Scheduled",
@@ -182,6 +187,7 @@ export function scheduledDepartures(
               until,
               headway: interval,
               line,
+              trainNumber,
               destination,
               source: feed.source,
               status: "Scheduled",
@@ -384,12 +390,14 @@ export class Timetables {
             )
             .flatMap((delay) => {
               const at = delay.scheduledAt + (delay.delayMinutes ?? 0) * 60000;
+              const trainNumber = publicTrainNumber(delay.trainNumber === undefined ? delay.trainId : delay.trainNumber);
               return at >= now && at < now + horizon
                 ? [
                     {
                       id: `rail:${delay.trainId}:${delay.scheduledAt}`,
                       at,
-                      line: `Train ${delay.trainId}`,
+                      line: `Train ${trainNumber ?? delay.trainId}`,
+                      trainNumber,
                       source: "Rail provider",
                       status: "Live" as const,
                     },
@@ -403,8 +411,8 @@ export class Timetables {
         (departure) =>
           !liveRail.some(
             (live) =>
-              live.line.replace(/^Train /, "") ===
-                departure.line.replace(/^Train /, "") &&
+              ((live.trainNumber && live.trainNumber === departure.trainNumber) ||
+                live.line.replace(/^Train /, "") === departure.line.replace(/^Train /, "")) &&
               Math.abs(live.at - departure.at) < 6 * 3600000,
           ),
       ),

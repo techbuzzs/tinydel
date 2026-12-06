@@ -4,6 +4,7 @@ export type FlightPhase =
   "approach" | "landing" | "taxi" | "takeoff" | "climb" | "cruise";
 export type Runway = {
   id: string;
+  airport?: string;
   start: [number, number];
   end: [number, number];
   width: number;

@@ -1,4 +1,6 @@
 import * as T from "three";
+import { mappedRailTrain } from "../lib/railLinks";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { project } from "../data/city";
 import { loadTransit, type TransitRoute } from "../data/delhiTransit";
 import type { OcclusionGrid } from "./occlusionGrid";
@@ -51,6 +53,16 @@ export class Track {
 }
 
 type Stop = { distance: number; name: string };
+const carriageMaterial = new T.MeshStandardMaterial({ vertexColors: true });
+
+function coloredBox(width: number, height: number, length: number, y: number, color: string) {
+  const geometry = new T.BoxGeometry(width, height, length).translate(0, y, 0);
+  const tint = new T.Color(color);
+  const colors = new Float32Array(geometry.attributes.position.count * 3);
+  for (let i = 0; i < colors.length; i += 3) tint.toArray(colors, i);
+  geometry.setAttribute("color", new T.BufferAttribute(colors, 3));
+  return geometry;
+}
 type Leg = {
   start: number;
   end: number;
@@ -151,6 +163,7 @@ export class Transit {
         entity: {
           name: stop.name,
           detail: `${route.name} · mapped station · simulated service`,
+          trainNumber: route.name === mappedRailTrain.routeName ? mappedRailTrain.number : undefined,
         },
       };
       this.root.add(marker);
@@ -163,19 +176,18 @@ export class Transit {
           ? 28
           : 18,
     );
+    const parts = [
+      coloredBox(8, 7, 21, 3.5, route.type === "bus" ? color : "#eeeae1"),
+      coloredBox(8.2, 2.5, 18.5, 4.8, "#34505d"),
+      coloredBox(7, 1.2, 20, 7.5, color),
+    ];
+    const carriage = mergeGeometries(parts);
+    for (const part of parts) part.dispose();
     for (let i = 0; i < 2; i++) {
       const mesh = new T.Group();
       mesh.userData.layer = route.type;
       for (let coach = 0; coach < (route.type === "bus" ? 1 : 6); coach++) {
-        const body = new T.Mesh(
-          new T.BoxGeometry(8, 9, 21),
-          new T.MeshStandardMaterial({
-            color,
-            emissive: color,
-            emissiveIntensity: 0.1,
-          }),
-        );
-        mesh.add(body);
+        mesh.add(new T.Mesh(carriage, carriageMaterial));
       }
       this.root.add(mesh);
       this.vehicles.push({
@@ -219,16 +231,25 @@ export class Transit {
       vehicle.nextStop = leg.to.name;
       vehicle.eta = Math.ceil(leg.end - time);
       vehicle.mesh.userData.entity = {
+        transport: vehicle.route.type === "metro" ? undefined : vehicle.route.type,
+        trainNumber: vehicle.route.name === mappedRailTrain.routeName ? mappedRailTrain.number : undefined,
         name: vehicle.route.name,
         detail: `Simulated service · ${leg.from === leg.to ? "At" : "Next"} ${leg.to.name} · ${vehicle.eta}s · ${vehicle.route.source}`,
       };
+      const halfLength = Math.min(vehicle.track.length / 2, (vehicle.mesh.children.length - 1) * 12);
+      const centre = T.MathUtils.clamp(vehicle.distance, halfLength, vehicle.track.length - halfLength);
       vehicle.mesh.children.forEach((coach, index) => {
-        const pose = vehicle.track.sample(
-          vehicle.distance - index * 24 * leg.direction,
-        );
+        const offset = vehicle.mesh.children.length > 1
+          ? halfLength * (1 - 2 * index / (vehicle.mesh.children.length - 1))
+          : 0;
+        const distance = centre + offset * leg.direction;
+        const pose = vehicle.track.sample(distance);
+        const ahead = vehicle.track.sample(distance + 9).position;
+        const behind = vehicle.track.sample(distance - 9).position;
+        const tangent = ahead.sub(behind);
         coach.position.copy(pose.position);
         coach.rotation.y =
-          Math.atan2(pose.tangent.x, pose.tangent.z) +
+          Math.atan2(tangent.x, tangent.z) +
           (leg.direction < 0 ? Math.PI : 0);
         if (checkOcclusion) {
           const top = pose.position.clone().add(new T.Vector3(0, 6, 0));
@@ -270,6 +291,7 @@ export class Transit {
             id: `${index}:${leg.end}`,
             at: now + seconds * 1000,
             line: vehicle.route.name.split(" (")[0],
+            trainNumber: vehicle.route.name === mappedRailTrain.routeName ? mappedRailTrain.number : undefined,
             destination:
               leg.direction === 1
                 ? vehicle.legs[vehicle.legs.length / 2 - 1].to.name

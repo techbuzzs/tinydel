@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import { project } from "../data/city";
-import type { CityEngine } from "../scene/CityEngine";
+import { project, unproject } from "../data/city";
+import type { CityEngine, Inspection } from "../scene/CityEngine";
 
 import { DepartureBoard } from "./DepartureBoard";
 import { type Mode } from "../data/timetables";
@@ -10,10 +10,12 @@ export function RadiusRadar({
   city,
   point,
   onClose,
+  inspect,
 }: {
   city: CityEngine;
   point: [number, number];
   onClose: () => void;
+  inspect: (item: Inspection, lon: number, lat: number) => void;
 }) {
   const [radius, setRadius] = useState(1500);
   const [now, setNow] = useState(Date.now);
@@ -96,11 +98,17 @@ export function RadiusRadar({
       <DepartureBoard city={city} stations={stations} />
       <h4>Aircraft</h4>
       <ul>
-        {aircraft.map((plane, index) => (
-          <li key={index}>
-            {plane.userData.entity?.name} · {plane.userData.entity?.detail}
-          </li>
-        ))}
+        {aircraft.map((plane) => {
+          const item: Inspection | undefined = plane.userData.entity;
+          if (!item) return null;
+          return (
+            <li key={plane.uuid}>
+              <button onClick={() => inspect(item, ...unproject(plane.position.x, plane.position.z))}>
+                {item.name}
+              </button>{" · "}{item.detail}
+            </li>
+          );
+        })}
       </ul>
       {!aircraft.length && <p>No aircraft in this radius.</p>}
       <h4>Events and screenings</h4>

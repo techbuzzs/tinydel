@@ -1,4 +1,5 @@
 import { transit_realtime } from "gtfs-realtime-bindings";
+import { publicTrainNumber } from "../src/lib/railLinks";
 
 export type BusPosition = {
   id: string;
@@ -10,6 +11,7 @@ export type BusPosition = {
 };
 export type RailDelay = {
   trainId: string;
+  trainNumber?: string | null;
   station: string;
   scheduledAt: number;
   delayMinutes: number | null;
@@ -205,6 +207,7 @@ export async function fetchRail(env: TransitEnv, now = Date.now()) {
       )
       .map((service) => ({
         trainId: service.trainId,
+        trainNumber: publicTrainNumber(service.trainNumber === undefined ? service.trainId : service.trainNumber) ?? null,
         station: service.station,
         scheduledAt: service.scheduledAt,
         delayMinutes: service.delayMinutes,

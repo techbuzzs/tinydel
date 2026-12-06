@@ -7,10 +7,13 @@ import { LiveEntities } from "./LiveEntities";
 import { Details } from "./Details";
 import { Terrain } from "./Terrain";
 import { Airport } from "./Airport";
+import { TransitStationScene } from "./TransitStationScene";
+import { transitScenes, transitSceneZoom, type TransitScene } from "../data/transitScenes";
 import { DelhiPulse } from "./DelhiPulse";
 import { Gazetteer } from "../data/gazetteer";
 import { Timetables, type Station } from "../data/timetables";
 import { OcclusionGrid } from "./occlusionGrid";
+import { makePostcard } from "../lib/postcard";
 type TilePolygon = {
   points: number[][];
   holes?: number[][][];
@@ -34,7 +37,7 @@ type Tile = {
   polygons?: (TilePolygon & { kind: string })[];
 };
 type TileIndex = Pick<Tile, "id" | "x" | "z" | "source">;
-export type Inspection = { name: string; detail: string; station?: Station };
+export type Inspection = { name: string; detail: string; station?: Station; transport?: "flights" | "bus" | "rail"; trainNumber?: string };
 export class CityEngine {
   scene = new T.Scene();
   camera = new T.OrthographicCamera();
@@ -44,6 +47,9 @@ export class CityEngine {
   heroes = landmarks();
   terrain = new Terrain();
   airport = new Airport(this.terrain);
+  stationScenes = transitScenes.map((preset) => new TransitStationScene(this.terrain, preset));
+  stationModels = new T.Group();
+  activeStationScene?: TransitScene;
   pulse = new DelhiPulse(this.terrain);
   heightGrid = new OcclusionGrid();
   entities = new LiveEntities(this.terrain, this.airport, this.heightGrid);
@@ -53,7 +59,7 @@ export class CityEngine {
   details = new Details();
   layers: Record<string, boolean> = {
     buildings: true,
-    flights: true,
+    flights: false,
     metro: true,
     rail: true,
     bus: true,
@@ -98,6 +104,7 @@ export class CityEngine {
       powerPreference: "high-performance",
     });
     this.renderer.shadowMap.enabled = true;
+    this.renderer.localClippingEnabled = true;
     this.renderer.shadowMap.type = T.PCFSoftShadowMap;
     host.append(this.renderer.domElement);
     this.scene.background = new T.Color("#c5d8d2");
@@ -143,6 +150,7 @@ export class CityEngine {
       this.details.root,
       this.terrain.root,
       this.airport.root,
+      this.stationModels,
       this.pulse.root,
     );
     void this.terrain.ready.then(() => {
@@ -472,6 +480,10 @@ export class CityEngine {
     this.fly(77.21, 28.63, 1);
     this.north();
   }
+  visitTransitStation(station: TransitScene) {
+    this.layers.metro = true;
+    this.fly(station.lon, station.lat, transitSceneZoom);
+  }
   north() {
     const offset = this.camera.position.clone().sub(this.controls.target);
     this.camera.position
@@ -502,8 +514,10 @@ export class CityEngine {
         .join(""),
       note: note.slice(0, 200),
     });
-    history.replaceState(null, "", "#" + hash);
-    return location.href;
+    const url = new URL(location.href);
+    url.searchParams.delete("via");
+    url.hash = hash.toString();
+    return url.href;
   }
   readHash() {
     const params = new URLSearchParams(location.hash.slice(1));
@@ -583,6 +597,7 @@ export class CityEngine {
         this.entities.root,
         this.details.root,
         this.airport.root,
+        this.stationModels,
         this.pulse.root,
       ],
       true,
@@ -627,23 +642,7 @@ export class CityEngine {
   postcard() {
     // Read synchronously after drawing; the interactive renderer can discard its back buffer.
     this.renderer.render(this.scene, this.camera);
-    const source = this.renderer.domElement;
-    const image = document.createElement("canvas");
-    image.width = source.width;
-    image.height = source.height;
-    const drawing = image.getContext("2d");
-    if (!drawing) return Promise.resolve(null);
-    drawing.drawImage(source, 0, 0);
-    const size = Math.max(18, Math.round(image.width * 0.024));
-    drawing.font = `700 ${size}px system-ui`;
-    drawing.textAlign = "right";
-    drawing.fillStyle = "#fffef0";
-    drawing.shadowColor = "#1b302a";
-    drawing.shadowBlur = 5;
-    drawing.fillText("tinydel", image.width - size, image.height - size);
-    return new Promise<Blob | null>((resolve) =>
-      image.toBlob(resolve, "image/png"),
-    );
+    return makePostcard(this.renderer.domElement, "delhi");
   }
   animate = () => {
     if (this.dead) return;
@@ -667,6 +666,14 @@ export class CityEngine {
     this.heroes.visible = this.layers.landmarks;
     this.camera.getWorldDirection(this.cameraDirection).negate();
     if (this.openingRendered) this.entities.update(now, this.layers, this.cameraDirection);
+    this.activeStationScene = undefined;
+    for (const scene of this.stationScenes) {
+      scene.update(now, this.controls.target, this.camera.zoom, this.layers.metro);
+      if (scene.root.visible) {
+        if (!scene.root.parent) this.stationModels.add(scene.root);
+        this.activeStationScene = scene.preset;
+      }
+    }
     this.pulse.update(now, this.layers.pulse, this.ambient.intensity < 1);
     this.details.update(now, this.ambient.intensity < 1, this.layers.landmarks);
     if (now - this.lastStream > 1200) {
@@ -690,7 +697,7 @@ export class CityEngine {
     if (this.openingRendered && now - this.lastStatus > 3000) {
       this.lastStatus = now;
       this.status(
-        `${this.entities.mode} · ${this.entities.vehicles.length} simulated services · ${this.loaded.size} tiles`,
+        `${this.layers.flights ? this.entities.mode + " · " : ""}${this.entities.vehicles.length} simulated services · ${this.loaded.size} tiles`,
       );
     }
     if (openingUsable) {

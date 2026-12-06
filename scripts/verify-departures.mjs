@@ -99,7 +99,7 @@ const feeds = Object.entries(names).map(([mode, name]) => ({
       times: [["T", (at - istMidnight) / 1000]],
     },
   },
-  trips: { T: ["Test " + mode, "daily", "Test terminal"] },
+  trips: { T: mode === "rail" ? ["Test rail", "daily", "Test terminal", null, "12002"] : ["Test " + mode, "daily", "Test terminal"] },
   services: { daily: { days: 0, exceptions: { [day]: true } } },
 }));
 const bus = feeds.find((feed) => feed.mode === "bus");
@@ -127,6 +127,9 @@ try {
         aircraft: [],
         source: "simulation",
         generatedAt: now,
+        rail: {
+          services: [{ status: "live", trainId: "fixture-run", trainNumber: "12001", station: "DLI", scheduledAt: at, delayMinutes: 8 }],
+        },
         departureUpdates: [
           {
             mode: "bus",
@@ -162,6 +165,7 @@ try {
   for (const name of Object.values(names))
     await board.getByRole("heading", { name: new RegExp(name) }).waitFor();
   assert.equal(await board.getByText("Scheduled", { exact: true }).count(), 3);
+  assert.equal(await board.getByRole("link", { name: "Train 12002 on eRail" }).getAttribute("href"), "https://erail.in/train-running-status/12002");
   await board.getByText("Live", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Close radius radar" }).click();
   for (const [mode, name] of Object.entries(names)) {
@@ -176,6 +180,15 @@ try {
   await page.getByLabel("Search Delhi").fill("NDLS");
   await page.getByLabel("Search Delhi").press("Enter");
   await board.getByText("Simulated", { exact: true }).first().waitFor();
+  assert.equal(await board.getByRole("link", { name: /^Train \d{5} on eRail$/ }).count(), 0);
+  assert.equal(
+    await board.getByRole("link", { name: "Running status on eRail" }).getAttribute("href"),
+    "https://erail.in/train-running-status",
+  );
+  assert.equal(
+    await board.getByRole("link", { name: "Official NTES" }).getAttribute("href"),
+    "https://enquiry.indianrail.gov.in/mntes/",
+  );
   assert.equal(
     await page.evaluate(
       () => document.documentElement.scrollWidth > innerWidth,
@@ -185,6 +198,19 @@ try {
   assert.deepEqual(errors, []);
   await mkdir("docs/verification", { recursive: true });
   await page.screenshot({ path: "docs/verification/departures-mobile.png" });
+  await page.getByRole("button", { name: "Close inspector" }).click();
+  await page.getByLabel("Search Delhi").fill("Old Delhi Railway Station");
+  await page.getByLabel("Search Delhi").press("Enter");
+  await board.getByText("Live", { exact: true }).first().waitFor();
+  assert.equal(await board.getByRole("link", { name: "Train 12001 on eRail" }).getAttribute("href"), "https://erail.in/train-running-status/12001");
+  await page.getByRole("button", { name: "Close inspector" }).click();
+  await page.getByRole("button", { name: "Railway details" }).click();
+  const rail = page.getByRole("dialog", { name: "Railway details" });
+  assert.equal(await rail.getByRole("link", { name: /Train 64433/ }).getAttribute("href"), "https://erail.in/train-enquiry/64433");
+  await rail.getByLabel("Train number").fill("123");
+  assert.equal(await rail.getByRole("link", { name: "Open train on eRail" }).count(), 0);
+  await rail.getByLabel("Train number").fill("04001");
+  assert.equal(await rail.getByRole("link", { name: "Open train on eRail" }).getAttribute("href"), "https://erail.in/train-running-status/04001");
   console.log(
     "Departures verified: four station modes, radius board, live/scheduled/simulated labels, service exceptions, overnight times, and mobile layout.",
   );

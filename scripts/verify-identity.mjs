@@ -11,7 +11,10 @@ const browser = await chromium.launch({
 const results = [];
 try {
   for (const origin of origins) {
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      permissions: ["clipboard-read", "clipboard-write"],
+    });
     const page = await context.newPage();
     const networkRequests = [];
     page.on("request", (request) => {
@@ -20,10 +23,14 @@ try {
       }
     });
     await page.goto(origin, { waitUntil: "commit", timeout: 90000 });
-    await page.getByRole("heading", { name: "TinyDel", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Delhi NCR in Miniature", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Site menu" }).click();
+    const nav = page.getByRole("navigation", { name: "Site navigation" });
+    await nav.getByRole("link", { name: "Blog", exact: true }).waitFor();
+    await nav.getByRole("link", { name: "Contact us", exact: true }).waitFor();
     await page.getByRole("button", { name: "Map & sources" }).click();
-    const about = page.getByRole("dialog", { name: "About TinyDel" });
-    const links = about.getByRole("navigation", { name: "TinyDel links" });
+    const about = page.getByRole("dialog", { name: "About Delhi NCR in Miniature" });
+    const links = about.getByRole("navigation", { name: "Project links" });
     const social = {
       X: "https://x.com/tilakrajchandan",
       LinkedIn: "https://www.linkedin.com/in/tilakrajchandan/",
@@ -37,7 +44,20 @@ try {
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), undefined, { timeout: 90000 });
     assert.equal((await page.goto(new URL("/contact/", origin).href))?.status(), 200);
     await page.getByRole("heading", { name: "Support & contact" }).waitFor();
-    assert.equal(await page.getByRole("link", { name: "Email TinyDel", exact: true }).getAttribute("href"), "mailto:tilakrajchandan.off@gmail.com");
+    await page.getByLabel("From", { exact: true }).waitFor();
+    await page.getByLabel("Subject", { exact: true }).waitFor();
+    await page.getByLabel("Message", { exact: true }).waitFor();
+    assert.equal(await page.locator('a[href^="mailto:"]').count(), 0);
+    assert.doesNotMatch(await page.locator("main").innerText(), /[\w.+-]+@[\w.-]+\.[a-z]{2,}/i);
+    await page.getByLabel("From", { exact: true }).fill("visitor@example.com");
+    await page.getByLabel("Subject", { exact: true }).fill("Station suggestion");
+    await page.getByLabel("Message", { exact: true }).fill("Check the platform marker.");
+    await page.getByRole("button", { name: "Copy message" }).click();
+    await page.getByText("Message copied.", { exact: true }).waitFor();
+    assert.equal(
+      (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n"),
+      "From: visitor@example.com\nSubject: Station suggestion\n\nCheck the platform marker.",
+    );
     for (const [name, href] of Object.entries(social)) {
       await page.waitForFunction(({ name, href }) =>
         [...document.querySelectorAll("a")].some((link) =>
@@ -45,17 +65,17 @@ try {
         { name, href });
     }
     await page.getByRole("link", { name: "Blog", exact: true }).click();
-    await page.getByRole("heading", { name: "How TinyDel builds a miniature Delhi" }).waitFor();
+    await page.getByRole("heading", { name: "How we built Delhi NCR in Miniature" }).waitFor();
     assert.equal(await page.getByRole("link", { name: "Small Hyderabad" }).getAttribute("href"), "https://smallhyd.com/");
     assert.equal(await page.getByRole("link", { name: "Tiny SFO" }).getAttribute("href"), "https://tinysfo.com/");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await context.setOffline(true);
     await page.reload({ waitUntil: "domcontentloaded" });
-    await page.getByRole("heading", { name: "How TinyDel builds a miniature Delhi" }).waitFor();
+    await page.getByRole("heading", { name: "How we built Delhi NCR in Miniature" }).waitFor();
     await page.getByRole("link", { name: "Contact", exact: true }).click();
     await page.getByRole("heading", { name: "Support & contact" }).waitFor();
     assert.deepEqual(networkRequests, []);
-    results.push({ origin, independentNavigation: true, contactLinks: social, blogCitations: true, bothPagesOffline: true });
+    results.push({ origin, independentNavigation: true, contactLinks: social, privateRecipient: true, blogCitations: true, bothPagesOffline: true });
     console.log(JSON.stringify(results.at(-1)));
     await context.close();
   }

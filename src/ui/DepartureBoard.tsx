@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { modeLabels, type Station } from "../data/timetables";
 import type { CityEngine } from "../scene/CityEngine";
+import { TransportLinks } from "./TransportDetails";
+import { erailRouteUrl, erailTrainUrl } from "../lib/railLinks";
 
 const clock = new Intl.DateTimeFormat("en-IN", {
   timeZone: "Asia/Kolkata",
@@ -85,6 +87,8 @@ export function DepartureBoard({
             <h5>
               {station.name} <small>{modeLabels[station.mode]}</small>
             </h5>
+            {station.mode === "rail" && station.code && <p>Station {station.code}</p>}
+            {(station.mode === "rail" || station.mode === "bus") && <TransportLinks mode={station.mode} />}
             {coverage?.note && (
               <p>
                 {coverage.note}
@@ -99,6 +103,10 @@ export function DepartureBoard({
             {rows.length ? (
               <ul>
                 {rows.map((row) => {
+                  const mapped = row.status === "Simulated";
+                  const trainUrl = station.mode === "rail"
+                    ? (mapped ? erailRouteUrl(row.trainNumber) : erailTrainUrl(row.trainNumber))
+                    : undefined;
                   const format = (time: number) =>
                     `${date.format(time) === date.format(now) ? "" : date.format(time) + " "}${clock.format(time)}`;
                   return (
@@ -106,6 +114,9 @@ export function DepartureBoard({
                       <span>
                         <strong>{row.line}</strong>
                         {row.destination && <> to {row.destination}</>}
+                        {trainUrl && (
+                          <><br /><a href={trainUrl} target="_blank" rel="noreferrer">Train {row.trainNumber}{mapped ? " route" : ""} on eRail</a></>
+                        )}
                       </span>
                       <span>
                         {row.headway && row.until ? (

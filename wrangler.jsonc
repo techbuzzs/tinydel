@@ -3,6 +3,15 @@
   "main": "deploy/cloudflare/worker.ts",
   "compatibility_date": "2026-12-05",
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "FLIGHT_SNAPSHOT", "class_name": "FlightSnapshot" }] },
+  "migrations": [{ "tag": "flight-snapshot-v1", "new_sqlite_classes": ["FlightSnapshot"] }],
+  "vars": { "CONTACT_FROM": "contact@forms.0040444.xyz" },
+  "send_email": [{ "name": "CONTACT_MAIL", "allowed_sender_addresses": ["contact@forms.0040444.xyz"] }],
+  "ratelimits": [
+    { "name": "CONTACT_LIMIT", "namespace_id": "22440444", "simple": { "limit": 3, "period": 60 } },
+    { "name": "SHARE_LIMIT", "namespace_id": "22440445", "simple": { "limit": 40, "period": 60 } }
+  ],
+  "analytics_engine_datasets": [{ "binding": "SHARE_EVENTS", "dataset": "miniature_share_events" }],
   "workers_dev": false,
   "preview_urls": false,
   "routes": [

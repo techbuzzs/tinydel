@@ -3,29 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="How TinyDel renders Delhi NCR, works offline, and labels live, scheduled and simulated transit.">
+  <meta name="description" content="How Delhi NCR in Miniature renders the region, works offline, and labels live, scheduled and simulated transit.">
   <meta name="theme-color" content="#f4f1e7">
-  <link rel="icon" href="/icon.svg">
-  <title>Blog · TinyDel</title>
+  <link rel="icon" href="/cities/icons/delhi.svg">
+  <title>Blog · Delhi NCR in Miniature</title>
 </head>
 <body>
   <header class="site-bar">
-    <a class="wordmark" href="/"><img width="34" height="34" src="/icon.svg" alt="">TinyDel</a>
+    <a class="wordmark" href="/"><img width="34" height="34" src="/cities/icons/delhi.svg" alt="">Delhi NCR in Miniature</a>
     <nav aria-label="Site navigation">
       <a href="/">Explore map</a><a href="/blog/" aria-current="page">Blog</a><a href="/contact/">Contact</a>
     </nav>
   </header>
   <main class="page">
     <article>
-      <h1>How TinyDel builds a miniature Delhi</h1>
-      <p class="intro">From real building footprints to a map you can reopen offline, here’s how TinyDel puts Delhi NCR in the browser.</p>
+      <h1>How we built Delhi NCR in Miniature</h1>
+      <p class="intro">From real building footprints to a map you can reopen offline, here’s how we put Delhi NCR in the browser.</p>
       <section aria-labelledby="map-title">
         <h2 id="map-title">From map data to 3D</h2>
         <p>We turn OpenStreetMap buildings, roads, water and land use into two-kilometre tiles. Building heights use map tags where available and estimates where needed. Three.js renders those tiles in an orthographic view over Copernicus elevation data. <a href="https://www.openstreetmap.org/copyright">OpenStreetMap attribution</a> · <a href="https://download.geofabrik.de/asia/india/northern-zone.html">Geofabrik extract</a> · <a href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM">Copernicus DEM</a> · <a href="https://threejs.org/">Three.js</a></p>
       </section>
+      <section aria-labelledby="credits-title">
+        <h2 id="credits-title">Creator and map credits</h2>
+        <p>Delhi NCR in Miniature is made by <a href="https://www.linkedin.com/in/tilakrajchandan/">Tilak Raj Chandan</a>. The bundled map contains 408,223 building records across 715 OpenStreetMap tiles. Delhi Ridge and the Yamuna floodplain use Copernicus GLO-30 sampled at about 250 metres and shown at 1.5× vertical scale. <a href="/tiles/provenance.json">Map provenance</a> · <a data-contact="github" hidden>Project source</a></p>
+      </section>
       <section aria-labelledby="timing-title">
         <h2 id="timing-title">What moves, and what the times mean</h2>
         <p>When an ADS-B feed is available, recent aircraft observations drive the flight layer. The bus board uses Delhi Transport Stack’s published timetable and labels it Scheduled. Simulated movement and timings are labelled in the app. <a href="https://adsb.lol/">ADS-B data</a> · <a href="https://delhi.transportstack.in/data-services">Delhi Transport Stack</a></p>
+        <p>Aircraft report ages come from ADS-B position reports. The map estimates motion between reports. Metro and Namo Bharat animations follow mapped alignments, with simulated movement. For railway running status, look up the train number with <a href="https://erail.in/train-running-status">eRail</a> or <a href="https://enquiry.indianrail.gov.in/mntes/">Indian Railways NTES</a>.</p>
+        <p>The Airport Express close-up at Terminal 3 uses an original, raised cutaway to reveal the underground platform. The train repeats an illustrated arrival and departure. OpenStreetMap marks the station location and route alignment. <a href="https://www.pppinindia.gov.in/assets/doc/signed-conccession-agreement/Airport%20Metro%20Express%20Line.pdf#page=169">Airport Express alignment and underground stations</a></p>
       </section>
       <section aria-labelledby="offline-title">
         <h2 id="offline-title">The map first, then offline storage</h2>

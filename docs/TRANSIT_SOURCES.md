@@ -17,6 +17,14 @@ Delhi Transport Stack offers an approval-based **ETA Calculator for Buses** subs
 
 TinyDel currently publishes Scheduled bus times. A Live deployment awaits the approved service endpoint, credential, coverage and response contract. See [provider inputs](../inputs.md#official-live-bus-departures).
 
+## Official live railway access
+
+CRIS documents NTES Live Station service 951 for station passenger information systems. The integration specification requires credentials issued separately. No public self-service key for TinyDel's use was found. IRCTC's TIES policy provides an approval process for timetable and enquiry integrations. Section 2 lists Train Schedule and leaves other enquiries subject to approval. It does not list live running status. Ask whether the proposed public use qualifies for NTES access separately before enrolling or paying for TIES. IRCTC lists `agentadmin@irctc.co.in` for TIES enquiries. [CRIS integration specification](https://rb.indianrailways.gov.in/uploads/directorate/tele_comm/ImpLetters/API_based_NTES-IPIS_Integration.pdf#page=7) · [TIES feature list](https://contents.irctc.co.in/en/TIES_Policy.pdf#page=2) · [TIES contact](https://contents.irctc.co.in/en/TIES_Policy.pdf#page=9)
+
+Request Live Station coverage for NDLS, DLI, NZM and ANVT plus per-run Spot Your Train data or its equivalent. Ask for public display and caching permission for both TinyDel hostnames, the public train number, originating service date in IST, next stop, scheduled and expected times, delay, last observation timestamp, credential format, rate limits and a sample response. The existing TinyDel provider adapter expects a normalized HTTPS JSON endpoint with a bearer credential. The CRIS station-display protocol requires a dedicated adapter if authorized. [CRIS NTES features](https://cris.org.in/loadpage?page=proNTES) · [TinyDel provider inputs](../inputs.md)
+
+Train-specific running-status links use the validated public train number supplied by the live adapter or the published rail GTFS `trip_short_name`. Rows without a public number retain the station-level links. Railway Details also accepts a train number for direct lookup. The mapped Ghaziabad–New Delhi EMU uses the verified number 64433 and links to the eRail route page. Its motion and estimated times in TinyDel are simulated. [eRail train status example](https://erail.in/train-running-status/12002) · [Northern Railway confirmation](https://nr.indianrailways.gov.in/documents/press-release/preview/1412)
+
 ## Bundled geometry
 
 `public/data/transit.json` is derived from the Geofabrik Northern Zone OpenStreetMap extract. It includes mapped DMRC, RapidX/Namo Bharat, Noida Metro and Rapid Metro route relations where a connected track component has at least two named stops. Selected mapped Delhi Ring Railway, Ghaziabad–New Delhi EMU and DTC bus routes are also included when they meet that condition.

@@ -11,18 +11,20 @@ const page = await context.newPage();
 await page.route("https://stats.004044.xyz/**", (route) =>
   route.fulfill({ status: 204 }),
 );
-await page.goto("http://127.0.0.1:5175/", { waitUntil: "networkidle" });
+await page.goto(process.env.PREVIEW_URL || "http://127.0.0.1:5175/", { waitUntil: "networkidle" });
 await page.evaluate(() => navigator.serviceWorker.ready);
 await page.waitForFunction(() => !!navigator.serviceWorker.controller);
 const manifest = await page.evaluate(
   async () => await (await fetch("/manifest.webmanifest")).json(),
 );
-assert.equal(manifest.name, "TinyDel");
+assert.equal(manifest.name, "Delhi NCR in Miniature");
 const starter = await page.evaluate(async () => (await (await fetch("/tiles/starter.json")).json()));
 await page.waitForFunction(async (ids) => {
   const found = await Promise.all(ids.map((id) => caches.match(`/tiles/${id}.json`, { ignoreSearch: true })));
   return found.every(Boolean);
 }, starter, { timeout: 90000 });
+await page.getByRole("button", { name: "Change city" }).click();
+await page.getByRole("button", { name: "Saved for offline use" }).waitFor({ timeout: 90000 });
 await context.setOffline(true);
 await page.reload({ waitUntil: "domcontentloaded" });
 await page.waitForSelector("canvas");

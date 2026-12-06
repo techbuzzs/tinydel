@@ -75,3 +75,23 @@ p { margin: 0 0 1rem; }
 }
 
 .profile-links { margin-top: 1.3rem; }
+
+.contact-form label { display: grid; gap: 0.3rem; margin: 0.9rem 0; font-weight: 650; }
+.contact-form input, .contact-form textarea {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  color: inherit;
+  background: #fffcf4;
+  border: 1px solid #788c7f;
+  border-radius: 0.5rem;
+  font: inherit;
+  font-weight: 400;
+}
+.contact-form textarea { resize: vertical; }
+.contact-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-block: 1rem; }
+.contact-actions button { min-height: 44px; padding: 0.6rem 1rem; border: 1px solid #215c4f; border-radius: 0.6rem; font: inherit; cursor: pointer; }
+.contact-actions button[hidden] { display: none; }
+.contact-actions button:focus-visible, .contact-form :is(input, textarea):focus-visible {
+  outline: 2px solid #215c4f;
+  outline-offset: 3px;
+}

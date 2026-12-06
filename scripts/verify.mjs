@@ -79,7 +79,8 @@ await page.getByLabel("Search Delhi").fill("Lotus");
 await page.getByRole("button", { name: "Lotus Temple", exact: true }).click();
 if ((await page.locator(".inspector h3").textContent()) !== "Lotus Temple")
   throw new Error("Landmark navigation failed");
-await page.getByLabel("Lighting", { exact: true }).selectOption("night");
+await page.getByRole("button", { name: "Lighting", exact: true }).click();
+await page.getByRole("button", { name: "Night", exact: true }).click();
 await page.getByRole("button", { name: "Buildings", exact: true }).click();
 if (
   (await page
@@ -127,7 +128,7 @@ await page.getByLabel("Share note").fill("Delhi from above");
 const download = page.waitForEvent("download");
 await page.getByRole("button", { name: "PNG postcard" }).click();
 const postcard = await download;
-if (postcard.suggestedFilename() !== "tinydel-postcard.png")
+if (postcard.suggestedFilename() !== "delhi-in-miniature-postcard.png")
   throw new Error("Postcard filename failed");
 await postcard.saveAs("docs/verification/postcard.png");
 await page.getByRole("button", { name: "Copy view link" }).click();
@@ -139,9 +140,12 @@ if (
 await page.setViewportSize({ width: 390, height: 844 });
 if (await page.getByLabel("Close inspector").count())
   await page.getByLabel("Close inspector").click();
-await page.getByLabel("Theme", { exact: true }).selectOption("midnight-indigo");
-await page.getByLabel("Theme", { exact: true }).selectOption("paper-light");
-await page.getByLabel("Lighting", { exact: true }).selectOption("day");
+await page.getByRole("button", { name: "Theme", exact: true }).click();
+await page.getByRole("button", { name: "Midnight", exact: true }).click();
+await page.getByRole("button", { name: "Theme", exact: true }).click();
+await page.getByRole("button", { name: "Paper", exact: true }).click();
+await page.getByRole("button", { name: "Lighting", exact: true }).click();
+await page.getByRole("button", { name: "Day", exact: true }).click();
 await page.waitForTimeout(1000);
 await page.screenshot({ path: "docs/verification/mobile.png" });
 const overflow = await page.evaluate(

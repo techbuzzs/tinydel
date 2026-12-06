@@ -107,7 +107,7 @@ export default function SupportModal({ onClose }: { onClose: () => void }) {
             <a className="ui-btn-primary" href={international}>
               {CONTACT.buyMeACoffee ? "Buy Me a Coffee" : "Open support page"}
             </a>
-          ) : <p>For support or sponsorship inquiries, <a href={CONTACT.email}>email TinyDel</a>.</p>}
+          ) : <p>For support or sponsorship inquiries, <a href="/contact/#message">send a message</a>.</p>}
         </div>
       )}
     </Modal>

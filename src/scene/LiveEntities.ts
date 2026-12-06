@@ -10,18 +10,10 @@ import type {
   DepartureUpdate,
 } from "../../worker/transit";
 import type { OcclusionGrid } from "./occlusionGrid";
-export type Observation = {
-  id: string;
-  callsign: string;
-  lon: number;
-  lat: number;
-  altitude: number;
-  speed: number;
-  heading: number;
-  observedAt: number;
-  source: string;
-  onGround?: boolean;
-};
+import { freshFlightMs, predictedFlightDistance, retainedFlightMs, type FlightFeed, type FlightReport } from "../lib/flightReports";
+const reportAge = (observedAt: number) =>
+  Math.max(0, Math.floor((Date.now() - observedAt) / 1000)) + "s ago";
+export type Observation = FlightReport;
 export class LiveEntities {
   root = new T.Group();
   buffers = new Map<string, Observation[]>();
@@ -33,12 +25,30 @@ export class LiveEntities {
   railServices: RailDelay[] = [];
   departureUpdates: DepartureUpdate[] = [];
   railReceivedAt = 0;
-  mode = "Demonstration flights";
+  private flightFeed = "awaiting";
+  get mode() {
+    let count = 0;
+    let freshest = 0;
+    const now = Date.now(), oldest = now - freshFlightMs;
+    let recent = false;
+    for (const rows of this.buffers.values()) {
+      const time = rows.at(-1)?.observedAt ?? 0;
+      if (now - time < retainedFlightMs) recent = true;
+      if (time < oldest) continue;
+      count++;
+      freshest = Math.max(freshest, time);
+    }
+    if (count) return "ADS-B · " + count + " aircraft · newest " + reportAge(freshest);
+    if (recent) return "ADS-B · estimated positions · awaiting fresh reports";
+    if (this.flightFeed === "unavailable") return "Flight demo · live reports unavailable";
+    return "ADS-B · awaiting fresh reports";
+  }
   lastPoll = 0;
   lastUpdate = 0;
   lastOcclusion = 0;
   disposed = false;
   controller: AbortController | undefined;
+  private motion = matchMedia("(prefers-reduced-motion: reduce)");
   get vehicles() {
     return this.transit.vehicles;
   }
@@ -75,18 +85,22 @@ export class LiveEntities {
       this.buffers.set(o.id, rows.slice(-12));
     }
   }
+  setFlightFeed(feed: FlightFeed) {
+    this.flightFeed = feed.source;
+    this.ingest(feed.aircraft);
+  }
   async poll() {
-    const endpoint = import.meta.env.VITE_TELEMETRY_URL || "/api/live";
+    const endpoint = new URL(import.meta.env.VITE_TELEMETRY_URL || "/api/live", location.origin);
+    endpoint.searchParams.set("view", "transit");
     this.controller = new AbortController();
-    const timer = setTimeout(() => this.controller?.abort(), 7000);
+    const timer = setTimeout(() => this.controller?.abort(), 11000);
     try {
       const response = await fetch(endpoint, {
         signal: this.controller.signal,
       });
       if (!response.ok) throw new Error("offline");
       const data = await response.json();
-      if (!this.disposed && Array.isArray(data.aircraft)) {
-        this.ingest(data.aircraft);
+      if (!this.disposed) {
         this.updateBuses(data.buses?.vehicles ?? []);
         this.busSource =
           typeof data.buses?.source === "string"
@@ -101,14 +115,9 @@ export class LiveEntities {
         this.departureUpdates = Array.isArray(data.departureUpdates)
           ? data.departureUpdates
           : [];
-        this.mode =
-          data.source === "live"
-            ? "Live ADS-B observations"
-            : "Demonstration flights";
       }
     } catch {
       if (!this.disposed) {
-        this.mode = "Demonstration flights";
         this.busSource = "simulation";
         this.updateBuses([]);
         this.railServices = [];
@@ -116,6 +125,7 @@ export class LiveEntities {
       }
     } finally {
       clearTimeout(timer);
+      this.controller = undefined;
     }
   }
   updateBuses(positions: BusPosition[]) {
@@ -151,6 +161,7 @@ export class LiveEntities {
         layer: "bus",
         target,
         entity: {
+          transport: "bus",
           name: `DTC / Cluster ${position.routeId || position.id}`,
           detail: "Live Delhi OTD observation",
         },
@@ -213,7 +224,8 @@ export class LiveEntities {
     );
     this.lastUpdate = now;
     const blend = 1 - Math.exp(-elapsed * 6);
-    if (now - this.lastPoll > 15000) {
+    const flightBlend = this.motion.matches ? 1 : 1 - Math.exp(-elapsed * 1.5);
+    if (now - this.lastPoll > 15000 && !document.hidden && !this.controller) {
       this.lastPoll = now;
       void this.poll();
     }
@@ -238,32 +250,14 @@ export class LiveEntities {
     const active = new Set<string>();
     for (const [id, rows] of this.buffers) {
       const newest = rows.at(-1)!;
-      if (now - newest.observedAt > 60000) {
+      if (now - newest.observedAt > retainedFlightMs) {
         this.buffers.delete(id);
         continue;
       }
-      const target = now - 5000;
-      const next = rows.find((r) => r.observedAt >= target) ?? newest;
-      const prev =
-        [...rows].reverse().find((r) => r.observedAt <= target) ?? rows[0];
-      const span = next.observedAt - prev.observedAt;
-      const ratio =
-        span > 0
-          ? T.MathUtils.clamp((target - prev.observedAt) / span, 0, 1)
-          : 0;
-      let lon = T.MathUtils.lerp(prev.lon, next.lon, ratio),
-        lat = T.MathUtils.lerp(prev.lat, next.lat, ratio);
-      // Extrapolate for at most three seconds, with a tighter ground speed bound.
-      if (target > newest.observedAt) {
-        const seconds = Math.min(3, (target - newest.observedAt) / 1000);
-        const speed = Math.min(newest.altitude < 100 ? 20 : 280, newest.speed);
-        lon +=
-          (Math.sin((newest.heading * Math.PI) / 180) * speed * seconds) /
-          97800;
-        lat +=
-          (Math.cos((newest.heading * Math.PI) / 180) * speed * seconds) /
-          111320;
-      }
+      const distance = this.motion.matches ? 0 : predictedFlightDistance(newest, now);
+      const heading = T.MathUtils.degToRad(newest.heading);
+      const lon = newest.lon + Math.sin(heading) * distance / 97800;
+      const lat = newest.lat + Math.cos(heading) * distance / 111320;
       const [x, z] = project(lon, lat);
       const plane = this.plane(
         id,
@@ -289,13 +283,14 @@ export class LiveEntities {
           pose.yaw = taxi.heading;
         }
       }
-      plane.position.copy(pose.position);
+      if (plane.userData.positioned) plane.position.lerp(pose.position, flightBlend);
+      else { plane.position.copy(pose.position); plane.userData.positioned = true; }
       plane.rotation.y +=
         Math.atan2(
           Math.sin(pose.yaw - plane.rotation.y),
           Math.cos(pose.yaw - plane.rotation.y),
-        ) * blend;
-      plane.rotation.x = T.MathUtils.lerp(plane.rotation.x, pose.pitch, blend);
+        ) * flightBlend;
+      plane.rotation.x = T.MathUtils.lerp(plane.rotation.x, pose.pitch, flightBlend);
       if (checkOcclusion)
         plane.userData.occluded =
           layers.buildings &&
@@ -305,13 +300,16 @@ export class LiveEntities {
           );
       plane.visible = layers.flights && !plane.userData.occluded;
       plane.userData.entity = {
+        transport: "flights",
         name: newest.callsign || id,
         detail: `${newest.source} � ${pose.phase}${pose.runway ? " � RWY " + pose.runway : ""} � ${Math.round(newest.altitude)} m MSL � ${Math.round(newest.speed * 3.6)} km/h`,
       };
+      plane.userData.entity.detail += " · report " + reportAge(newest.observedAt) +
+        (now - newest.observedAt >= freshFlightMs ? " · estimated position" : " · estimated motion");
       active.add(id);
     }
-    if (this.mode !== "Live ADS-B observations") {
-      const runways = this.airport.data?.runways ?? [];
+    if (!active.size && this.flightFeed === "unavailable") {
+      const runways = this.airport.data?.runways.filter((runway) => !runway.airport) ?? [];
       for (let i = 0; i < Math.min(6, runways.length * 2); i++) {
         const runway = runways[i % runways.length];
         const [ax, az] = project(...runway.start),
@@ -353,6 +351,7 @@ export class LiveEntities {
         p.rotation.y = pose.yaw;
         p.rotation.x = T.MathUtils.lerp(p.rotation.x, pose.pitch, blend);
         p.userData.entity = {
+          transport: "flights",
           name: ["IndiGo", "Air India", "Akasa"][i % 3] + " demo",
           detail: `Simulated ${pose.phase} � RWY ${runway.id}`,
         };

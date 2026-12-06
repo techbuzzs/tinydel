@@ -8,12 +8,15 @@ The application runs with bundled geography and simulated services without crede
 | --- | --- | --- | --- |
 | `DELHI_OTD_API_KEY` | Delhi Open Transit Data access process | Worker secret or ignored `.dev.vars` | Decodes authorised `VehiclePositions.pb` bus data. Simulated buses appear when the key or provider is unavailable. |
 | `RAIL_API_KEY` | A licensed rail-data provider or your normalising proxy | Worker secret or ignored `.dev.vars` | Adds live delays. The included demonstration timetable covers NDLS, DLI, NZM and ANVT. |
-| `RAIL_API_URL` | The licensed provider's HTTPS JSON adapter URL | Worker secret or ignored `.dev.vars` | `GET` with `stations=NDLS,DLI,NZM,ANVT` and a bearer key. Returns `{"services":[{"trainId":"12345","station":"NDLS","scheduledAt":1796550000000,"delayMinutes":8}]}` with UTC milliseconds. |
+| `RAIL_API_URL` | The licensed provider's HTTPS JSON adapter URL | Worker secret or ignored `.dev.vars` | `GET` with `stations=NDLS,DLI,NZM,ANVT` and a bearer key. Returns `{"services":[{"trainId":"run-id","trainNumber":"12002","station":"NDLS","scheduledAt":1796550000000,"delayMinutes":8}]}` with UTC milliseconds. Supply the public five-digit `trainNumber` separately from opaque run IDs. |
 | `TRANSIT_DEPARTURES_URL` | Your licensed provider adapter for stop-level departure updates | Worker secret or ignored `.dev.vars` | HTTPS endpoint returning `{"updates":[...]}`. Bus GPS remains a separate feed. |
 | `TRANSIT_DEPARTURES_KEY` | Bearer credential for the optional departure adapter | Worker secret or ignored `.dev.vars` | Sent only to the configured adapter. Leave unset for a provider that allows unauthenticated access. |
 | `TMDB_API_KEY` | An authorised TMDB API key or read-access token | GitHub Actions repository secret | Refreshes an India cinema release spotlight. Local screenings come from venue schedules. |
 | `DELHI_VENUE_FEEDS` | The owner's verified public venue feed URLs | GitHub Actions repository secret | JSON array of `{ "venueId":"jln", "format":"rss", "url":"https://…" }`. JSON feeds supply `events` with `title`, `start`, `end`, and optional `sourceUrl`. RSS items need explicit ISO event start/end fields. |
 | `AIRLABS_API_KEY` | AirLabs account dashboard | Worker secret or ignored `.dev.vars` | Optional commercial aircraft feed. Adapter is pending. Confirm current plan limits and commercial permissions directly with the provider. |
+| `ADSB_LOL_API_KEY` | adsb.lol API account | Worker secret | Authenticates the Delhi NCR and Mumbai–Pune point feeds. |
+| `FLYITALY_ADSB_API_KEY` | FlyItalyADSB API account | Worker secret | Primary source within 80 km of IGI. Mumbai–Pune can use it when the western credential is unset. |
+| `MUMBAI_FLYITALY_ADSB_API_KEY` | FlyItalyADSB API account | Worker secret | Preferred western credential. Mumbai and Pune share one 135 km query and one 60-second Durable Object snapshot. |
 | `VITE_TELEMETRY_URL` | Your deployed telemetry Worker URL ending in `/api/telemetry` | Local ignored `.env` or hosting build environment | Active. Enables a separate telemetry origin on Pages. Leave unset for root Worker hosting. |
 | `VITE_UPI_ID` | Owner's public payment address | Frontend build environment | Active. Enables UPI payment link. |
 | `VITE_UPI_QR_URL` | Owner's QR asset in `public/` or an HTTPS URL | Frontend build environment | Active. Shows the payment QR. |
@@ -25,6 +28,16 @@ The application runs with bundled geography and simulated services without crede
 | `VITE_DISABLE_TELEMETRY=1` | Local preference | Frontend build environment | Disables usage events when an analytics endpoint is configured. |
 
 Delhi's portal publishes static and real-time transport datasets and links its access documentation. Review those terms before adding an adapter. [Delhi Open Transit Data](https://otd.delhi.gov.in/)
+
+## Contact form and live aircraft
+
+For server-side form delivery, enable Cloudflare Email Sending for the project's sender domain and verify the receiving mailbox in Cloudflare. Set `CONTACT_FROM` to an address on that sender domain and `CONTACT_TO` to the verified receiving address. Bind Email Sending as `CONTACT_MAIL`, restricting it to the configured sender and recipient, and add a Worker rate-limit binding `CONTACT_LIMIT` with an unused account namespace ID, such as three sends per 60 seconds per client IP. The Worker uses the visitor's email as Reply-To. With delivery disabled, the form keeps a copyable draft in the browser. [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/api/send-emails/workers-api/) · [Worker rate limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
+
+Both sites use the dedicated sender `contact@forms.0040444.xyz`. Wrangler restricts the mail binding to that sender and applies a three-per-minute limit per client IP. Set the confirmed destination with `npx wrangler secret put CONTACT_TO --config wrangler.jsonc`. The Worker reads it only on the server. The receiving mailbox requires no password or API key in TinyDel. [Onboard a sending domain](https://developers.cloudflare.com/email-service/configuration/domains/) · [Verify a destination](https://developers.cloudflare.com/email-service/configuration/destination-addresses/)
+
+Both hostnames use FlyItalyADSB as the primary flight source with a single Free plan credential stored in the Mumbai and Delhi Worker secrets. Rotate both bindings together if the provider credential changes. Use `npx wrangler secret put ADSB_LOL_API_KEY --config wrangler.jsonc` to authenticate the adsb.lol fallback if a key is available. A responding feed with no fresh aircraft shows an awaiting state. Mumbai clears aircraft when the feed is unavailable. Delhi can show a labelled demo when all flight providers fail. [FlyItalyADSB plan limits](https://flyitalyadsb.com/data/api/#piani) · [adsb.lol quota and credentials](https://www.adsb.lol/docs/open-data/api)
+
+Both domains use one Cloudflare Durable Object named `delhi-ncr` to share aircraft snapshots independently of the transit cache. The production endpoint includes `flightIssue: "rate-limited"` if the public upstream rejects refreshes. Use the provider's project key workflow for a dedicated quota. For continuous load at a 25-second refresh interval, allow up to 3,456 requests/day. [adsb.lol key request](https://www.adsb.lol/request)
 
 ### Official live bus departures
 
@@ -50,7 +63,7 @@ npx wrangler secret put TRANSIT_DEPARTURES_KEY --config wrangler.jsonc
 
 ## Add published timetables
 
-Download timetable archives under the provider’s terms and keep raw archives under ignored `data/raw/`. The importer accepts GTFS Schedule feeds in `Asia/Kolkata`, including rail schedules converted to GTFS by an authorised provider. It reads stop times, trips, calendars and frequency windows independently of the route geometry, so a schedule-only archive can work without `shapes.txt`.
+Download timetable archives under the provider’s terms and keep raw archives under ignored `data/raw/`. The importer accepts GTFS Schedule feeds in `Asia/Kolkata`, including rail schedules converted to GTFS by an authorised provider. It reads stop times, trips, calendars and frequency windows independently of the route geometry, so a schedule-only archive can work without `shapes.txt`. For rail feeds, put the public five-digit train number in `trips.txt` under `trip_short_name` to enable eRail links. [Official rail access notes](docs/TRANSIT_SOURCES.md#official-live-railway-access)
 
 ```powershell
 python pipeline/bake_timetables.py --feed bus=data/raw/delhi-bus.zip --feed metro=data/raw/dmrc.zip --feed rrts=data/raw/namo-bharat.zip --feed rail=data/raw/indian-railways.zip
@@ -97,6 +110,17 @@ npx wrangler deploy --config wrangler.jsonc
 ```
 
 The production Worker already owns the two custom domains. Verify both HTTPS URLs after publishing. [Cloudflare release guide](docs/CLOUDFLARE-RELEASE.md)
+
+## Share statistics
+
+Both hostnames write to the private Cloudflare Analytics Engine dataset `miniature_share_events`. For an owner report, set `CLOUDFLARE_ACCOUNT_ID` and set `CLOUDFLARE_ANALYTICS_TOKEN` to an account-scoped Cloudflare API token with **Account Analytics: Read**. Run `node scripts/share-report.mjs 7` for the last seven days. The command accepts a 1–90 day window and reports totals by hostname, city, channel and action or link opening. Reading requires the token. Public share capture works with the Worker binding alone. [Cloudflare Analytics Engine SQL API](https://developers.cloudflare.com/analytics/analytics-engine/sql-api/)
+
+## Refresh the city preview maps
+
+Run `python pipeline/bake_city_previews.py --refresh` to fetch current OpenStreetMap ways for Mumbai, Pune, Bengaluru and Hyderabad. Add `--city pune` to refresh just one city. The baker writes separate starter and detail packs under `public/cities/`. When publishing changed pack contents, advance the URL version in `src/lib/cities.ts` and update the output filenames so returning browsers fetch the refreshed maps. The in-file `version` tracks the format. [OpenStreetMap attribution and license](https://www.openstreetmap.org/copyright)
+
+Run `python pipeline/bake_mumbai_scene.py --refresh` to update the optional Mumbai routes and geography from Overpass. When publishing a changed scene pack, advance its URL version in `src/lib/regionalScene.ts` and the bake output filename together.
+Run `python pipeline/bake_pune_scene.py --refresh` for Pune routes and district geometry and `python pipeline/bake_ncr_airports.py --refresh` for Delhi’s additional civilian airport geometry. Regional scene paths are defined in `src/lib/regionalScene.ts`.
 
 ## Refresh Phase 2 data
 

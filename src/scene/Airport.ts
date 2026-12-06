@@ -6,6 +6,7 @@ export type AirportData = {
   runways: Runway[];
   surfaces: {
     kind: string;
+    airport?: string;
     name?: string;
     points: [number, number][];
     width?: number;
@@ -21,9 +22,11 @@ export class Airport {
     try {
       await this.terrain.ready;
       const request = { signal: this.controller.signal };
-      const [response, thresholdResponse] = await Promise.all([
+      const [response, thresholdResponse, regional] = await Promise.all([
         fetch("/data/airport.json", request),
         fetch("/data/vidp-thresholds.json", request),
+        fetch("/data/ncr-airports.json", request)
+          .then((result) => result.ok ? result.json() as Promise<AirportData> : undefined).catch(() => undefined),
       ]);
       if (!response.ok) throw new Error("airport");
       const data: AirportData = await response.json();
@@ -32,6 +35,10 @@ export class Airport {
       if (thresholdResponse.ok) {
         const chart = await thresholdResponse.json();
         for (const runway of data.runways) runway.thresholds = chart.thresholds;
+      }
+      if (regional) {
+        data.runways.push(...regional.runways);
+        data.surfaces.push(...regional.surfaces);
       }
       this.data = data;
       for (const surface of data.surfaces) {
@@ -50,24 +57,29 @@ export class Airport {
           this.root.add(line);
           continue;
         }
-        if (surface.kind === "terminal") continue; // Terminal extrusions come from the building tiles.
+        if (surface.kind === "terminal" && !surface.airport) continue; // IGI terminals come from the building tiles.
         const shape = new T.Shape(points.map(([x, z]) => new T.Vector2(x, -z)));
-        const geometry = new T.ShapeGeometry(shape);
+        const geometry = surface.kind === "terminal"
+          ? new T.ExtrudeGeometry(shape, { depth: 14, bevelEnabled: false }) : new T.ShapeGeometry(shape);
         geometry.rotateX(-Math.PI / 2);
         const positions = geometry.attributes.position;
         for (let i = 0; i < positions.count; i++)
           positions.setY(
             i,
-            this.terrain.height(positions.getX(i), positions.getZ(i)) + 1,
+            this.terrain.height(positions.getX(i), positions.getZ(i)) + positions.getY(i) + 1,
           );
         const mesh = new T.Mesh(
           geometry,
           new T.MeshStandardMaterial({
-            color: surface.kind === "apron" ? "#b1b2a5" : "#737e7d",
+            color: surface.kind === "apron" ? "#b1b2a5" : surface.kind === "terminal" ? "#d1c6ae" : "#737e7d",
             side: T.DoubleSide,
           }),
         );
         mesh.receiveShadow = true;
+        if (surface.kind === "terminal" && surface.airport) mesh.userData.entity = {
+          name: surface.name || `${surface.airport} passenger terminal`, detail: `${surface.airport} · OpenStreetMap footprint`,
+          transport: "flights",
+        };
         this.root.add(mesh);
       }
       for (const runway of data.runways) {
@@ -86,7 +98,7 @@ export class Airport {
         strip.rotation.y = Math.atan2(bx - ax, bz - az);
         strip.receiveShadow = true;
         strip.userData.entity = {
-          name: `VIDP ${runway.id}`,
+          name: `${runway.airport ?? "VIDP"} ${runway.id}`,
           detail: `Mapped runway · ${Math.round(length)} m · ${data.source}`,
         };
         this.root.add(strip);

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
+import { cities, cityPackPath } from "./src/lib/cities";
 
 const starterTiles: string[] = JSON.parse(
   readFileSync(new URL("./public/tiles/starter.json", import.meta.url), "utf8"),
@@ -23,17 +24,24 @@ export default defineConfig({
       name: "tinydel-default-tile-preloads",
       transformIndexHtml(_html, context) {
         if (context.path !== "/index.html" && context.path !== "/") return;
-        const paths = starterTiles.slice(0, 4).map((id) => `/tiles/${id}.json`);
+        const tiles = starterTiles.slice(0, 4).map((id) => `/tiles/${id}.json`);
+        const previews = Object.fromEntries((Object.keys(cities) as (keyof typeof cities)[])
+          .filter((city) => city !== "delhi").map((city) => [city, cityPackPath(city, "starter")]));
         return [{
           tag: "script",
           injectTo: "head",
-          children: `if (!new URLSearchParams(location.hash.slice(1)).has("v")) {
-  for (const path of ${JSON.stringify(paths)}) {
+          children: `{
+  const previews = ${JSON.stringify(previews)};
+  const city = new URLSearchParams(location.search).get("city");
+  const preview = Object.hasOwn(previews, city);
+  const paths = preview ? [previews[city]] : ["/tiles/index.json", "/data/terrain.json"];
+  if (!preview && !new URLSearchParams(location.hash.slice(1)).has("v")) paths.push(...${JSON.stringify(tiles)});
+  for (const path of paths) {
     const link = document.createElement("link");
     link.rel = "preload";
     link.as = "fetch";
     link.crossOrigin = "anonymous";
-    link.fetchPriority = "low";
+    if (!preview && !path.endsWith("index.json") && !path.endsWith("terrain.json")) link.fetchPriority = "low";
     link.href = path;
     document.head.append(link);
   }
@@ -56,8 +64,8 @@ export default defineConfig({
       ],
       manifest: {
         id: "/",
-        name: "TinyDel",
-        short_name: "TinyDel",
+        name: "Delhi NCR in Miniature",
+        short_name: "Delhi NCR",
         description: "An interactive miniature of Delhi NCR.",
         theme_color: "#e8e4ca",
         background_color: "#e8e4ca",

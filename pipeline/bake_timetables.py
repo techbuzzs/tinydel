@@ -38,7 +38,15 @@ def load_feed(mode, path):
             raise ValueError("Feeds must declare Asia/Kolkata (or Asia/Calcutta)")
         names = [row["agency_name"] for row in agencies]
         routes = {row["route_id"]: row.get("route_short_name") or row.get("route_long_name") or row["route_id"] for row in rows("routes.txt")}
-        trips = {row["trip_id"]: (routes[row["route_id"]], row["service_id"], row.get("trip_headsign", "")) for row in rows("trips.txt")}
+        trips = {}
+        train_numbers = {}
+        for row in rows("trips.txt"):
+            trip_id = row["trip_id"]
+            trips[trip_id] = (routes[row["route_id"]], row["service_id"], row.get("trip_headsign", ""))
+            if mode == "rail":
+                number = (row.get("trip_short_name") or "").strip()
+                if len(number) == 5 and number.isascii() and number.isdigit() and number != "00000":
+                    train_numbers[trip_id] = number
         calendars = {}
         weekdays = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
         for row in rows("calendar.txt"):
@@ -87,7 +95,10 @@ def load_feed(mode, path):
                 raise ValueError(f"Trip {trip} has no service calendar")
             headways = frequencies.get(trip)
             stops[stop_id]["times"].append([trip, departure - starts[trip][1] if headways else departure])
-            active_trips[trip] = [*trips[trip], *([headways] if headways else [])]
+            if trip in train_numbers:
+                active_trips[trip] = [*trips[trip], headways, train_numbers[trip]]
+            else:
+                active_trips[trip] = [*trips[trip], *([headways] if headways else [])]
         stops = {key: stop for key, stop in stops.items() if stop["times"]}
         if not stops:
             raise ValueError("No boarding departures found in the TinyDel area")

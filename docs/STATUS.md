@@ -1,5 +1,44 @@
 # Implementation status, assumptions and blockers
 
+## Pune 3D and the Delhi airport selector · 6 December 2026 IST
+
+Pune uses the existing 65 KiB gzip 2D starter. Its on-demand pack adds 8,419 building footprints across nine focus areas, mapped streets and rivers, five original landmark models, three Metro alignments, two rail corridors and a station and landmark radar. Heights come from OSM tags where available and use placeholders elsewhere. The Purple and Aqua panels show published service hours and headways. The Pink Line is displayed as a mapped alignment with phased service. Rail and metro movement is simulated. Delhi still has a broader terrain and transport data stack. Pune-wide terrain relief, full metropolitan building coverage and station-by-station live departure feeds remain pending. [OpenStreetMap](https://www.openstreetmap.org/copyright) · [Maha Metro timetable](https://www.punemetrorail.org/time-table?lang=en-US) · [PMRDA Pink Line](https://www.pmrda.gov.in/en/pune-metro-line-3/maan-hinjawadi-shivajinagar-metro-line/)
+
+Mumbai and Pune share a single 135 km FlyItalyADSB query and 60-second snapshot. Delhi continues to use its existing 80 km query. Hindon’s passenger terminal, Jewar and Safdarjung are shown on the map and selectable in Flight details. Airport filters are geographic and run on the same response in the browser. Flight reports do not identify origins or destinations. [Provider query limits](https://flyitalyadsb.com/data/api/docs/limits-and-errors/)
+
+## On-demand aircraft updates · 6 December 2026 IST
+
+Mumbai and Delhi each share a 60-second Durable Object aircraft snapshot across both hostnames. The edge cache uses the remaining lifetime of the underlying snapshot. `/api/flights?city=delhi` and `/api/flights?city=mumbai` refresh the matching region when requested. Delhi’s `/api/live?view=transit` leaves flight data out, and the original combined `/api/live` can return a saved aircraft snapshot without refreshing the provider. There is no background provider polling while a region has no active viewers.
+
+Flight layers pause their requests in hidden tabs. Models use recent heading and speed for bounded estimated motion and ease toward new fixes. Ground estimates settle quickly. Reports one to two minutes old render as estimates, and two-minute-old positions expire. Mumbai 3D Landmarks and Delhi’s default map open with aircraft polling off. A Delhi share link that explicitly enables the Flights layer opens that view.
+
+## Mumbai 3D and sharing · 6 December 2026 IST
+
+Mumbai uses its existing 44 KiB gzip starter while a separate, on-demand WebGL chunk draws original Gateway of India, Taj Mahal Palace, CSMT, Bandra–Worli Sea Link and airport models. The scene has simplified shoreline and building heights. The mapped geography comes from OSM, and the routes include the Blue, Yellow, Red and Aqua lines plus Western, Central and Harbour suburban corridors. Coaches have simulated schedules. Official timetable integration, full metropolitan building coverage and additional Mumbai transit corridors remain pending, along with 3D environments for Pune, Bengaluru and Hyderabad. [OpenStreetMap](https://www.openstreetmap.org/copyright) · [MMRDA Metro Line 1](https://www.mmrda.maharashtra.gov.in/en/projects/transport/metro-line-1/overview) · [Western Railway timetable](https://wr.indianrailways.gov.in/wr-view/HQ/Head%20Quarter/1777701192855-UP%20PTT%20W.E.F%2001.05.2026.pdf)
+
+`/api/flights?city=mumbai` shares a Mumbai-specific Durable Object and edge cache across the two domains. It is independent of Delhi’s aircraft and transit cache. The aircraft layer clears expired reports and identifies when the feed is unavailable. Both regions use the authorized FlyItalyADSB credential with adsb.lol as a fallback. Fresh Mumbai aircraft were verified in Chromium on both hostnames. Delhi’s authenticated feed returned zero fresh aircraft at verification and showed the awaiting state. [Provider coverage and limits](https://flyitalyadsb.com/data/api/#piani) · [Credential setup](../inputs.md#contact-form-and-live-aircraft)
+
+`/api/share-events` records only hostname, city, channel and action or attributed opening in the account’s private `miniature_share_events` Analytics Engine dataset. The endpoint validates the event, checks the request origin, and rate limits writes. Reloading the same attributed URL in a browser tab does not recount the opening. [Owner report instructions](../inputs.md#share-statistics)
+
+## City miniatures · 6 December 2026 IST
+
+Delhi NCR in Miniature uses an original India Gate mark. The four additional destinations have illustrated OpenStreetMap central-area views, city-specific title and postcard marks, and separate geography bundles. Vite preloads the active city’s opening data. The four new city views lazy-load a Canvas renderer and skip Delhi’s WebGL renderer and geography. The service worker caches the common shell once the map is usable. Delhi’s renderer, resources and starter tiles use a separate offline download. Preview city packs use versioned Cache Storage. All share URLs keep the current hostname and encode city and view coordinates.
+
+| Map | Starter / detail, gzip KiB | Central building footprints |
+| --- | --- | ---: |
+| Mumbai | 44 / 47 | 1,719 |
+| Pune | 65 / 112 | 5,281 |
+| Bengaluru | 96 / 122 | 4,274 |
+| Hyderabad | 89 / 107 | 4,403 |
+
+The starter extract spans roughly 12 km across each central area and the building detail spans roughly 2.3 km. The expansion assumes that small starter maps take priority over full metropolitan coverage. Additional city transit schedules, live feeds, 3D landmark models, broader regional coverage and complete multipolygon handling remain pending. [OpenStreetMap data and licensing](https://www.openstreetmap.org/copyright)
+
+## V2 · 6 December 2026 IST
+
+V2 has an IGI Terminal 3 underground-station cutaway, an icon-led map dock, visible homepage navigation, an in-page contact form, creator and data credits, aircraft report ages and feed states, improved coach spacing and materials, and running-status links from station boards.
+
+Direct contact delivery uses Cloudflare Email Sending and a private verified destination. In-app live rail delays require licensed provider access. ADS-B is best-effort without an API key. The 11 Metro and RRTS close-ups use original illustrated station geometry anchored to mapped station coordinates, and close-up train movement is simulated. [Configuration](../inputs.md)
+
 ## Current release · 6 December 2026 IST
 
 Phases 2 and 3 are public through Cloudflare Workers Static Assets and the same-origin telemetry API. The original prototype notes below record the starting state. [Primary app](https://tinydel.0040444.xyz/) · [Secondary app](https://tinydel.004044.xyz/)

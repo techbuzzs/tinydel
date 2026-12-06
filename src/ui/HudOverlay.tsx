@@ -13,17 +13,68 @@ import {
   Info,
   Layers,
   ArrowUpRight,
-  Camera,
+  BookOpen,
+  MessageSquare,
+  Building2,
+  Plane,
+  TramFront,
+  TrainFront,
+  BusFront,
+  Landmark,
+  Radio,
+  House,
+  Clock,
+  Sun,
+  Sunrise,
+  Sunset,
+  Moon,
+  Menu,
+  Map,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 import { CityEngine, type Inspection } from "../scene/CityEngine";
 import { places, unproject } from "../data/city";
+import { delhiAirports } from "../data/delhiAirports";
 import { RadiusRadar } from "./RadiusRadar";
 import SupportModal, { Modal } from "../components/SupportModal";
 import ThemeSwitcher from "../components/ThemeSwitcher";
+import { IconChoices } from "../components/IconChoices";
+import { useFlightFeed } from "./useFlightFeed";
+import { ShareView } from "../components/ShareView";
+import { CityBrand } from "../components/CityPicker";
+import { downloadPostcard } from "../lib/postcard";
+import { erailRouteUrl } from "../lib/railLinks";
+import { TransportDetails, TransportLinks, type TransportDetailMode } from "./TransportDetails";
 import { APP_CONFIG, CONTACT } from "../lib/appConfig";
-import { installTracking, trackEvent } from "../lib/track";
+import { installTracking } from "../lib/track";
+import { Minimap } from "./Minimap";
+import { transitScenes, type TransitScene } from "../data/transitScenes";
+import { stationSceneCaption } from "../scene/TransitStationScene";
 
-export default function HudOverlay() {
+const lightingChoices = [
+  { value: "auto", label: "Auto · IST", Icon: Clock },
+  { value: "dawn", label: "Dawn", Icon: Sunrise },
+  { value: "day", label: "Day", Icon: Sun },
+  { value: "golden", label: "Golden hour / dusk", Icon: Sunset },
+  { value: "night", label: "Night", Icon: Moon },
+];
+const transportShortcuts = [
+  { mode: "rail", label: "Railway details", Icon: TrainFront },
+  { mode: "flights", label: "Flight details", Icon: Plane },
+  { mode: "bus", label: "Bus details", Icon: BusFront },
+] as const;
+const layerControls = [
+  { value: "buildings", label: "Buildings", Icon: Building2 },
+  { value: "flights", label: "Flights", Icon: Plane },
+  { value: "metro", label: "Metro / RRTS", Icon: TramFront },
+  { value: "rail", label: "Railways", Icon: TrainFront },
+  { value: "bus", label: "Buses", Icon: BusFront },
+  { value: "landmarks", label: "Landmarks", Icon: Landmark },
+  { value: "pulse", label: "Delhi Pulse", Icon: Radio },
+];
+
+export default function HudOverlay({ onReady }: { onReady: () => void }) {
   const host = useRef<HTMLDivElement>(null),
     engine = useRef<CityEngine | undefined>(undefined);
   const [query, setQuery] = useState(""),
@@ -32,7 +83,7 @@ export default function HudOverlay() {
     [lighting, setLighting] = useState("auto"),
     [layers, setLayers] = useState<Record<string, boolean>>({
       buildings: true,
-      flights: true,
+      flights: false,
       metro: true,
       rail: true,
       bus: true,
@@ -47,6 +98,15 @@ export default function HudOverlay() {
   const [shareOpen, setShareOpen] = useState(false);
   const [sponsorOpen, setSponsorOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
+  const [layersOpen, setLayersOpen] = useState(false);
+  const [stationScene, setStationScene] = useState<TransitScene>();
+  const [stationsOpen, setStationsOpen] = useState(false);
+  const [showTransport, setShowTransport] = useState(true);
+  const [transport, setTransport] = useState<TransportDetailMode>();
+  const [mapReady, setMapReady] = useState(false);
+  const flights = useFlightFeed("delhi", mapReady && (Boolean(layers.flights) || transport === "flights"));
+  const [navOpen, setNavOpen] = useState(false);
+  const [showMinimap, setShowMinimap] = useState(() => matchMedia("(min-width: 651px)").matches);
   const [note, setNote] = useState(
     () =>
       new URLSearchParams(location.hash.slice(1)).get("note")?.slice(0, 200) ??
@@ -57,9 +117,6 @@ export default function HudOverlay() {
     if (!host.current) return;
     let city: CityEngine;
     let untrack: (() => void) | undefined;
-    let offlineTimer: number | undefined;
-    const warmOfflineMap = () =>
-      navigator.serviceWorker.controller?.postMessage("TINYDEL_SAVE_STARTER");
     try {
       city = new CityEngine(
         host.current,
@@ -74,18 +131,8 @@ export default function HudOverlay() {
         },
         () => {
           untrack = installTracking();
-          if (import.meta.env.PROD && "serviceWorker" in navigator) {
-            offlineTimer = window.setTimeout(() => {
-              const controller = navigator.serviceWorker.controller;
-              navigator.serviceWorker.addEventListener("controllerchange", warmOfflineMap);
-              window.addEventListener("online", warmOfflineMap);
-              void navigator.serviceWorker.register("/sw.js").then(() => {
-                if (controller && navigator.serviceWorker.controller === controller) {
-                  warmOfflineMap();
-                }
-              }).catch(() => undefined);
-            }, 600);
-          }
+          setMapReady(true);
+          onReady();
         },
       );
       engine.current = city;
@@ -98,11 +145,10 @@ export default function HudOverlay() {
       );
       return;
     }
-    const timer = setInterval(
-      () =>
-        setCentre(unproject(city.controls.target.x, city.controls.target.z)),
-      500,
-    );
+    const timer = setInterval(() => {
+      setCentre(unproject(city.controls.target.x, city.controls.target.z));
+      setStationScene(city.activeStationScene);
+    }, 500);
     const key = (event: KeyboardEvent) => {
       if (
         event.target instanceof HTMLInputElement ||
@@ -143,12 +189,9 @@ export default function HudOverlay() {
       clearInterval(timer);
       window.removeEventListener("hashchange", restoreSharedView);
       window.removeEventListener("keydown", key);
-      window.clearTimeout(offlineTimer);
-      navigator.serviceWorker?.removeEventListener("controllerchange", warmOfflineMap);
-      window.removeEventListener("online", warmOfflineMap);
       untrack?.();
     };
-  }, []);
+  }, [onReady]);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(""), 3000);
@@ -193,6 +236,9 @@ export default function HudOverlay() {
   type SearchResult = (typeof places)[number] & { station?: Station };
   const candidates: SearchResult[] = [
     ...places,
+    ...delhiAirports.slice(1).map((airport) => ({
+      name: `${airport.name} · ${airport.code}`, lon: airport.lon, lat: airport.lat, kind: "airport", fact: airport.detail,
+    })),
     ...stations,
     ...venues,
     ...aircraft,
@@ -217,7 +263,7 @@ export default function HudOverlay() {
   const choose = (p: (typeof places)[number] & { station?: Station }) => {
     engine.current?.fly(p.lon, p.lat);
     setRadar(null);
-    setSelected({ name: p.name, detail: p.fact, station: p.station });
+    setSelected({ name: p.name, detail: p.fact, station: p.station, transport: p.kind === "flight" ? "flights" : undefined });
     setQuery("");
   };
   const search = () => {
@@ -252,21 +298,35 @@ export default function HudOverlay() {
       );
   };
   const savePostcard = async () => {
-    try {
-      const blob = await engine.current?.postcard();
-      if (!blob) throw new Error("Image unavailable");
-      const url = URL.createObjectURL(blob),
-        link = document.createElement("a");
-      link.href = url;
-      link.download = "tinydel-postcard.png";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
-      trackEvent("share");
-      setToast("Postcard saved");
-    } catch {
-      setToast("Could not save the postcard");
-    }
+    const blob = await engine.current?.postcard();
+    if (!blob) return false;
+    downloadPostcard(blob, "delhi");
+    return true;
   };
+  function visitStation(scene: TransitScene) {
+    const city = engine.current;
+    if (!city) return;
+    city.visitTransitStation(scene);
+    setLayers({ ...city.layers });
+    setSelected(null);
+    setRadar(null);
+    setStationsOpen(false);
+  }
+  function inspectTransport(item: Inspection, lon: number, lat: number) {
+    const city = engine.current;
+    if (!city) return;
+    const layer = item.transport ?? item.station?.mode;
+    if (layer === "rail" || layer === "bus" || layer === "flights") {
+      city.layers[layer] = true;
+      setLayers({ ...city.layers });
+    }
+    city.fly(lon, lat);
+    setSelected(item);
+    setRadar(null);
+    setTransport(undefined);
+  }
+  useEffect(() => { engine.current?.entities.setFlightFeed(flights.feed); }, [flights.feed]);
+  const trainRoute = erailRouteUrl(selected?.trainNumber);
   return (
     <main>
       <div
@@ -294,15 +354,17 @@ export default function HudOverlay() {
           {error}
         </div>
       )}
-      <header className="brand">
-        <span className="brand-mark">
-          td<span>•</span>
-        </span>
-        <div>
-          <h1>{APP_CONFIG.APP_NAME}</h1>
-          <p>A little city. A lot of life.</p>
-        </div>
-      </header>
+      <CityBrand city="delhi" />
+      <div className="site-menu">
+        <button className="glass utility-icon" type="button" aria-controls="map-site-nav"
+          aria-expanded={navOpen} aria-label="Site menu" title="Site menu" onClick={() => setNavOpen(!navOpen)}>
+          {navOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
+        </button>
+        <nav id="map-site-nav" className="home-links glass" aria-label="Site navigation" hidden={!navOpen}>
+          <a href="/blog/"><BookOpen size={16} aria-hidden="true" /> Blog</a>
+          <a href="/contact/"><MessageSquare size={16} aria-hidden="true" /> Contact us</a>
+        </nav>
+      </div>
       <div className="search-panel glass">
         <form
           onSubmit={(e) => {
@@ -337,32 +399,11 @@ export default function HudOverlay() {
         </button>
       </div>
       <div className="top-controls">
-        <div className="light-switch glass">
-          <span className="sun-icon">☀</span>
-          <select
-            aria-label="Lighting"
-            value={lighting}
-            onChange={(e) => {
-              setLighting(e.target.value);
-              engine.current?.setLighting(e.target.value);
-            }}
-          >
-            {[
-              ["auto", "Auto · IST"],
-              ["dawn", "Dawn"],
-              ["day", "Day"],
-              ["golden", "Golden hour"],
-              ["night", "Night"],
-            ].map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="theme glass">
-          <ThemeSwitcher defaultTheme={APP_CONFIG.DEFAULT_THEME} />
-        </div>
+        <IconChoices label="Lighting" choices={lightingChoices} value={lighting} onChange={(value) => {
+          setLighting(value);
+          engine.current?.setLighting(value);
+        }} />
+        <ThemeSwitcher defaultTheme={APP_CONFIG.DEFAULT_THEME} />
         <button
           className="glass share"
           aria-label="Share view"
@@ -372,13 +413,42 @@ export default function HudOverlay() {
           Share
         </button>
       </div>
-      <section className="location-label">
+      {!stationScene && <section className="location-label">
         <span>DELHI NATIONAL CAPITAL REGION</span>
         <h2>{selected?.name ?? "Meet Delhi, in miniature."}</h2>
         <p>
           {centre[1].toFixed(3)}° N &nbsp; {centre[0].toFixed(3)}° E
         </p>
-      </section>
+      </section>}
+      <div className="transit-shortcuts">
+        <button className="glass utility-icon" type="button"
+          aria-label={showTransport ? "Hide transport shortcuts" : "Show transport shortcuts"}
+          title={showTransport ? "Hide transport shortcuts" : "Show transport shortcuts"}
+          aria-expanded={showTransport} aria-controls="transport-actions"
+          onClick={() => setShowTransport(!showTransport)}>
+          {showTransport ? <PanelLeftClose size={19} aria-hidden="true" /> : <PanelLeftOpen size={19} aria-hidden="true" />}
+        </button>
+        <div id="transport-actions" className="transport-actions glass" hidden={!showTransport}>
+          <button type="button" className="utility-icon airport-express" aria-label="Visit IGI Airport Express" title="Airport Express" onClick={() => visitStation(transitScenes[0])}>
+            <TrainFront size={19} aria-hidden="true" />
+          </button>
+          <button type="button" className="utility-icon" aria-label="Metro and RRTS stations" title="Metro and RRTS stations" onClick={() => setStationsOpen(true)}>
+            <TramFront size={20} aria-hidden="true" />
+          </button>
+          {transportShortcuts.map(({ mode, label, Icon }) => (
+            <button key={mode} type="button" className="utility-icon" aria-label={label} title={label} onClick={() => setTransport(mode)}>
+              <Icon size={19} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      </div>
+      {stationScene && !radar && !selected && (
+        <div className="airport-caption glass">
+          <strong>{stationScene.station}</strong>
+          {stationScene.id !== "airport" && <span>{stationScene.line}</span>}
+          <span>{stationSceneCaption(stationScene)}</span>
+        </div>
+      )}
       <div className="side-controls glass">
         <button
           aria-label="Zoom in"
@@ -423,7 +493,12 @@ export default function HudOverlay() {
             setSelected(null);
           }}
         >
-          H
+          <House />
+        </button>
+        <button type="button" aria-label={showMinimap ? "Hide overview map" : "Show overview map"}
+          title={showMinimap ? "Hide minimap" : "Show minimap"} aria-pressed={showMinimap} aria-controls="delhi-minimap"
+          onClick={() => setShowMinimap(!showMinimap)}>
+          <Map size={19} aria-hidden="true" />
         </button>
       </div>
       {radar && engine.current && (
@@ -431,6 +506,7 @@ export default function HudOverlay() {
           city={engine.current}
           point={radar}
           onClose={() => setRadar(null)}
+          inspect={inspectTransport}
         />
       )}
       {selected && (
@@ -447,6 +523,8 @@ export default function HudOverlay() {
           <span className="eyebrow">A CLOSER LOOK</span>
           <h3>{selected.name}</h3>
           <p>{selected.detail}</p>
+          {trainRoute && <a href={trainRoute} target="_blank" rel="noreferrer">Train {selected.trainNumber} route on eRail</a>}
+          {selected.transport && !selected.station && <TransportLinks mode={selected.transport} />}
           {selected.station && engine.current && (
             <DepartureBoard
               city={engine.current}
@@ -455,87 +533,35 @@ export default function HudOverlay() {
           )}
         </aside>
       )}
-      <div className="minimap glass" aria-label="Delhi overview map">
-        <span>N ↑</span>
-        <svg
-          viewBox="0 0 180 125"
-          role="img"
-          aria-label="Click a landmark to visit it"
-        >
-          <path
-            d="M98 0 Q70 30 108 65 T132 125"
-            fill="none"
-            stroke="#75a9b1"
-            strokeWidth="8"
-          />
-          {places.map((p) => (
-            <g
-              key={p.name}
-              role="button"
-              tabIndex={0}
-              aria-label={`Visit ${p.name}`}
-              onClick={() => choose(p)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") choose(p);
-              }}
-            >
-              <circle
-                cx={(p.lon - 77.03) * 470}
-                cy={(28.74 - p.lat) * 430}
-                r="5"
-              />
-              <title>{p.name}</title>
-            </g>
-          ))}
-          <circle
-            cx={(centre[0] - 77.03) * 470}
-            cy={(28.74 - centre[1]) * 430}
-            r="8"
-            fill="none"
-            stroke="#d67b45"
-            strokeWidth="2"
-          />
-        </svg>
-        <span>DELHI NCR</span>
-      </div>
+      <Minimap centre={centre} visible={showMinimap} onVisit={choose} onClose={() => setShowMinimap(false)} />
       <div className="bottom">
         <div className="dock glass">
-          <span className="dock-label">
-            <Layers size={16} /> Explore
-          </span>
-          {Object.entries(layers).map(([key, on]) => (
+          <button className="layer-menu-button" aria-label="Map layers" title="Map layers" onClick={() => setLayersOpen(true)}>
+            <Layers size={20} aria-hidden="true" />
+          </button>
+          {layerControls.map(({ value: key, label, Icon }) => (
             <button
+              className={"layer-icon " + key}
               key={key}
-              aria-pressed={on}
+              aria-pressed={layers[key]}
+              aria-label={label}
+              title={label}
               onClick={() => {
-                const next = { ...layers, [key]: !on };
+                const next = { ...layers, [key]: !layers[key] };
                 setLayers(next);
                 if (engine.current) engine.current.layers = next;
               }}
-            >
-              {
-                (
-                  {
-                    buildings: "Buildings",
-                    flights: "Flights",
-                    metro: "Metro / RRTS",
-                    rail: "Railways",
-                    bus: "Buses",
-                    landmarks: "Landmarks",
-                    pulse: "Delhi Pulse",
-                  } as Record<string, string>
-                )[key]
-              }
-            </button>
+            ><Icon size={19} aria-hidden="true" /></button>
           ))}
           <button
             className="surprise"
+            aria-label="Surprise me"
+            title="Surprise me · R"
             onClick={() =>
               choose(places[Math.floor(Math.random() * places.length)])
             }
           >
-            <Shuffle size={16} />
-            Surprise me <kbd>R</kbd>
+            <Shuffle size={19} aria-hidden="true" />
           </button>
         </div>
         <div className="status">
@@ -549,47 +575,49 @@ export default function HudOverlay() {
           </button>
         </div>
       </div>
-      {shareOpen && (
-        <Modal title="Share this view" onClose={() => setShareOpen(false)}>
-          <label className="share-note">
-            Share note
-            <textarea
-              value={note}
-              onChange={(event) => setNote(event.target.value)}
-              maxLength={200}
-              rows={3}
-            />
-          </label>
-          <div className="share-actions">
-            <button
-              className="ui-btn-primary"
-              onClick={async () => {
-                const url = engine.current?.share(note) ?? location.href;
-                try {
-                  await navigator.clipboard.writeText(url);
-                  trackEvent("share");
-                  setToast("View link copied");
-                } catch {
-                  setToast("Copy the view URL from your address bar");
-                }
-                setShareOpen(false);
-              }}
-            >
-              Copy view link
-            </button>
-            <button onClick={savePostcard}>
-              <Camera size={16} /> PNG postcard
-            </button>
+      {layersOpen && (
+        <Modal title="Map layers" onClose={() => setLayersOpen(false)}>
+          <div className="layer-list">
+            {layerControls.map(({ value, label, Icon }) => (
+              <label key={value}>
+                <Icon size={20} aria-hidden="true" />
+                <span>{label}</span>
+                <input type="checkbox" checked={layers[value]} onChange={(event) => {
+                  const next = { ...layers, [value]: event.target.checked };
+                  setLayers(next);
+                  if (engine.current) engine.current.layers = next;
+                }} />
+              </label>
+            ))}
           </div>
         </Modal>
       )}
+      {stationsOpen && (
+        <Modal title="Metro and RRTS stations" onClose={() => setStationsOpen(false)}>
+          <div className="station-scenes">
+            {transitScenes.map((scene) => (
+              <button key={scene.id} type="button" onClick={() => visitStation(scene)}>
+                <TrainFront size={20} aria-hidden="true" style={{ color: scene.accent }} />
+                <span><strong>{scene.line}</strong><small>{scene.station}</small></span>
+              </button>
+            ))}
+          </div>
+        </Modal>
+      )}
+      {transport && engine.current && (
+        <Modal title={transportShortcuts.find((entry) => entry.mode === transport)!.label} onClose={() => setTransport(undefined)}>
+          <TransportDetails city={engine.current} mode={transport} centre={centre} inspect={inspectTransport} />
+        </Modal>
+      )}
+      {shareOpen && <ShareView city="delhi" note={note} setNote={setNote} savePostcard={savePostcard}
+        makeUrl={(value) => engine.current?.share(value) ?? location.href} close={() => setShareOpen(false)} />}
       {sponsorOpen && (
         <Modal
           title="Sponsor or claim a 3D pin"
           onClose={() => setSponsorOpen(false)}
         >
           <p>
-            Support TinyDel or get in touch about a sponsored map pin.
+            Support this map or get in touch about a sponsored map pin.
           </p>
           <div className="share-actions">
             <button
@@ -598,9 +626,9 @@ export default function HudOverlay() {
                 setSupportOpen(true);
               }}
             >
-              Support TinyDel
+              Support the map
             </button>
-            <a href={CONTACT.email}>Email about sponsorship</a>
+            <a href="/contact/#message">Contact us about sponsorship</a>
           </div>
         </Modal>
       )}
@@ -615,7 +643,7 @@ export default function HudOverlay() {
           <section
             role="dialog"
             aria-modal="true"
-            aria-label="About TinyDel"
+            aria-label="About Delhi NCR in Miniature"
             className="about glass"
             onClick={(e) => e.stopPropagation()}
           >
@@ -635,7 +663,7 @@ export default function HudOverlay() {
               labelled sample programmes.
             </p>
             <p>
-              Flight observations come from public ADS-B when available.
+              Flight observations come from <a href="https://flyitalyadsb.com/">FlyItalyADSB · CC BY-SA 4.0</a> and <a href="https://www.adsb.lol/docs/open-data/api">adsb.lol · ODbL 1.0</a>.
               Demonstration flights and simulated services are labelled. This
               map is for exploration.
             </p>
@@ -671,14 +699,13 @@ export default function HudOverlay() {
             >
               Sponsor / Claim a 3D Pin
             </button>
-            <nav className="tinydel-links" aria-label="TinyDel links">
+            <nav className="tinydel-links" aria-label="Project links">
               <a href="/blog/">Blog</a>
               <a href="/contact/">Support &amp; contact</a>
               <a href={CONTACT.x}>X</a>
               <a href={CONTACT.linkedIn}>LinkedIn</a>
               {CONTACT.github && <a href={CONTACT.github}>GitHub</a>}
               {CONTACT.buyMeACoffee && <a href={CONTACT.buyMeACoffee}>Buy Me a Coffee</a>}
-              <a href={CONTACT.email}>Email</a>
             </nav>
           </section>
         </div>

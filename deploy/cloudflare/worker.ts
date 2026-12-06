@@ -1,14 +1,17 @@
 import telemetry from "../../worker/index";
+import { contact, type ContactEnv } from "../../worker/contact";
+import { shareEvents, type ShareEnv } from "../../worker/shareEvents";
+export { FlightSnapshot } from "../../worker/index";
 
 type TelemetryEnv = Parameters<typeof telemetry.fetch>[1];
 type Context = Parameters<typeof telemetry.fetch>[2];
-type Env = TelemetryEnv & {
+type Env = TelemetryEnv & ContactEnv & ShareEnv & {
   ASSETS: NonNullable<TelemetryEnv["ASSETS"]>;
   TINYDEL_PREVIEW_KEY?: string;
 };
 
 const liveHosts = new Set(["tinydel.0040444.xyz", "tinydel.004044.xyz"]);
-const apiPaths = new Set(["/api/live", "/api/telemetry"]);
+const apiPaths = new Set(["/api/live", "/api/telemetry", "/api/flights"]);
 
 export default {
   async fetch(request: Request, env: Env, context: Context) {
@@ -28,6 +31,8 @@ export default {
         });
       }
     }
+    if (url.pathname === "/api/contact") return contact(request, env);
+    if (url.pathname === "/api/share-events") return shareEvents(request, env);
     if (apiPaths.has(url.pathname)) {
       const response = await telemetry.fetch(request, env, context);
       const headers = new Headers(response.headers);

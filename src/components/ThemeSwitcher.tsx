@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
-import { Palette } from "lucide-react";
+import { FileText, Terminal, PartyPopper, Flame, MoonStar } from "lucide-react";
+import { IconChoices } from "./IconChoices";
 import { themes } from "../lib/appConfig";
 import type { Theme } from "../lib/appConfig";
 
 const key = "tinydel:theme";
+const icons = { "paper-light": FileText, "terminal-dark": Terminal, "tactile-pop": PartyPopper, "editorial-warm": Flame, "midnight-indigo": MoonStar };
+const choices = (Object.keys(themes) as Theme[]).map((value) => ({ value, label: themes[value], Icon: icons[value] }));
 
 export default function ThemeSwitcher({
   defaultTheme,
@@ -37,20 +40,6 @@ export default function ThemeSwitcher({
   }, [theme]);
 
   return (
-    <label className="theme-switch">
-      <Palette size={17} aria-hidden="true" />
-      <span className="sr-only">Theme</span>
-      <select
-        aria-label="Theme"
-        value={theme}
-        onChange={(event) => setTheme(event.target.value as Theme)}
-      >
-        {Object.entries(themes).map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <IconChoices label="Theme" choices={choices} value={theme} onChange={setTheme} />
   );
 }
