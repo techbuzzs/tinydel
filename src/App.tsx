@@ -149,7 +149,8 @@ export default function App() {
         </Suspense>
       </MapBoundary>
       <CityPicker city={city} choose={choose} mode={mode} setMode={setDownloadMode}
-        state={state} ready={ready} detailOnDemand={detailOnDemand} download={download} />
+        state={state} ready={ready} detailOnDemand={detailOnDemand}
+        tiledDetail={isRegionalCity(city) && regionalScenes[city].tiledDetail === true} download={download} />
     </>
   );
 }

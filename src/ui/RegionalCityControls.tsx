@@ -2,6 +2,7 @@ import { useLocale } from "../lib/locale";
 import { Building2, BusFront, Plane, TrainFront, TramFront } from "lucide-react";
 import { useState } from "react";
 import { regionalPoint, regionalScenes, type RegionalCity, type RegionalLayer, type RegionalRoute } from "../lib/regionalScene";
+import { chennaiTerminalSchedules } from "../lib/regionalSchedules";
 import { cities } from "../lib/cities";
 import { freshFlightMs } from "../lib/flightReports";
 import { erailTrainUrl } from "../lib/railLinks";
@@ -17,8 +18,8 @@ const modes = [
   { id: "flights", label: "Flights", Icon: Plane },
 ] as const;
 
-export function RegionalCityControls({ city, layer, setLayer, routes, flights, focus }: {
-  city: RegionalCity; layer: RegionalLayer; setLayer: (layer: RegionalLayer) => void; routes: RegionalRoute[];
+export function RegionalCityControls({ city, layer, setLayer, routes, mapSurfaces, flights, focus }: {
+  city: RegionalCity; layer: RegionalLayer; setLayer: (layer: RegionalLayer) => void; routes: RegionalRoute[]; mapSurfaces: boolean;
   flights: ReturnType<typeof useFlightFeed>;
   focus: (x: number, y: number, zoom: number, name: string) => void;
 }) {
@@ -29,6 +30,7 @@ export function RegionalCityControls({ city, layer, setLayer, routes, flights, f
   const route = modeRoutes.find((entry) => entry.id === routeId) ?? modeRoutes[0];
   const { flightFeed, airport, airportName, schedules } = regionalScenes[city];
   const published = route && schedules?.[route.mode];
+  const terminals = city === "chennai" && route ? chennaiTerminalSchedules[route.id] : undefined;
   const available = new Set<RegionalLayer>(["city", flightFeed ? "flights" : "airport", ...routes.map(({ mode }) => mode)]);
   const cityName = t(cities[city].name);
   const inRegion = (plane: { lon: number; lat: number }) => regionalPoint(city, plane.lon, plane.lat).every((x) => Math.abs(x) < 52000);
@@ -83,11 +85,21 @@ export function RegionalCityControls({ city, layer, setLayer, routes, flights, f
           {route.name.includes("12128") && <> · <a href={erailTrainUrl("12128")} target="_blank" rel="noreferrer">12128 running status</a></>}</>
       ) : route.name.startsWith("Pink") ? <a href="https://www.pmrda.gov.in/en/pune-metro-line-3/maan-hinjawadi-shivajinagar-metro-line/" target="_blank" rel="noreferrer">{t("Pink Line alignment · phased service")}</a>
         : <a href="https://www.punemetrorail.org/time-table?lang=en-US" target="_blank" rel="noreferrer">{t("Maha Metro published timetable")}</a>}</p>}
+      {terminals && <details className="regional-schedule">
+        <summary>{t("Scheduled terminal departures")}</summary>
+        <ul>
+          {terminals.terminals.map(({ name, regular, holidays }) => <li key={name}>
+            {t(name)} · {t(holidays ? "Mon–Sat" : "Daily")} {regular.join("–")} IST
+            {holidays && <> · {t("Sun/holidays")} {holidays.join("–")} IST</>}
+          </li>)}
+        </ul>
+        <a href={terminals.source} target="_blank" rel="noreferrer">{t("CMRL terminal timetable and exceptions")}</a>
+      </details>}
       {publishedMetro && <p>{t("Published service 06:00–23:00 IST · every 6 min at peak, 10 min off-peak")}</p>}
     </>}
     {layer === "tram" && <p><a href="https://transport.wb.gov.in/about-us/department-at-a-glance/corporation/wbtc/ctc/" target="_blank" rel="noreferrer">{t("West Bengal Transport Corporation")}</a></p>}
     {layer === "city" && <p>{t(available.has("bus") ? "Simulated buses and trains" : available.has("tram") ? "Simulated metro, trains and trams" : "Simulated metro and trains")}</p>}
-    {layer === "airport" && <p>{t(airportName)} · {t("Mapped runway")} · {t("Live aircraft coverage unverified")}</p>}
+    {layer === "airport" && <p>{t(airportName)} · {t(mapSurfaces ? "Mapped runway and ground surfaces" : "Mapped runway")} · {t("Live aircraft coverage unverified")}</p>}
     {layer === "flights" && <>
       {aircraft.length > 0 && <select aria-label={t("Live {city} aircraft", { city: cityName })} value={flight?.id ?? ""} onChange={(event) => {
         const plane = aircraft.find((item) => item.id === event.target.value);

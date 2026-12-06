@@ -2,11 +2,11 @@ import { placeMatches, useLocale } from "../lib/locale";
 import { Landmark, Radar, Search, TrainFront } from "lucide-react";
 import { useMemo, useState } from "react";
 import { cities } from "../lib/cities";
-import { regionalPoint, regionalScenes, type RegionalCity, type RegionalRoute, type RegionalView } from "../lib/regionalScene";
+import { regionalPoint, regionalScenes, type RegionalCity, type RegionalPlace, type RegionalRoute, type RegionalView } from "../lib/regionalScene";
 
-type Place = { name: string; point: [number, number]; labels: string[]; transit: boolean };
+type Place = { name: string; point: [number, number]; labels: string[]; transit: boolean; aliases?: string[] };
 
-function indexPlaces(city: RegionalCity, routes: RegionalRoute[]) {
+function indexPlaces(city: RegionalCity, routes: RegionalRoute[], mapped: RegionalPlace[] | undefined) {
   const places = new Map<string, Place>();
   for (const [name, lon, lat] of regionalScenes[city].landmarks) {
     places.set(name, { name, point: regionalPoint(city, lon, lat), labels: ["Landmark"], transit: false });
@@ -21,21 +21,29 @@ function indexPlaces(city: RegionalCity, routes: RegionalRoute[]) {
       }
     }
   }
+  for (const [name, x, z, kind, aliases] of mapped ?? []) {
+    const place = places.get(name);
+    if (place && Math.hypot(x - place.point[0], z - place.point[1]) < 500) {
+      place.aliases = [...new Set([...(place.aliases ?? []), ...aliases])];
+    } else {
+      places.set(`${name}:${x}:${z}`, { name, point: [x, z], labels: [kind], transit: kind !== "Place", aliases });
+    }
+  }
   return [...places.values()];
 }
 
-export function RegionalExplorer({ city, routes, view, focus }: {
-  city: RegionalCity; routes: RegionalRoute[]; view: RegionalView;
+export function RegionalExplorer({ city, routes, mapped, view, focus }: {
+  city: RegionalCity; routes: RegionalRoute[]; mapped?: RegionalPlace[]; view: RegionalView;
   focus: (x: number, z: number, zoom: number, name: string) => void;
 }) {
   const { t } = useLocale();
   const cityName = t(cities[city].name);
-  const places = useMemo(() => indexPlaces(city, routes), [city, routes]);
+  const places = useMemo(() => indexPlaces(city, routes, mapped), [city, routes, mapped]);
   const [query, setQuery] = useState("");
   const [nearby, setNearby] = useState(false);
   const [radius, setRadius] = useState(1500);
   const needle = query.trim().toLowerCase();
-  const matches = needle ? places.filter((place) => placeMatches(place.name, needle, t)).slice(0, 7) : [];
+  const matches = needle ? places.filter((place) => placeMatches(place.name, needle, t, place.aliases)).slice(0, 7) : [];
   const around = nearby ? places.map((place) => ({ place, distance: Math.hypot(place.point[0] - view.x, place.point[1] - view.y) }))
     .filter((entry) => entry.distance <= radius).sort((a, b) => a.distance - b.distance).slice(0, 7) : [];
 

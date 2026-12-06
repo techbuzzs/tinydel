@@ -11,7 +11,17 @@ export type RegionalRoute = {
   underground?: number[][];
   stops: [name: string, x: number, z: number][];
 };
-export type RegionalScenePack = { version: 1; routes: RegionalRoute[]; layers: Record<string, number[][]>; buildings?: number[][] };
+export type RegionalPlace = [name: string, x: number, z: number, kind: string, aliases: string[]];
+export type RegionalTile = { layers: Record<string, number[][]>; buildings: number[][] };
+export type TileCoordinate = [x: number, z: number];
+export type RegionalElevation = {
+  origin: [number, number]; width: number; height: number; step: number;
+  elevations: number[]; baseline: number; source: string;
+};
+export type RegionalScenePack = {
+  version: 1; routes: RegionalRoute[]; layers: RegionalTile["layers"]; buildings?: number[][];
+  tiles?: TileCoordinate[]; tileSize?: number; terrain?: RegionalElevation; places?: RegionalPlace[];
+};
 
 type RegionalSceneConfig = {
   centre: [number, number];
@@ -20,6 +30,7 @@ type RegionalSceneConfig = {
   flightFeed?: "mumbai" | "pune";
   explorePlaces?: boolean;
   detailOnDemand?: boolean;
+  tiledDetail?: boolean;
   schedules?: Partial<Record<RegionalRoute["mode"], { url: string; label: string }>>;
   landmarks: [string, number, number][];
 };
@@ -40,7 +51,7 @@ export const regionalScenes: Record<RegionalCity, RegionalSceneConfig> = {
       ["Pune Airport", 73.9197, 18.5821]],
   },
   kolkata: {
-    explorePlaces: true, detailOnDemand: true, centre: [88.351, 22.557], airport: [88.4467, 22.6505],
+    explorePlaces: true, detailOnDemand: true, tiledDetail: true, centre: [88.351, 22.557], airport: [88.4467, 22.6505],
     airportName: "Kolkata Airport",
     landmarks: [["Victoria Memorial", 88.3426, 22.5449], ["Howrah Bridge", 88.3476, 22.5851],
       ["Indian Museum", 88.3511, 22.5581], ["Howrah Junction", 88.3427, 22.5839], ["Kolkata Airport", 88.4467, 22.6505]],
@@ -50,7 +61,7 @@ export const regionalScenes: Record<RegionalCity, RegionalSceneConfig> = {
     },
   },
   bhubaneswar: {
-    explorePlaces: true, detailOnDemand: true, centre: [85.836, 20.277], airport: [85.8175, 20.2532],
+    explorePlaces: true, detailOnDemand: true, tiledDetail: true, centre: [85.836, 20.277], airport: [85.8175, 20.2532],
     airportName: "Biju Patnaik International Airport",
     landmarks: [["Lingaraj Temple", 85.8334, 20.2382], ["Mukteshwar Temple", 85.8403, 20.2426],
       ["Odisha State Museum", 85.8407, 20.2563], ["Bhubaneswar Railway Station", 85.8439, 20.2661],
@@ -61,7 +72,7 @@ export const regionalScenes: Record<RegionalCity, RegionalSceneConfig> = {
     },
   },
   chennai: {
-    explorePlaces: true, detailOnDemand: true, centre: [80.256, 13.065], airport: [80.1735, 12.9849],
+    explorePlaces: true, detailOnDemand: true, tiledDetail: true, centre: [80.256, 13.065], airport: [80.1735, 12.9849],
     airportName: "Chennai International Airport",
     landmarks: [["Chennai Central", 80.2757, 13.0825], ["Kapaleeshwarar Temple", 80.2697, 13.0337],
       ["Fort St George", 80.2878, 13.0802], ["Marina Lighthouse", 80.2792, 13.0393],
@@ -72,7 +83,7 @@ export const regionalScenes: Record<RegionalCity, RegionalSceneConfig> = {
     },
   },
   bengaluru: {
-    explorePlaces: true, detailOnDemand: true, centre: [77.597, 12.980], airport: [77.7064, 13.1987],
+    explorePlaces: true, detailOnDemand: true, tiledDetail: true, centre: [77.597, 12.980], airport: [77.7064, 13.1987],
     airportName: "Kempegowda International Airport",
     landmarks: [["Vidhana Soudha", 77.5912, 12.9795], ["Cubbon Park", 77.5929, 12.9763],
       ["Lalbagh", 77.5848, 12.9507], ["KSR Bengaluru", 77.5699, 12.9783],
@@ -93,17 +104,53 @@ export function regionalPoint(city: RegionalCity, lon: number, lat: number): [nu
   return [(lon - originLon) * 111320 * Math.cos(originLat * Math.PI / 180), (originLat - lat) * 111320];
 }
 
-export async function readRegionalScene(city: RegionalCity, signal: AbortSignal) {
-  const path = `/cities/${city}/scene-v1.json`;
+const tileAsset = ([x, z]: TileCoordinate) => `tiles-v1/${x}_${z}.json`;
+
+export async function regionalTilesSaved(city: RegionalCity, tiles: TileCoordinate[]) {
+  try {
+    const cache = await globalThis.caches?.open(`${city}-scene-data-v1`);
+    const entries = new Set((await cache?.keys() ?? []).map(({ url }) => new URL(url).pathname));
+    return tiles.length > 0 && tiles.every((tile) => entries.has(`/cities/${city}/${tileAsset(tile)}`));
+  } catch {
+    return false;
+  }
+}
+
+async function readSceneAsset(city: RegionalCity, asset: string, signal: AbortSignal) {
+  const path = `/cities/${city}/${asset}`;
   const cache = await globalThis.caches?.open(`${city}-scene-data-v1`).catch(() => undefined);
   const cached = await cache?.match(path, { ignoreVary: true }).catch(() => undefined);
   const response = cached ?? await fetch(path, { signal });
   if (!response.ok) throw new Error("City scene unavailable");
   const copy = cache && !cached ? response.clone() : undefined;
-  const pack: RegionalScenePack = await response.json();
+  return {
+    parse: () => response.json() as Promise<unknown>,
+    save: () => copy && cache ? cache.put(path, copy).then(() => true, () => false) : Promise.resolve(Boolean(cached)),
+  };
+}
+
+export async function readRegionalScene(city: RegionalCity, signal: AbortSignal) {
+  const { tiledDetail } = regionalScenes[city];
+  let file: Awaited<ReturnType<typeof readSceneAsset>>;
+  try {
+    file = await readSceneAsset(city, tiledDetail ? "scene-v2.json" : "scene-v1.json", signal);
+  } catch (error) {
+    signal.throwIfAborted();
+    if (!tiledDetail) throw error;
+    // Retain offline access for previously saved regional scenes.
+    file = await readSceneAsset(city, "scene-v1.json", signal);
+  }
+  const pack = await file.parse() as RegionalScenePack;
   if (pack?.version !== 1 || !Array.isArray(pack.routes) || !pack.routes.length || !pack.layers?.road?.length) {
     throw new Error("Invalid city scene");
   }
-  const saved = copy && cache ? await cache.put(path, copy).then(() => true, () => false) : Boolean(cached);
+  const saved = await file.save();
   return { pack, saved };
+}
+
+export async function readRegionalTile(city: RegionalCity, coordinate: TileCoordinate, signal: AbortSignal) {
+  const file = await readSceneAsset(city, tileAsset(coordinate), signal);
+  const tile = await file.parse() as RegionalTile;
+  if (!tile?.layers || !Array.isArray(tile.buildings)) throw new Error("Invalid detail tile");
+  return { tile, saved: await file.save() };
 }

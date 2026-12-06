@@ -13,7 +13,7 @@ export function CityBrand({ city }: { city: CityId }) {
   );
 }
 
-export function CityPicker({ city, choose, mode, setMode, state, ready, detailOnDemand, download }: {
+export function CityPicker({ city, choose, mode, setMode, state, ready, detailOnDemand, tiledDetail, download }: {
   city: CityId;
   choose: (city: CityId) => void;
   mode: DownloadMode;
@@ -21,6 +21,7 @@ export function CityPicker({ city, choose, mode, setMode, state, ready, detailOn
   state: DetailState;
   ready: boolean;
   detailOnDemand: boolean;
+  tiledDetail: boolean;
   download: () => void;
 }) {
   const { t } = useLocale();
@@ -73,7 +74,7 @@ export function CityPicker({ city, choose, mode, setMode, state, ready, detailOn
             <button type="button" className="city-download-action" disabled={!ready || state === "loading" || state === "ready"}
               onClick={download}>
               <CloudDownload size={16} aria-hidden="true" />
-              {t(state === "ready" ? "Saved for offline use" : state === "loading" ? "Downloading…" :
+              {t(state === "ready" ? tiledDetail ? "3D starter saved offline" : "Saved for offline use" : state === "loading" ? "Downloading…" :
                 city === "delhi" ? "Save Delhi offline starter" : "Download map detail")}
             </button>
             {state === "error" && <p role="status">{t("Download unavailable. Try again when online.")}</p>}

@@ -104,3 +104,9 @@
 
 .language-picker { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px; }
 .language-picker select { min-height: 34px; color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border); border-radius: 6px; padding: 0 6px; }
+.regional-download { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; padding: 4px 8px; max-width: min(48ch, 100%); font-size: 12px; }
+.regional-download button { min-height: 32px; padding: 3px 5px; }
+.regional-download summary { cursor: pointer; }
+.regional-schedule { margin: 4px 5px; font-size: 12px; }
+.regional-schedule summary { cursor: pointer; }
+.regional-schedule ul { margin: 5px 0; padding-left: 18px; }

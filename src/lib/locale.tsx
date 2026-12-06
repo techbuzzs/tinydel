@@ -78,7 +78,7 @@ export function LanguageSelector() {
   </label>;
 }
 
-export function placeMatches(name: string, query: string, t: Translate) {
+export function placeMatches(name: string, query: string, t: Translate, aliases: string[] = []) {
   const needle = query.trim().normalize("NFC").toLocaleLowerCase();
-  return [name, t(name)].some((variant) => variant.normalize("NFC").toLocaleLowerCase().includes(needle));
+  return [name, t(name), ...aliases].some((variant) => variant.normalize("NFC").toLocaleLowerCase().includes(needle));
 }

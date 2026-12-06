@@ -9,7 +9,7 @@ import { loadCityPack, type CityPack } from "../lib/cityPacks";
 import { cities, type DetailState, type DownloadMode, type PreviewCity } from "../lib/cities";
 import { downloadPostcard, makePostcard } from "../lib/postcard";
 import { APP_CONFIG } from "../lib/appConfig";
-import { isRegionalCity, readRegionalScene, regionalPoint, regionalScenes, type RegionalCity, type RegionalLayer, type RegionalScenePack } from "../lib/regionalScene";
+import { isRegionalCity, readRegionalScene, regionalPoint, regionalScenes, regionalTilesSaved, type RegionalCity, type RegionalLayer, type RegionalScenePack } from "../lib/regionalScene";
 import { RegionalCityControls } from "./RegionalCityControls";
 import { RegionalExplorer } from "./RegionalExplorer";
 import { useFlightFeed } from "./useFlightFeed";
@@ -95,6 +95,7 @@ export default function CityPreview({ city, onReady, onDetail, mode, requested, 
   const [scene, setScene] = useState<RegionalScenePack>();
   const [enhanced, setEnhanced] = useState(false);
   const [sceneStatus, setSceneStatus] = useState<"idle" | "loading" | "error">("idle");
+  const [offlineTiles, setOfflineTiles] = useState<DetailState>("idle");
   const [layer, setLayer] = useState<RegionalLayer>("city");
   const [sharedScene] = useState(() => new URLSearchParams(location.hash.slice(1)).get("scene") === "3d");
   const regionalCity = isRegionalCity(city) ? city : undefined;
@@ -164,6 +165,11 @@ export default function CityPreview({ city, onReady, onDetail, mode, requested, 
         engine.current = new Engine(regionalCanvas.current, regionalCity, extra.pack, detail.data.layers.building ?? []);
         setDetailPaths(compile(detail.data));
         setScene(extra.pack);
+        if (extra.pack.tiles) {
+          void regionalTilesSaved(regionalCity, extra.pack.tiles).then((saved) => {
+            if (saved) setOfflineTiles("ready");
+          });
+        }
         if (sharedScene) setView(initialView(data, regionalCity));
         setEnhanced(true);
         setSceneStatus("idle");
@@ -307,6 +313,12 @@ export default function CityPreview({ city, onReady, onDetail, mode, requested, 
     setSelected(name);
   }
 
+  async function saveTiles() {
+    setOfflineTiles("loading");
+    const saved = await engine.current?.saveOfflineDetails().catch(() => false);
+    setOfflineTiles(saved ? "ready" : "error");
+  }
+
   function toggle3D() {
     if (!scene) return onRequest();
     if (enhanced && data && (Math.abs(view.x) > data.extent || Math.abs(view.y) > data.extent)) setView(home);
@@ -336,7 +348,7 @@ export default function CityPreview({ city, onReady, onDetail, mode, requested, 
         {regionalCity && <canvas ref={regionalCanvas} className="regional-canvas" hidden={!enhanced} aria-label={t("{city} 3D map", { city: t(cities[city].name) })} />}
       </div>
       <CityBrand city={city} />
-      {enhancedCity && regionalScenes[enhancedCity].explorePlaces && scene && <RegionalExplorer city={enhancedCity} routes={scene.routes} view={view} focus={focus} />}
+      {enhancedCity && regionalScenes[enhancedCity].explorePlaces && scene && <RegionalExplorer city={enhancedCity} routes={scene.routes} mapped={scene.places} view={view} focus={focus} />}
       <div className="top-controls preview-controls">
         <ThemeSwitcher defaultTheme={APP_CONFIG.DEFAULT_THEME} />
         <button className="utility-icon glass" aria-label={t("Share view")} title={t("Share view")} onClick={() => setShare(true)}>
@@ -352,7 +364,17 @@ export default function CityPreview({ city, onReady, onDetail, mode, requested, 
         {error ? <p role="alert">{t("Map unavailable. Reopen this city when online.")}</p> : !ready ?
           <p role="status">{t("Opening {city}…", { city: t(cities[city].name) })}</p> : (
             <>
-              {enhancedCity && scene && <RegionalCityControls city={enhancedCity} layer={layer} setLayer={setLayer} routes={scene.routes} flights={flights} focus={focus} />}
+              {enhancedCity && scene && <RegionalCityControls city={enhancedCity} layer={layer} setLayer={setLayer} routes={scene.routes} mapSurfaces={Boolean(scene.layers.taxiway?.length || scene.layers.apron?.length)} flights={flights} focus={focus} />}
+              {enhanced && scene?.tiles && <div className="regional-download glass">
+                <button type="button" onClick={saveTiles} disabled={offlineTiles === "ready" || offlineTiles === "loading"}>
+                  {t(offlineTiles === "ready" ? "City detail saved" : offlineTiles === "loading" ? "Saving city detail…" : "Save city detail offline")}
+                </button>
+                {offlineTiles === "error" && <span role="status">{t("Download unavailable. Try again when online.")}</span>}
+                {scene.terrain && <details>
+                  <summary>{t("Terrain source")}</summary>
+                  <a href="https://doi.org/10.5270/ESA-c5d3d65">{scene.terrain.source}</a>
+                </details>}
+              </div>}
               <div className="preview-places glass">
                 <span>{t(selected ?? "Explore landmarks")}</span>
                 {regionalCity && <button type="button" onClick={toggle3D} aria-pressed={enhanced}

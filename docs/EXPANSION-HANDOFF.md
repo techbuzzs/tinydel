@@ -21,7 +21,7 @@ Check the five-hour quota gauge between checkpoints wherever the account makes i
 
 ## Current checkpoint
 
-### Milestone 1 · Kolkata and Bhubaneswar · 7 December 2026 IST
+### Milestone 1 · Kolkata and Bhubaneswar · 6 December 2026 IST
 
 - Baseline verified on `tinydel-expansion` at `8d328c9e2c6eb288f2187ae61ec3a434c7088c8b`. The tested city checkpoint is `f62687b6ff40d69bdff4e218690201360903a9ff`.
 - Kolkata has a 65 KiB gzip opening pack, 9,137 scene-pack building footprints, five Metro corridors, two mapped tram corridors and the mapped Amta–Howrah rail corridor. Bhubaneswar has a 32 KiB gzip opening pack, 3,839 scene-pack building footprints, three mapped Ama Bus corridors and one regional rail corridor. Both add five original landmark models, an airport and runway view, station and landmark search, radius discovery and 3D share links. The opening view stays 2D and requests only the selected starter. The optional map code and assets are saved when used.
@@ -30,21 +30,52 @@ Check the five-hour quota gauge between checkpoints wherever the account makes i
 - Passed `npm run typecheck`, `npm run build` and `CHROMIUM_PATH=/usr/bin/chromium node scripts/verify-expansion.mjs http://localhost:3000` against Vite preview. The browser check covers both cities at 1280×844 and touch/mobile 390×844, starter request isolation, optional WebGL, transit choices and source labels, stop search, radius, share URL, offline shared-view reopening and horizontal overflow.
 - The five-hour quota gauge is unavailable in this Cloud session. The configured GitHub authentication is invalid and the public remote is readable. Keep checkpoint commits on the Cloud expansion branch and export only the changes after the verified baseline for desktop import.
 
-### Milestone 2 · Hindi and Bengali · 7 December 2026 IST
+### Milestone 2 · Hindi and Bengali · 6 December 2026 IST
 
 - The city menu includes a persistent language selector. Hindi and Bengali use separate versioned chunks that the service worker fetches and saves on selection. English opens without either dictionary. Search matches curated names in both the current language and English. UI keys and place names with no dictionary entry use their original copy.
 - The dictionaries cover shared and regional map, theme, share, route and airport controls, Delhi search, layers, radius discovery, transport and departure states, and matching accessible names. Places outside the curated set, operator-provided content, blog and contact copy, and landmark facts retain their original wording. Broader name coverage depends on authoritative spellings or sufficiently complete OSM language tags.
 - Passed `npm run typecheck`, `npm run build` and `CHROMIUM_PATH=/usr/bin/chromium node scripts/verify-languages.mjs http://localhost:3000`. The browser checks cover each language at 1280×844 and touch/mobile 390×844, dictionary isolation, native-script searches in Kolkata and Delhi, accessible controls, fallback copy, layout and offline reload of a saved language and 3D scene.
 - The tested language checkpoint is `7da0a735ac4f259a7ac69d6ff8e1f63c4a7cfb13`. The quota gauge remains unavailable.
 
-### Milestone 3 · Chennai and Bengaluru · 7 December 2026 IST
+### Milestone 3 · Chennai and Bengaluru · 6 December 2026 IST
 
 - Chennai adds a 77 KiB gzip 2D starter and on-demand geometry including 12,669 mapped building footprints. The scene includes the Blue, Green, Yellow and Central–Airport inter-corridor Metro services, suburban South and West corridors, MRTS, airport runways, and five original models. [OpenStreetMap](https://www.openstreetmap.org/copyright) · [Chennai Metro schedules](https://chennaimetrorail.org/time-table/) · [Southern Railway schedules](https://sr.indianrailways.gov.in/offerings/schemes-and-services/preview/757)
 - Bengaluru keeps its 97 KiB gzip starter and adds a scene pack with 13,621 mapped building footprints, four Metro corridors including the operational elevated Pink Line segment, two selected rail corridors, airport runways and five original models. [BMRCL schedules](https://english.bmrc.co.in/metro-timings/) · [JICA Pink Line opening](https://www.jica.go.jp/english/overseas/india/information/press/2026/1587234_70871.html) · [Indian Railways schedules](https://enquiry.indianrail.gov.in/mntes/)
 - Both cities use the common station search, radius discovery, offline detail and share formats. Transit movement is simulated on mapped sections. The operator timetable links are separate from motion. Remaining data gaps include city bus routes, complete metropolitan transit, calibrated underground elevations, airport taxiway and terminal geometry, and authorised live aviation or departure feeds. Chennai’s outer route endpoints and rail branches depend on completeness and bounds of the mapped relations.
 - Passed `npm run typecheck`, `npm run build` and `CHROMIUM_PATH=/usr/bin/chromium node scripts/verify-expansion.mjs http://localhost:3000 chennai bengaluru`. Browser coverage includes desktop and mobile starter isolation, 3D, transit, search, radius, airport, share and offline 3D. The quota gauge remains unavailable.
-- The tested southern city checkpoint is the commit introducing this section (`git log -1 --format=%H --grep='Chennai and Bengaluru'`).
+- The tested southern city checkpoint is `45d1fab5ece8bfc364da30c6bb578f688f64ac34`.
 
-### Next action
+### Milestone 4 · Regional fidelity · 6 December 2026 IST
 
-Start the Delhi-level upgrade with Kolkata. Build a versioned on-demand tile index and stream detailed geography for the visible view. Verify public elevation source coverage, expand independently attributed citywide search with neighborhoods and mapped transport stops, and add mapped airport surfaces where available. Reuse that path for Bhubaneswar, Chennai and Bengaluru, with per-city offline and fidelity checks. Treat gaps in authorised departure and aircraft feeds as source blockers and record them per city.
+The four opening maps still request only the active city’s starter. Explicitly opening 3D loads the regional overview, search index and elevation grid, then retrieves the nearby 4 km detail tiles. **Save city detail offline** caches every tile in that city’s published set and detects the saved set on reopening. Previously saved v1 scenes remain available as a fallback. The sampled Copernicus grid covers a 36 km square, extended north to Bengaluru’s airport. Footprints use mapped heights or storeys where available and approximate heights elsewhere. Demonstration vehicles follow mapped corridors and terrain. **Scheduled terminal departures** in Chennai quotes the operator’s first and last times for the four included Metro services and links to the effective 24 November timetable. This snapshot gives terminal times only. Live aircraft and departure predictions still require verified coverage and authorised data. [OpenStreetMap](https://www.openstreetmap.org/copyright) · [Copernicus GLO-30](https://doi.org/10.5270/ESA-c5d3d65) · [CMRL terminal timetable](https://chennaimetrorail.org/wp-content/uploads/2026/11/First-and-last-train-timings_terminal_w.e.f.-24.11.2026.pdf)
+
+| City | Detail tiles | Search records | Remaining fidelity gaps |
+| --- | ---: | ---: | --- |
+| Kolkata | 100 | 2,169 | Unmapped sections of tram and suburban rail, wider bus and ferry operations, river multipolygons, verified departure and aircraft data |
+| Bhubaneswar | 91 | 341 | Sparse mapped stops outside selected corridors, current Ama Bus geometry-to-schedule matching, airport terminal interiors, verified departure and aircraft data |
+| Chennai | 64 | 2,747 | Outer commuter branches and station entrances, coast and water multipolygons, suburban and intermediate departure schedules, verified live data |
+| Bengaluru | 107 | 6,118 | BMTC route and stop matching, fuller regional rail, physical airport stands and calibrated track elevations, verified departure and aircraft data |
+
+Tiles include district-level building coverage rather than complete metropolitan footprints. DEM samples approximate surface relief at 250 m, and transit heights are representative. Layers at some stations and airports still lack surveyed elevations, complete polygons or building interiors. The geographic changes improve fidelity while full Delhi parity remains open.
+
+To reproduce the derived assets, install Rasterio and Shapely in a local Python environment, bake the base with `python pipeline/bake_expansion_scenes.py --city CITY`, then use `python pipeline/bake_regional_detail.py --city CITY`. Raw OSM and DEM inputs stay under ignored `data/raw/`. Advance the scene and tile URLs in `src/lib/regionalScene.ts` and the baker when refreshing a published pack. The five-hour quota gauge remains unavailable.
+
+### Verification and next action
+
+- Passed `npm run typecheck` and `npm run build`. The production build generated its service worker and manifest. No sourcemaps were present.
+- Passed `CHROMIUM_PATH=/usr/bin/chromium node scripts/verify-expansion.mjs http://localhost:3000` against the production preview for all four cities at desktop 1280×844 and mobile/touch 390×844. This verifies initial request isolation, tile streaming, search, radius, transport, airport views and attribution, Chennai’s scheduled snapshot, sharing, complete tile caching and offline reopening.
+- Passed `CHROMIUM_PATH=/usr/bin/chromium node scripts/verify-languages.mjs http://localhost:3000` for both languages at both sizes. The final browser run used Chromium 156 and all 12 checks passed.
+- From the fidelity checkpoint (`git log -1 --format=%H --grep='stream regional detail'`), start the next parity pass by validating a current regional timetable for each city against its mapped stop IDs and checking the provider’s redisplay terms. Add schedule support city by city and fixture-test absence, staleness and live override before connecting any feed. In parallel with that data dependency, extend Kolkata’s river multipolygons and Kolkata and Bhubaneswar’s thinly mapped outer corridors through versioned OSM imports. Continue the same review for Chennai and Bengaluru. Seek scoped ADS-B coverage evidence for CCU, BBI, MAA and BLR before displaying any live aircraft status.
+
+### Desktop transfer
+
+The Cloud checkout is `/workspace/tinydel` on `tinydel-expansion`. GitHub reports HTTP 401 for the configured credential. The public `origin/tinydel-expansion` still resolves to baseline `8d328c9e2c6eb288f2187ae61ec3a434c7088c8b`. The verified transfer bundle contains the branch commits after that baseline and requires the baseline object on import.
+
+```sh
+git bundle verify /path/to/tinydel-expansion.bundle
+git switch tinydel-expansion
+git fetch /path/to/tinydel-expansion.bundle refs/heads/tinydel-expansion
+git merge --ff-only FETCH_HEAD
+```
+
+Upload or production deployment requires a separate decision. If the desktop branch has diverged, fetch the bundle and create a temporary branch at `FETCH_HEAD` to inspect the differences before integrating them.

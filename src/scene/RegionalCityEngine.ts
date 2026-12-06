@@ -1,8 +1,10 @@
 import * as T from "three";
 import { predictedFlightDistance, retainedFlightMs, type FlightReport } from "../lib/flightReports";
 import { makeMumbaiLandmarks } from "./mumbaiLandmarks";
-import { regionalPoint, type RegionalCity, type RegionalLayer, type RegionalRoute, type RegionalScenePack, type RegionalView } from "../lib/regionalScene";
+import { regionalPoint, type RegionalCity, type RegionalLayer, type RegionalRoute, type RegionalScenePack, type RegionalTile, type RegionalView } from "../lib/regionalScene";
 import { makeExpansionLandmarks } from "./expansionLandmarks";
+import { RegionalTiles } from "./RegionalTiles";
+import { regionalTerrain } from "./regionalTerrain";
 import { makePuneLandmarks } from "./puneLandmarks";
 
 type Chain = { coordinates: number[]; distances: number[]; length: number };
@@ -29,7 +31,11 @@ function flatShape(points: number[], height: number, vertices: number[]) {
   for (const triangle of triangles) for (const index of triangle) vertices.push(vectors[index].x, height, vectors[index].y);
 }
 
-function surface(vertices: number[], colour: number, lit = false) {
+type Ground = (x: number, z: number) => number;
+function surface(vertices: number[], colour: number, lit = false, ground?: Ground) {
+  if (ground) {
+    for (let i = 0; i < vertices.length; i += 3) vertices[i + 1] += ground(vertices[i], vertices[i + 2]);
+  }
   const geometry = new T.BufferGeometry();
   geometry.setAttribute("position", new T.Float32BufferAttribute(vertices, 3));
   if (lit) geometry.computeVertexNormals();
@@ -37,20 +43,26 @@ function surface(vertices: number[], colour: number, lit = false) {
   return new T.Mesh(geometry, lit ? new T.MeshLambertMaterial(options) : new T.MeshBasicMaterial(options));
 }
 
-function paths(rows: number[][], width: number, y: number, colour: number) {
+function paths(rows: number[][], width: number, y: number, colour: number, ground?: Ground) {
   const vertices: number[] = [];
   for (const row of rows) for (let j = 2; j < row.length; j += 2) {
     const ax = row[j - 2], az = row[j - 1], bx = row[j], bz = row[j + 1];
     const length = Math.hypot(bx - ax, bz - az);
     if (length < 0.01) continue;
     const x = (az - bz) * width / (2 * length), z = (bx - ax) * width / (2 * length);
-    vertices.push(ax + x, y, az + z, bx + x, y, bz + z, ax - x, y, az - z,
-      bx + x, y, bz + z, bx - x, y, bz - z, ax - x, y, az - z);
+    const divisions = ground ? Math.ceil(length / 125) : 1;
+    for (let tick = 0; tick < divisions; tick++) {
+      const a = tick / divisions, b = (tick + 1) / divisions;
+      const px = T.MathUtils.lerp(ax, bx, a), pz = T.MathUtils.lerp(az, bz, a);
+      const qx = T.MathUtils.lerp(ax, bx, b), qz = T.MathUtils.lerp(az, bz, b);
+      vertices.push(px + x, y, pz + z, qx + x, y, qz + z, px - x, y, pz - z,
+        qx + x, y, qz + z, qx - x, y, qz - z, px - x, y, pz - z);
+    }
   }
-  return surface(vertices, colour);
+  return surface(vertices, colour, false, ground);
 }
 
-function blocks(footprints: number[][], mapped: number[][]) {
+function blocks(footprints: number[][], mapped: number[][], ground?: Ground) {
   const tops: number[] = [], walls: number[] = [];
   const known = new Set(mapped.map((row) => `${row[1]},${row[2]}`));
   const rows = [...mapped, ...footprints.filter((row) => !known.has(`${row[0]},${row[1]}`)).map((row) => [0, ...row])];
@@ -63,7 +75,25 @@ function blocks(footprints: number[][], mapped: number[][]) {
       walls.push(ax, 0, az, bx, 0, bz, ax, roof, az, bx, 0, bz, bx, roof, bz, ax, roof, az);
     }
   }
-  return [surface(walls, 0xbbab94, true), surface(tops, 0xdfc9aa)];
+  return [surface(walls, 0xbbab94, true, ground), surface(tops, 0xdfc9aa, false, ground)];
+}
+
+function geography(layers: RegionalTile["layers"], ground?: Ground) {
+  const meshes: T.Mesh[] = [];
+  for (const [kind, y, colour] of [["water", 0.3, 0x8cb2b4], ["park", 0.7, 0xa5b294],
+    ["apron", 1.9, 0x8a9290], ["terminal", 2.3, 0xb6b4a2]] as const) {
+    const vertices: number[] = [];
+    for (const row of layers[kind] ?? []) {
+      if (row[0] === row.at(-2) && row[1] === row.at(-1)) flatShape(row, y, vertices);
+    }
+    if (vertices.length) meshes.push(surface(vertices, colour, false, ground));
+  }
+  for (const [kind, width, y, colour] of [["coast", 6, 1, 0x6a9398], ["river", 24, 0.5, 0x79a4a3],
+    ["street", 5.5, 1.1, 0xeee3cc], ["secondary", 8, 1.4, 0xe9dbbe], ["road", 14, 1.7, 0xf2e1c4],
+    ["taxiway", 18, 2.6, 0x646d6d], ["runway", 56, 3, 0x596a6a], ["runway", 4, 3.3, 0xd3d3c2]] as const) {
+    if (layers[kind]?.length) meshes.push(paths(layers[kind], width, y, colour, ground));
+  }
+  return meshes;
 }
 
 function chainFor(coordinates: number[]): Chain {
@@ -137,6 +167,8 @@ export default class RegionalCityEngine {
   private width = 0;
   private height = 0;
   private planeParts: T.Mesh[];
+  private detail?: RegionalTiles;
+  private ground?: Ground;
 
   constructor(canvas: HTMLCanvasElement, private city: RegionalCity, pack: RegionalScenePack, footprints: number[][]) {
     this.renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: "low-power" });
@@ -156,18 +188,22 @@ export default class RegionalCityEngine {
       inland.position.y = -1;
       this.scene.add(inland);
     }
-    for (const [kind, y, colour] of [["water", 0.3, 0x8cb2b4], ["park", 0.7, 0xa5b294]] as const) {
-      const vertices: number[] = [];
-      for (const row of pack.layers[kind] ?? []) {
-        if (row[0] === row.at(-2) && row[1] === row.at(-1)) flatShape(row, y, vertices);
-      }
-      this.scene.add(surface(vertices, colour));
+    if (pack.terrain) {
+      const terrain = regionalTerrain(pack.terrain);
+      this.ground = terrain.sample;
+      this.scene.add(terrain.ground);
     }
-    this.scene.add(paths(pack.layers.coast ?? [], 6, 1, 0x6a9398), paths(pack.layers.river ?? [], 24, 0.5, 0x79a4a3), paths(pack.layers.street ?? [], 5.5, 1.1, 0xeee3cc),
-      paths(pack.layers.road ?? [], 14, 1.7, 0xf2e1c4),
-      paths(pack.layers.runway ?? [], 56, 3, 0x596a6a), paths(pack.layers.runway ?? [], 4, 3.3, 0xd3d3c2),
-      ...blocks(footprints, pack.buildings ?? []), city === "mumbai" ? makeMumbaiLandmarks() : city === "pune" ? makePuneLandmarks() : makeExpansionLandmarks(city),
+    const models = city === "mumbai" ? makeMumbaiLandmarks() : city === "pune" ? makePuneLandmarks() : makeExpansionLandmarks(city);
+    for (const model of models.children) model.position.y += this.ground?.(model.position.x, model.position.z) ?? 0;
+    this.scene.add(...geography(pack.layers, this.ground),
+      ...blocks(pack.tiles ? [] : footprints, pack.buildings ?? [], this.ground), models,
       this.metro, this.rail, this.buses, this.trams, this.aircraft);
+    if (pack.tiles && pack.tileSize) {
+      const tiles = new T.Group();
+      this.scene.add(tiles);
+      this.detail = new RegionalTiles(city, tiles, pack.tiles, pack.tileSize,
+        ({ layers, buildings }) => [...geography(layers, this.ground), ...blocks([], buildings, this.ground)]);
+    }
     this.populateTrains(pack.routes);
     const planeMaterial = new T.MeshLambertMaterial({ color: 0xf7f2e6 });
     const fuselage = new T.Mesh(new T.CapsuleGeometry(12, 78, 5, 8), planeMaterial);
@@ -194,14 +230,14 @@ export default class RegionalCityEngine {
       const colour = Number.parseInt(route.colour.slice(1), 16);
       const height = route.level === "elevated" ? 30 : route.level === "underground" ? 7 : 3;
       const bed = route.level === "underground" ? 0x73a59a : 0x647578;
-      group.add(paths(route.sections, bus || tram ? 8 : route.level === "underground" ? 15 : 23, height, bed),
-        paths(route.sections, 6, height + 0.25, colour));
-      if (route.underground?.length) group.add(paths(route.underground, 10, height + 0.5, 0x5b4b78));
+      group.add(paths(route.sections, bus || tram ? 8 : route.level === "underground" ? 15 : 23, height, bed, this.ground),
+        paths(route.sections, 6, height + 0.25, colour, this.ground));
+      if (route.underground?.length) group.add(paths(route.underground, 10, height + 0.5, 0x5b4b78, this.ground));
       const livery = new T.MeshLambertMaterial({ color: colour });
       const stationMaterial = new T.MeshBasicMaterial({ color: colour });
       for (const [, x, z] of route.stops) {
         const platform = new T.Mesh(stationGeometry, stationMaterial);
-        platform.position.set(x, height + 2.5, z);
+        platform.position.set(x, height + 2.5 + (this.ground?.(x, z) ?? 0), z);
         group.add(platform);
       }
       for (const row of route.sections) {
@@ -278,7 +314,8 @@ export default class RegionalCityEngine {
     this.camera.top = height / (2 * scale);
     this.camera.bottom = -this.camera.top;
     this.camera.position.set(view.x - 4800, 14800, view.y + 13700);
-    this.camera.lookAt(view.x, 0, view.y);
+    this.camera.lookAt(view.x, this.ground?.(view.x, view.y) ?? 0, view.y);
+    this.detail?.show(view.x, view.y, Math.max(width, height) / (1.4 * scale));
     this.camera.updateProjectionMatrix();
   }
 
@@ -294,7 +331,8 @@ export default class RegionalCityEngine {
         const offset = start - index * rake.spacing;
         const p = sample(rake.chain, rake.direction === 1 ? offset : rake.chain.length - offset);
         const side = rake.direction * 7;
-        coach.position.set(p.x + Math.cos(p.yaw) * side, rake.altitude, p.z - Math.sin(p.yaw) * side);
+        const height = rake.altitude + (this.ground?.(p.x, p.z) ?? 0);
+        coach.position.set(p.x + Math.cos(p.yaw) * side, height, p.z - Math.sin(p.yaw) * side);
         coach.rotation.y = p.yaw + (rake.direction === 1 ? 0 : Math.PI);
       }
     }
@@ -323,7 +361,12 @@ export default class RegionalCityEngine {
     return this.renderer.domElement;
   }
 
+  saveOfflineDetails() {
+    return this.detail?.saveAll() ?? Promise.resolve(false);
+  }
+
   dispose() {
+    this.detail?.dispose();
     cancelAnimationFrame(this.frame);
     const geometries = new Set<T.BufferGeometry>();
     const materials = new Set<T.Material>();

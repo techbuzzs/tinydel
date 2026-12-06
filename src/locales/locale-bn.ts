@@ -261,5 +261,20 @@ export default {
   "Kempegowda International Airport": "কেম্পেগৌড়া আন্তর্জাতিক বিমানবন্দর",
   "Chennai Metro Rail published timetables": "চেন্নাই মেট্রোর প্রকাশিত সময়সূচি",
   "Southern Railway suburban timetables": "দক্ষিণ রেলের শহরতলির সময়সূচি",
-  "BMRCL published timetables": "BMRCL-এর প্রকাশিত সময়সূচি"
+  "BMRCL published timetables": "BMRCL-এর প্রকাশিত সময়সূচি",
+  "Place": "স্থান",
+  "Station": "স্টেশন",
+  "Bus stop": "বাস স্টপ",
+  "City detail saved": "শহরের বিশদ সংরক্ষিত",
+  "Saving city detail…": "শহরের বিশদ সংরক্ষণ হচ্ছে…",
+  "Save city detail offline": "শহরের বিশদ অফলাইনে সংরক্ষণ করুন",
+  "3D starter saved offline": "প্রাথমিক 3D মানচিত্র অফলাইনে সংরক্ষিত",
+  "Terrain source": "ভূ-আকৃতির উৎস",
+  "Mapped runway and ground surfaces": "মানচিত্রে চিহ্নিত রানওয়ে ও বিমানবন্দরের ভূমি",
+  "Ferry terminal": "ফেরিঘাট",
+  "Scheduled terminal departures": "টার্মিনাল থেকে নির্ধারিত প্রস্থান",
+  "Mon–Sat": "সোম–শনি",
+  "Daily": "প্রতিদিন",
+  "Sun/holidays": "রবি/ছুটির দিন",
+  "CMRL terminal timetable and exceptions": "CMRL টার্মিনালের সময়সূচি ও ব্যতিক্রম"
 };
