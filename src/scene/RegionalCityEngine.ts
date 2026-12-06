@@ -2,6 +2,7 @@ import * as T from "three";
 import { predictedFlightDistance, retainedFlightMs, type FlightReport } from "../lib/flightReports";
 import { makeMumbaiLandmarks } from "./mumbaiLandmarks";
 import { regionalPoint, type RegionalCity, type RegionalLayer, type RegionalRoute, type RegionalScenePack, type RegionalView } from "../lib/regionalScene";
+import { makeExpansionLandmarks } from "./expansionLandmarks";
 import { makePuneLandmarks } from "./puneLandmarks";
 
 type Chain = { coordinates: number[]; distances: number[]; length: number };
@@ -123,6 +124,8 @@ export default class RegionalCityEngine {
   private camera = new T.OrthographicCamera(-1, 1, 1, -1, 1, 120000);
   private rail = new T.Group();
   private metro = new T.Group();
+  private trams = new T.Group();
+  private buses = new T.Group();
   private aircraft = new T.Group();
   private rakes: Rake[] = [];
   private flights = new Map<string, { mesh: T.Group; sample: FlightReport }>();
@@ -163,7 +166,8 @@ export default class RegionalCityEngine {
     this.scene.add(paths(pack.layers.coast ?? [], 6, 1, 0x6a9398), paths(pack.layers.river ?? [], 24, 0.5, 0x79a4a3), paths(pack.layers.street ?? [], 5.5, 1.1, 0xeee3cc),
       paths(pack.layers.road ?? [], 14, 1.7, 0xf2e1c4),
       paths(pack.layers.runway ?? [], 56, 3, 0x596a6a), paths(pack.layers.runway ?? [], 4, 3.3, 0xd3d3c2),
-      ...blocks(footprints, pack.buildings ?? []), city === "mumbai" ? makeMumbaiLandmarks() : makePuneLandmarks(), this.metro, this.rail, this.aircraft);
+      ...blocks(footprints, pack.buildings ?? []), city === "mumbai" ? makeMumbaiLandmarks() : city === "pune" ? makePuneLandmarks() : makeExpansionLandmarks(city),
+      this.metro, this.rail, this.buses, this.trams, this.aircraft);
     this.populateTrains(pack.routes);
     const planeMaterial = new T.MeshLambertMaterial({ color: 0xf7f2e6 });
     const fuselage = new T.Mesh(new T.CapsuleGeometry(12, 78, 5, 8), planeMaterial);
@@ -176,6 +180,7 @@ export default class RegionalCityEngine {
   }
 
   private populateTrains(routes: RegionalRoute[]) {
+    const busBody = new T.BoxGeometry(8, 9, 22);
     const body = new T.BoxGeometry(11, 12, 29);
     const top = new T.BoxGeometry(11, 3, 26);
     const stripe = new T.BoxGeometry(11.3, 3.3, 21);
@@ -183,11 +188,13 @@ export default class RegionalCityEngine {
     const roof = new T.MeshLambertMaterial({ color: 0xe9e6d7 });
     const stationGeometry = new T.BoxGeometry(21, 5, 31);
     for (const route of routes) {
-      const group = route.mode === "metro" ? this.metro : this.rail;
+      const bus = route.mode === "bus";
+      const tram = route.mode === "tram";
+      const group = tram ? this.trams : bus ? this.buses : route.mode === "metro" ? this.metro : this.rail;
       const colour = Number.parseInt(route.colour.slice(1), 16);
       const height = route.level === "elevated" ? 30 : route.level === "underground" ? 7 : 3;
       const bed = route.level === "underground" ? 0x73a59a : 0x647578;
-      group.add(paths(route.sections, route.level === "underground" ? 15 : 23, height, bed),
+      group.add(paths(route.sections, bus || tram ? 8 : route.level === "underground" ? 15 : 23, height, bed),
         paths(route.sections, 6, height + 0.25, colour));
       if (route.underground?.length) group.add(paths(route.underground, 10, height + 0.5, 0x5b4b78));
       const livery = new T.MeshLambertMaterial({ color: colour });
@@ -200,9 +207,9 @@ export default class RegionalCityEngine {
       for (const row of route.sections) {
         const chain = chainFor(row);
         if (chain.length < 520) continue;
-        const coachCount = route.mode === "metro" ? 4 : 7;
+        const coachCount = bus || tram ? 1 : route.mode === "metro" ? 4 : 7;
         const spacing = 32;
-        const speed = route.mode === "metro" ? 20 : 25;
+        const speed = bus || tram ? 12 : route.mode === "metro" ? 20 : 25;
         const dwell = stationDistances(chain, route);
         for (let n = 0; n < (chain.length > 7000 ? 6 : 2); n++) {
           const direction = n % 2 === 0 ? 1 : -1;
@@ -211,11 +218,12 @@ export default class RegionalCityEngine {
           const duration = (chain.length - coachCount * spacing - 18) / speed + stops.length * 13;
           const coaches = Array.from({ length: coachCount }, () => {
             const coach = new T.Group();
-            const deck = new T.Mesh(body, livery);
+            const deck = new T.Mesh(bus ? busBody : body, livery);
             const caps = new T.Mesh(top, roof);
             caps.position.y = 7;
             const glass = new T.Mesh(stripe, window);
             glass.position.y = 1.4;
+            if (bus) { caps.scale.setScalar(0.74); caps.position.y = 5; glass.scale.x = 0.74; }
             coach.add(deck, caps, glass);
             group.add(coach);
             return coach;
@@ -229,6 +237,8 @@ export default class RegionalCityEngine {
 
   setLayer(layer: RegionalLayer) {
     this.metro.visible = layer === "city" || layer === "metro";
+    this.trams.visible = layer === "city" || layer === "tram";
+    this.buses.visible = layer === "city" || layer === "bus";
     this.rail.visible = layer === "city" || layer === "rail";
     this.aircraft.visible = layer === "flights";
   }

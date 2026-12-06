@@ -1,4 +1,4 @@
-import { Building2, Plane, TrainFront, TramFront } from "lucide-react";
+import { Building2, BusFront, Plane, TrainFront, TramFront } from "lucide-react";
 import { useState } from "react";
 import { regionalPoint, regionalScenes, type RegionalCity, type RegionalLayer, type RegionalRoute } from "../lib/regionalScene";
 import { cities } from "../lib/cities";
@@ -10,6 +10,9 @@ const modes = [
   { id: "city", label: "Landmarks", Icon: Building2 },
   { id: "metro", label: "Metro", Icon: TramFront },
   { id: "rail", label: "Trains", Icon: TrainFront },
+  { id: "bus", label: "Buses", Icon: BusFront },
+  { id: "tram", label: "Trams", Icon: TramFront },
+  { id: "airport", label: "Airport", Icon: Plane },
   { id: "flights", label: "Flights", Icon: Plane },
 ] as const;
 
@@ -22,6 +25,9 @@ export function RegionalCityControls({ city, layer, setLayer, routes, flights, f
   const [routeId, setRouteId] = useState<number>();
   const [flightId, setFlightId] = useState("");
   const route = modeRoutes.find((entry) => entry.id === routeId) ?? modeRoutes[0];
+  const { flightFeed, airport, airportName, schedules } = regionalScenes[city];
+  const published = route && schedules?.[route.mode];
+  const available = new Set<RegionalLayer>(["city", flightFeed ? "flights" : "airport", ...routes.map(({ mode }) => mode)]);
   const cityName = cities[city].name;
   const inRegion = (plane: { lon: number; lat: number }) => regionalPoint(city, plane.lon, plane.lat).every((x) => Math.abs(x) < 52000);
   const aircraft = flights.visible.filter(inRegion);
@@ -43,13 +49,13 @@ export function RegionalCityControls({ city, layer, setLayer, routes, flights, f
 
   return <section className="regional-controls glass" aria-label={`${cityName} 3D layers`}>
     <div className="regional-modes">
-      {modes.map(({ id, label, Icon }) => <button key={id} type="button" aria-pressed={layer === id}
+      {modes.filter(({ id }) => available.has(id)).map(({ id, label, Icon }) => <button key={id} type="button" aria-pressed={layer === id}
         onClick={() => {
           setLayer(id);
-          if (id === "metro" || id === "rail") {
+          if (id === "metro" || id === "rail" || id === "bus" || id === "tram") {
             const item = routes.find((entry) => entry.mode === id);
             if (item) openRoute(item);
-          } else if (id === "flights") focus(...regionalPoint(city, ...regionalScenes[city].airport), 0.7, regionalScenes[city].airportName);
+          } else if (id === "flights" || id === "airport") focus(...regionalPoint(city, ...airport), flightFeed ? 0.7 : 4, airportName);
         }} title={label}><Icon size={17} aria-hidden="true" /><span>{label}</span></button>)}
     </div>
     {route && <>
@@ -68,7 +74,8 @@ export function RegionalCityControls({ city, layer, setLayer, routes, flights, f
           {route.stops.map(([name, x, z], index) => <option key={`${name}:${x}:${z}`} value={index}>{name}</option>)}
         </select>
       </div>
-      <p>Simulated trains{route.level === "underground" || route.underground?.length ? " · Underground alignment shown at surface" : ""}</p>
+      <p>{route.mode === "bus" ? "Simulated buses · mapped corridor" : route.mode === "tram" ? "Simulated trams · check local service" : "Simulated trains"}{route.level === "underground" || route.underground?.length ? " · Underground alignment shown at surface" : ""}</p>
+      {published && <p><a href={published.url} target="_blank" rel="noreferrer">{published.label}</a></p>}
       {city === "pune" && <p>{route.mode === "rail" ? (
         <><a href="https://cr.indianrailways.gov.in/offerings/schemes-and-services/preview/1123" target="_blank" rel="noreferrer">Pune local timetables</a>
           {route.name.includes("12128") && <> · <a href={erailTrainUrl("12128")} target="_blank" rel="noreferrer">12128 running status</a></>}</>
@@ -76,7 +83,9 @@ export function RegionalCityControls({ city, layer, setLayer, routes, flights, f
         : <a href="https://www.punemetrorail.org/time-table?lang=en-US" target="_blank" rel="noreferrer">Maha Metro published timetable</a>}</p>}
       {publishedMetro && <p>Published service 06:00–23:00 IST · every 6 min at peak, 10 min off-peak</p>}
     </>}
-    {layer === "city" && <p>Simulated metro and trains</p>}
+    {layer === "tram" && <p><a href="https://transport.wb.gov.in/about-us/department-at-a-glance/corporation/wbtc/ctc/" target="_blank" rel="noreferrer">West Bengal Transport Corporation</a></p>}
+    {layer === "city" && <p>{available.has("bus") ? "Simulated buses and trains" : available.has("tram") ? "Simulated metro, trains and trams" : "Simulated metro and trains"}</p>}
+    {layer === "airport" && <p>{airportName} · mapped runway · Live aircraft coverage unverified</p>}
     {layer === "flights" && <>
       {aircraft.length > 0 && <select aria-label={`Live ${cityName} aircraft`} value={flight?.id ?? ""} onChange={(event) => {
         const plane = aircraft.find((item) => item.id === event.target.value);

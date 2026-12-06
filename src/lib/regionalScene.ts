@@ -1,10 +1,10 @@
-export type RegionalCity = "mumbai" | "pune";
-export type RegionalLayer = "city" | "metro" | "rail" | "flights";
+export type RegionalCity = "mumbai" | "pune" | "kolkata" | "bhubaneswar";
+export type RegionalLayer = "city" | "metro" | "rail" | "bus" | "tram" | "airport" | "flights";
 export type RegionalView = { x: number; y: number; zoom: number };
 export type RegionalRoute = {
   id: number;
   name: string;
-  mode: "metro" | "rail";
+  mode: "metro" | "rail" | "bus" | "tram";
   colour: string;
   level: "surface" | "elevated" | "underground";
   sections: number[][];
@@ -17,21 +17,48 @@ type RegionalSceneConfig = {
   centre: [number, number];
   airport: [number, number];
   airportName: string;
+  flightFeed?: "mumbai" | "pune";
+  explorePlaces?: boolean;
+  detailOnDemand?: boolean;
+  schedules?: Partial<Record<RegionalRoute["mode"], { url: string; label: string }>>;
   landmarks: [string, number, number][];
 };
 
 export const regionalScenes: Record<RegionalCity, RegionalSceneConfig> = {
   mumbai: {
+    flightFeed: "mumbai",
     centre: [72.837, 18.953], airport: [72.8656, 19.0896], airportName: "Mumbai Airport",
     landmarks: [["Gateway of India", 72.83465, 18.92198], ["CSMT", 72.8355, 18.9398],
       ["Marine Drive", 72.823, 18.944], ["Taj Mahal Palace", 72.83316, 18.92177],
       ["Bandra–Worli Sea Link", 72.81525, 19.0229], ["Mumbai Airport", 72.8656, 19.0896]],
   },
   pune: {
+    flightFeed: "pune", explorePlaces: true,
     centre: [73.855, 18.523], airport: [73.9197, 18.5821], airportName: "Pune Airport",
     landmarks: [["Shaniwar Wada", 73.8553, 18.5194], ["Saras Baug", 73.8514, 18.5018],
       ["Aga Khan Palace", 73.9015, 18.5523], ["Pune Junction", 73.8740, 18.5286],
       ["Pune Airport", 73.9197, 18.5821]],
+  },
+  kolkata: {
+    explorePlaces: true, detailOnDemand: true, centre: [88.351, 22.557], airport: [88.4467, 22.6505],
+    airportName: "Kolkata Airport",
+    landmarks: [["Victoria Memorial", 88.3426, 22.5449], ["Howrah Bridge", 88.3476, 22.5851],
+      ["Indian Museum", 88.3511, 22.5581], ["Howrah Junction", 88.3427, 22.5839], ["Kolkata Airport", 88.4467, 22.6505]],
+    schedules: {
+      metro: { url: "https://mtp.indianrailways.gov.in/offerings/schemes-and-services/view/113", label: "Metro Railway Kolkata published timetables" },
+      rail: { url: "https://enquiry.indianrail.gov.in/mntes/", label: "Indian Railways schedules" },
+    },
+  },
+  bhubaneswar: {
+    explorePlaces: true, detailOnDemand: true, centre: [85.836, 20.277], airport: [85.8175, 20.2532],
+    airportName: "Biju Patnaik International Airport",
+    landmarks: [["Lingaraj Temple", 85.8334, 20.2382], ["Mukteshwar Temple", 85.8403, 20.2426],
+      ["Odisha State Museum", 85.8407, 20.2563], ["Bhubaneswar Railway Station", 85.8439, 20.2661],
+      ["Biju Patnaik International Airport", 85.8175, 20.2532]],
+    schedules: {
+      bus: { url: "https://linktr.ee/crut_bbsr", label: "CRUT’s published Ama Bus timetables" },
+      rail: { url: "https://enquiry.indianrail.gov.in/mntes/", label: "Indian Railways schedules" },
+    },
   },
 };
 

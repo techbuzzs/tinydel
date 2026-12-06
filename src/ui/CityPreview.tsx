@@ -9,13 +9,15 @@ import { downloadPostcard, makePostcard } from "../lib/postcard";
 import { APP_CONFIG } from "../lib/appConfig";
 import { isRegionalCity, readRegionalScene, regionalPoint, regionalScenes, type RegionalCity, type RegionalLayer, type RegionalScenePack } from "../lib/regionalScene";
 import { RegionalCityControls } from "./RegionalCityControls";
-import { PuneExplorer } from "./PuneExplorer";
+import { RegionalExplorer } from "./RegionalExplorer";
 import { useFlightFeed } from "./useFlightFeed";
 import type RegionalCityEngine from "../scene/RegionalCityEngine";
 
 const markers: Record<PreviewCity, [string, number, number][]> = {
   mumbai: regionalScenes.mumbai.landmarks.slice(0, 3),
   pune: regionalScenes.pune.landmarks.slice(0, 3),
+  kolkata: regionalScenes.kolkata.landmarks.slice(0, 3),
+  bhubaneswar: regionalScenes.bhubaneswar.landmarks.slice(0, 3),
   bengaluru: [["Vidhana Soudha", 77.5912, 12.9795], ["Cubbon Park", 77.5929, 12.9763], ["Lalbagh", 77.5848, 12.9507]],
   hyderabad: [["Charminar", 78.4747, 17.3616], ["Hussain Sagar", 78.4738, 17.4238], ["Salar Jung Museum", 78.4804, 17.3713]],
 };
@@ -93,7 +95,8 @@ export default function CityPreview({ city, onReady, onDetail, mode, requested, 
   const [sharedScene] = useState(() => new URLSearchParams(location.hash.slice(1)).get("scene") === "3d");
   const regionalCity = isRegionalCity(city) ? city : undefined;
   const enhancedCity = enhanced ? regionalCity : undefined;
-  const flights = useFlightFeed(regionalCity ?? "mumbai", Boolean(enhancedCity) && layer === "flights");
+  const feedCity = enhancedCity && regionalScenes[enhancedCity].flightFeed;
+  const flights = useFlightFeed(feedCity ?? "mumbai", Boolean(feedCity) && layer === "flights");
   const shownMarkers = enhancedCity ? regionalScenes[enhancedCity].landmarks : markers[city];
 
   useEffect(() => {
@@ -328,7 +331,7 @@ export default function CityPreview({ city, onReady, onDetail, mode, requested, 
         {regionalCity && <canvas ref={regionalCanvas} className="regional-canvas" hidden={!enhanced} aria-label={`${cities[city].name} 3D map`} />}
       </div>
       <CityBrand city={city} />
-      {enhancedCity === "pune" && scene && <PuneExplorer routes={scene.routes} view={view} focus={focus} />}
+      {enhancedCity && regionalScenes[enhancedCity].explorePlaces && scene && <RegionalExplorer city={enhancedCity} routes={scene.routes} view={view} focus={focus} />}
       <div className="top-controls preview-controls">
         <ThemeSwitcher defaultTheme={APP_CONFIG.DEFAULT_THEME} />
         <button className="utility-icon glass" aria-label="Share view" title="Share view" onClick={() => setShare(true)}>

@@ -1,0 +1,3 @@
+# Change summary
+
+- 7 December 2026 IST. Added Kolkata and Bhubaneswar opening maps and optional 3D scenes, original landmark illustrations, mapped transit simulation, station search and radius discovery, airport views, operator timetable links, and browser regression coverage. See the [expansion handoff](../EXPANSION-HANDOFF.md) for source and verification details.

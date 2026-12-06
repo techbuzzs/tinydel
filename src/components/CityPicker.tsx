@@ -11,13 +11,14 @@ export function CityBrand({ city }: { city: CityId }) {
   );
 }
 
-export function CityPicker({ city, choose, mode, setMode, state, ready, download }: {
+export function CityPicker({ city, choose, mode, setMode, state, ready, detailOnDemand, download }: {
   city: CityId;
   choose: (city: CityId) => void;
   mode: DownloadMode;
   setMode: (mode: DownloadMode) => void;
   state: DetailState;
   ready: boolean;
+  detailOnDemand: boolean;
   download: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -61,10 +62,10 @@ export function CityPicker({ city, choose, mode, setMode, state, ready, download
           </div>
           <fieldset className="city-download-settings">
             <legend><Settings2 size={15} aria-hidden="true" /> Map downloads</legend>
-            <label><input type="radio" name="map-downloads" checked={mode === "automatic"}
+            {!detailOnDemand && <><label><input type="radio" name="map-downloads" checked={mode === "automatic"}
               onChange={() => setMode("automatic")} /> After the map opens</label>
             <label><input type="radio" name="map-downloads" checked={mode === "manual"}
-              onChange={() => setMode("manual")} /> On demand</label>
+              onChange={() => setMode("manual")} /> On demand</label></>}
             <button type="button" className="city-download-action" disabled={!ready || state === "loading" || state === "ready"}
               onClick={download}>
               <CloudDownload size={16} aria-hidden="true" />

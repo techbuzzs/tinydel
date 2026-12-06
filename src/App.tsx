@@ -2,7 +2,7 @@ import { Component, lazy, Suspense, useCallback, useEffect, useState, type React
 import { CityBrand, CityPicker } from "./components/CityPicker";
 import { cityFromUrl, cityIcon, cityTitle, type CityId, type DetailState, type DownloadMode } from "./lib/cities";
 import { trackSharedOpening } from "./lib/shareAnalytics";
-import { isRegionalCity } from "./lib/regionalScene";
+import { isRegionalCity, regionalScenes, type RegionalCity } from "./lib/regionalScene";
 
 const DelhiMap = lazy(() => import("./ui/HudOverlay"));
 const CityPreview = lazy(() => import("./ui/CityPreview"));
@@ -34,11 +34,11 @@ function initialMode(key: string, fallback: DownloadMode): DownloadMode {
 export default function App() {
   const [city, setCity] = useState(cityFromUrl);
   const [globalMode, setGlobalMode] = useState(() => initialMode(preference, "automatic"));
-  const [regionalModes, setRegionalModes] = useState(() => ({
-    mumbai: initialMode(preference + ":mumbai", "manual"),
-    pune: initialMode(preference + ":pune", "manual"),
-  }));
-  const mode = isRegionalCity(city) ? regionalModes[city] : globalMode;
+  const [regionalModes, setRegionalModes] = useState(() => Object.fromEntries(
+    (Object.keys(regionalScenes) as RegionalCity[]).map((id) => [id, initialMode(`${preference}:${id}`, "manual")]),
+  ) as Record<RegionalCity, DownloadMode>);
+  const detailOnDemand = isRegionalCity(city) && regionalScenes[city].detailOnDemand === true;
+  const mode = isRegionalCity(city) ? detailOnDemand ? "manual" : regionalModes[city] : globalMode;
   const [readyCity, setReadyCity] = useState<CityId>();
   const [requested, setRequested] = useState<CityId>();
   const [detailStates, setDetailStates] = useState<Partial<Record<CityId, DetailState>>>({});
@@ -147,7 +147,7 @@ export default function App() {
         </Suspense>
       </MapBoundary>
       <CityPicker city={city} choose={choose} mode={mode} setMode={setDownloadMode}
-        state={state} ready={ready} download={download} />
+        state={state} ready={ready} detailOnDemand={detailOnDemand} download={download} />
     </>
   );
 }

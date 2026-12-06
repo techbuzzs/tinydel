@@ -1,13 +1,14 @@
 import { Landmark, Radar, Search, TrainFront } from "lucide-react";
 import { useMemo, useState } from "react";
-import { regionalPoint, regionalScenes, type RegionalRoute, type RegionalView } from "../lib/regionalScene";
+import { cities } from "../lib/cities";
+import { regionalPoint, regionalScenes, type RegionalCity, type RegionalRoute, type RegionalView } from "../lib/regionalScene";
 
 type Place = { name: string; point: [number, number]; labels: string[]; transit: boolean };
 
-function indexPlaces(routes: RegionalRoute[]) {
+function indexPlaces(city: RegionalCity, routes: RegionalRoute[]) {
   const places = new Map<string, Place>();
-  for (const [name, lon, lat] of regionalScenes.pune.landmarks) {
-    places.set(name, { name, point: regionalPoint("pune", lon, lat), labels: ["Landmark"], transit: false });
+  for (const [name, lon, lat] of regionalScenes[city].landmarks) {
+    places.set(name, { name, point: regionalPoint(city, lon, lat), labels: ["Landmark"], transit: false });
   }
   for (const route of routes) {
     for (const [name, x, z] of route.stops) {
@@ -22,11 +23,12 @@ function indexPlaces(routes: RegionalRoute[]) {
   return [...places.values()];
 }
 
-export function PuneExplorer({ routes, view, focus }: {
-  routes: RegionalRoute[]; view: RegionalView;
+export function RegionalExplorer({ city, routes, view, focus }: {
+  city: RegionalCity; routes: RegionalRoute[]; view: RegionalView;
   focus: (x: number, z: number, zoom: number, name: string) => void;
 }) {
-  const places = useMemo(() => indexPlaces(routes), [routes]);
+  const cityName = cities[city].name;
+  const places = useMemo(() => indexPlaces(city, routes), [city, routes]);
   const [query, setQuery] = useState("");
   const [nearby, setNearby] = useState(false);
   const [radius, setRadius] = useState(1500);
@@ -48,21 +50,21 @@ export function PuneExplorer({ routes, view, focus }: {
     </button>;
   }
 
-  return <div className="pune-explorer" aria-label="Explore Pune">
-    <form className="pune-explorer-bar glass" onSubmit={(event) => { event.preventDefault(); if (matches[0]) visit(matches[0]); }}>
-      <label><Search size={17} aria-hidden="true" /><input aria-label="Search Pune" placeholder="Search Pune" value={query}
+  return <div className="regional-explorer" aria-label={`Explore ${cityName}`}>
+    <form className="regional-explorer-bar glass" onSubmit={(event) => { event.preventDefault(); if (matches[0]) visit(matches[0]); }}>
+      <label><Search size={17} aria-hidden="true" /><input aria-label={`Search ${cityName}`} placeholder={`Search ${cityName}`} value={query}
         onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === "Escape") setQuery(""); }} /></label>
       <button type="button" title="Nearby places" aria-label="Nearby places" aria-expanded={nearby} onClick={() => setNearby(!nearby)}>
         <Radar size={18} aria-hidden="true" />
       </button>
     </form>
-    {needle ? <div className="pune-explorer-results glass" aria-label="Pune search results">
+    {needle ? <div className="regional-explorer-results glass" aria-label={`${cityName} search results`}>
       {matches.length ? matches.map((place) => result(place)) : <p>No mapped station or landmark found.</p>}
-    </div> : nearby && <section className="pune-explorer-results glass" aria-label="Nearby Pune places">
-      <label>Radius <select aria-label="Pune radius" value={radius} onChange={(event) => setRadius(Number(event.target.value))}>
+    </div> : nearby && <section className="regional-explorer-results glass" aria-label={`Nearby ${cityName} places`}>
+      <label>Radius <select aria-label={`${cityName} radius`} value={radius} onChange={(event) => setRadius(Number(event.target.value))}>
         <option value={500}>500 m</option><option value={1500}>1.5 km</option><option value={3000}>3 km</option>
       </select></label>
-      {around.length ? around.map(({ place, distance }) => result(place, distance)) : <p>Pan toward Pune or increase the radius.</p>}
+      {around.length ? around.map(({ place, distance }) => result(place, distance)) : <p>Pan toward {cityName} or increase the radius.</p>}
     </section>}
   </div>;
 }

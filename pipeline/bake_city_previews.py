@@ -13,6 +13,8 @@ CITIES = {
     "pune": (18.523, 73.855),
     "bengaluru": (12.980, 77.597),
     "hyderabad": (17.403, 78.475),
+    "kolkata": (22.557, 88.351),
+    "bhubaneswar": (20.277, 85.836),
 }
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
@@ -27,8 +29,12 @@ def bbox(lat, lon, distance):
     return ",".join(f"{value:.6f}" for value in (lat - dy, lon - dx, lat + dy, lon + dx))
 
 
-def query(lat, lon, detail):
-    area = bbox(lat, lon, 6100)
+def extent(city):
+    return 4800 if city == "kolkata" else 6100
+
+
+def query(city, lat, lon, detail):
+    area = bbox(lat, lon, extent(city))
     centre = bbox(lat, lon, 1150)
     if detail:
         return (f'[out:json][timeout:32];('
@@ -52,7 +58,7 @@ def fetch(key, lat, lon, detail, refresh):
         return json.loads(raw.read_bytes())
     for host in SOURCES:
         try:
-            url = host + "?" + urllib.parse.urlencode({"data": query(lat, lon, detail)})
+            url = host + "?" + urllib.parse.urlencode({"data": query(key, lat, lon, detail)})
             request = urllib.request.Request(url, headers={"User-Agent": "CityMiniatures (https://tinydel.0040444.xyz/)", "Accept": "application/json"})
             with urllib.request.urlopen(request, timeout=46) as response:
                 payload = json.load(response)
@@ -90,6 +96,11 @@ def bake(key, detail, refresh):
                 points.extend((x, y))
         if len(points) < 4 or all(abs(n) > 18000 for n in points):
             continue
+        if key == "kolkata" and not detail and kind in ("water", "park"):
+            # Leave small parks and ponds to the on-demand map.
+            if sum(math.hypot(x - px, y - py) for px, py, x, y in
+                   zip(points[::2], points[1::2], points[2::2], points[3::2])) < 275:
+                continue
         items.setdefault(kind, []).append(points)
     part = "detail" if detail else "starter"
     if not items.get("street" if detail else "road"):
@@ -99,7 +110,7 @@ def bake(key, detail, refresh):
     payload = {
         "version": 1,
         "centre": [lon, lat],
-        "extent": 6100,
+        "extent": extent(key),
         "source": "OpenStreetMap contributors / ODbL 1.0",
         "observed": data.get("osm3s", {}).get("timestamp_osm_base"),
         "layers": items,
