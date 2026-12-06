@@ -4,6 +4,7 @@ export const cities = {
   pune: { name: "Pune", landmark: "Shaniwar Wada", accents: "#a85b45" },
   kolkata: { name: "Kolkata", landmark: "Victoria Memorial", accents: "#4b8193" },
   bhubaneswar: { name: "Bhubaneswar", landmark: "Lingaraj Temple", accents: "#a46941" },
+  chennai: { name: "Chennai", landmark: "Chennai Central", accents: "#a05243" },
   bengaluru: { name: "Bengaluru", landmark: "Vidhana Soudha", accents: "#80649e" },
   hyderabad: { name: "Hyderabad", landmark: "Charminar", accents: "#ba7929" },
 } as const;

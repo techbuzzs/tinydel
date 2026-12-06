@@ -1,4 +1,4 @@
-export type RegionalCity = "mumbai" | "pune" | "kolkata" | "bhubaneswar";
+export type RegionalCity = "mumbai" | "pune" | "kolkata" | "bhubaneswar" | "chennai" | "bengaluru";
 export type RegionalLayer = "city" | "metro" | "rail" | "bus" | "tram" | "airport" | "flights";
 export type RegionalView = { x: number; y: number; zoom: number };
 export type RegionalRoute = {
@@ -57,6 +57,28 @@ export const regionalScenes: Record<RegionalCity, RegionalSceneConfig> = {
       ["Biju Patnaik International Airport", 85.8175, 20.2532]],
     schedules: {
       bus: { url: "https://linktr.ee/crut_bbsr", label: "CRUT’s published Ama Bus timetables" },
+      rail: { url: "https://enquiry.indianrail.gov.in/mntes/", label: "Indian Railways schedules" },
+    },
+  },
+  chennai: {
+    explorePlaces: true, detailOnDemand: true, centre: [80.256, 13.065], airport: [80.1735, 12.9849],
+    airportName: "Chennai International Airport",
+    landmarks: [["Chennai Central", 80.2757, 13.0825], ["Kapaleeshwarar Temple", 80.2697, 13.0337],
+      ["Fort St George", 80.2878, 13.0802], ["Marina Lighthouse", 80.2792, 13.0393],
+      ["Chennai International Airport", 80.1735, 12.9849]],
+    schedules: {
+      metro: { url: "https://chennaimetrorail.org/time-table/", label: "Chennai Metro Rail published timetables" },
+      rail: { url: "https://sr.indianrailways.gov.in/offerings/schemes-and-services/preview/757", label: "Southern Railway suburban timetables" },
+    },
+  },
+  bengaluru: {
+    explorePlaces: true, detailOnDemand: true, centre: [77.597, 12.980], airport: [77.7064, 13.1987],
+    airportName: "Kempegowda International Airport",
+    landmarks: [["Vidhana Soudha", 77.5912, 12.9795], ["Cubbon Park", 77.5929, 12.9763],
+      ["Lalbagh", 77.5848, 12.9507], ["KSR Bengaluru", 77.5699, 12.9783],
+      ["Kempegowda International Airport", 77.7064, 13.1987]],
+    schedules: {
+      metro: { url: "https://english.bmrc.co.in/metro-timings/", label: "BMRCL published timetables" },
       rail: { url: "https://enquiry.indianrail.gov.in/mntes/", label: "Indian Railways schedules" },
     },
   },

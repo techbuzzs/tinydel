@@ -251,5 +251,15 @@ export default {
   "This device could not start WebGL. Enable hardware acceleration and reload to explore the 3D map.": "এই ডিভাইসে WebGL চালু হয়নি। 3D মানচিত্র দেখতে হার্ডওয়্যার অ্যাক্সেলারেশন চালু করে আবার লোড করুন।",
   "About Delhi NCR in Miniature": "ক্ষুদ্র রূপে দিল্লি NCR সম্পর্কে",
   "Close about": "পরিচিতি বন্ধ করুন",
-  "Project links": "প্রকল্পের লিঙ্ক"
+  "Project links": "প্রকল্পের লিঙ্ক",
+  "Chennai": "চেন্নাই",
+  "Chennai Central": "চেন্নাই সেন্ট্রাল",
+  "Chennai International Airport": "চেন্নাই আন্তর্জাতিক বিমানবন্দর",
+  "Kapaleeshwarar Temple": "কপালীশ্বর মন্দির",
+  "Vidhana Soudha": "বিধান সৌধ",
+  "Cubbon Park": "কাব্বন পার্ক",
+  "Kempegowda International Airport": "কেম্পেগৌড়া আন্তর্জাতিক বিমানবন্দর",
+  "Chennai Metro Rail published timetables": "চেন্নাই মেট্রোর প্রকাশিত সময়সূচি",
+  "Southern Railway suburban timetables": "দক্ষিণ রেলের শহরতলির সময়সূচি",
+  "BMRCL published timetables": "BMRCL-এর প্রকাশিত সময়সূচি"
 };

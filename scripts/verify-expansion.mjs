@@ -11,6 +11,8 @@ const cities = {
   kolkata: { name: "Kolkata", stop: "Esplanade (Line 2)", mode: "Metro", route: "Green Line", status: "Simulated trains" },
   bhubaneswar: { name: "Bhubaneswar", stop: "Master Canteen", mode: "Buses",
     route: "Bus 27 · Railway Station–AIIMS corridor", status: "Simulated buses" },
+  chennai: { name: "Chennai", stop: "Egmore Metro", mode: "Metro", route: "Green Line", status: "Simulated trains" },
+  bengaluru: { name: "Bengaluru", stop: "Indiranagar", mode: "Metro", route: "Purple Line", status: "Simulated trains" },
 };
 
 async function checkCity(city, { name, stop, mode, route, status }, mobile) {
@@ -81,7 +83,9 @@ async function checkCity(city, { name, stop, mode, route, status }, mobile) {
 }
 
 try {
+  const selectedCities = process.argv.slice(3);
   for (const [city, spec] of Object.entries(cities)) {
+    if (selectedCities.length && !selectedCities.includes(city)) continue;
     for (const mobile of [false, true]) await checkCity(city, spec, mobile);
   }
 } finally {

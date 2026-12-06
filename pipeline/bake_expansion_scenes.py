@@ -38,6 +38,35 @@ CITIES_SCENES = {
                       (20.262, 85.786, 670), (20.299, 85.803, 630), (20.310, 85.819, 650),
                       (20.324, 85.808, 680), (20.280, 85.876, 680), (20.346, 85.820, 650)],
     },
+    "chennai": {
+        "routes": {
+            8037595: ("Blue Line", "metro", "#3679ac", "elevated"),
+            8037605: ("Green Line", "metro", "#22866c", "elevated"),
+            12940680: ("Yellow Line · Poonamallee Bypass–Vadapalani", "metro", "#b5871a", "elevated"),
+            18214853: ("Central–Airport inter-corridor", "metro", "#5f8c83", "elevated"),
+            1289050: ("South Line · Chennai Beach–Tambaram", "rail", "#965b47", "surface"),
+            7849319: ("MRTS · Chennai Beach–St Thomas Mount", "rail", "#8060a4", "elevated"),
+            1289122: ("West Line · Chennai Central–Arakkonam corridor", "rail", "#a07335", "surface"),
+        },
+        "airport": (12.994, 80.171),
+        "districts": [(13.082, 80.275, 680), (13.070, 80.260, 660), (13.053, 80.279, 670),
+                      (13.033, 80.270, 650), (13.042, 80.235, 680), (12.994, 80.171, 680),
+                      (13.085, 80.215, 700), (13.121, 80.290, 640), (12.983, 80.220, 670)],
+    },
+    "bengaluru": {
+        "routes": {
+            7841331: ("Purple Line", "metro", "#89539d", "elevated"),
+            1798772: ("Green Line", "metro", "#278268", "elevated"),
+            19421944: ("Yellow Line", "metro", "#b5871a", "elevated"),
+            21817260: ("Pink Line · Kalena Agrahara–S.G. Palya", "metro", "#bf6386", "elevated"),
+            19877842: ("KSR Bengaluru–Kolar rail corridor", "rail", "#98664a", "surface"),
+            19877890: ("Yesvantpur–Hosur rail corridor", "rail", "#607787", "surface"),
+        },
+        "airport": (13.199, 77.710),
+        "districts": [(12.979, 77.591, 700), (12.978, 77.571, 700), (12.950, 77.584, 640),
+                      (12.998, 77.592, 670), (12.978, 77.640, 700), (12.914, 77.637, 620),
+                      (13.028, 77.540, 650), (12.995, 77.756, 650), (13.199, 77.706, 750)],
+    },
 }
 
 
@@ -77,6 +106,7 @@ def bake(city, refresh):
     centre = lon, lat
     area = bbox(lat, lon, 18000)
     airport = bbox(*config["airport"], 2900)
+    tunnel_queries = f'way["railway"="subway"]["tunnel"="yes"]({area});' if city in ("chennai", "bengaluru") else ""
     district_queries = ''.join(f'way["building"]({district});way["highway"~"^(tertiary|residential|living_street|unclassified)$"]({district});'
                                for district in (bbox(*row) for row in config["districts"]))
     station_area = bbox(lat, lon, 15000)
@@ -90,14 +120,15 @@ def bake(city, refresh):
         "geography": f'''[out:json][timeout:35];(
             way["highway"~"^(motorway|trunk|primary)$"]({area});way["natural"="water"]({area});
             way["waterway"~"^(river|canal)$"]({area});way["leisure"="park"]({area});
-            way["aeroway"="runway"]({airport}););out geom;''',
+            way["aeroway"="runway"]({airport});{tunnel_queries});out geom;''',
         "districts": f'[out:json][timeout:35];({district_queries});out geom;',
     }
     with ThreadPoolExecutor(max_workers=5) as pool:
-        fetched = {key: pool.submit(request, 'expansion-' + key + ('-' + route_ids if key in ('routes', 'stops') else '-v2' if key == 'stations' else ''), query, refresh, city) for key, query in queries.items()}
+        fetched = {key: pool.submit(request, 'expansion-' + key + ('-' + route_ids if key in ('routes', 'stops') else '-v2' if key in ('stations', 'geography') else ''), query, refresh, city) for key, query in queries.items()}
         raw = {key: job.result() for key, job in fetched.items()}
     names = {node["id"]: node["tags"].get("name:en", node["tags"].get("name"))
              for node in raw["stops"]["elements"] if node.get("tags")}
+    tunnels = {way["id"]: way for way in raw["geography"]["elements"] if way["tags"].get("tunnel") == "yes"}
     routes = []
     for relation in raw["routes"]["elements"]:
         if relation["id"] not in config["routes"]:
@@ -106,7 +137,11 @@ def bake(city, refresh):
         for member in relation["members"]:
             if member.get("role", "").startswith("platform") and member["type"] == "node":
                 member["role"] = "stop"
-        route = shape(relation, names, centre, config["routes"], (-17000, -18000, 18500, 18000))
+        route = shape(relation, names, centre, config["routes"], (-18000, -18000, 18500, 18000))
+        underground = [flat(vertices(tunnels[member["ref"]]["geometry"], centre=centre))
+                       for member in relation["members"] if member["type"] == "way" and member["ref"] in tunnels]
+        if underground:
+            route["underground"] = underground
         if len(route["stops"]) < 4 and route["mode"] in ("rail", "bus", "tram"):
             route["stops"].extend(near_corridor(raw["stations"]["elements"], route, centre))
         route["stops"] = list({stop[0]: stop for stop in route["stops"]}.values())
@@ -122,6 +157,8 @@ def bake(city, refresh):
     for key in ("geography", "districts"):
         for way in raw[key]["elements"]:
             tags = way["tags"]
+            if "railway" in tags:
+                continue
             kind = ("building" if "building" in tags else "street" if key == "districts" else
                     "road" if "highway" in tags else "park" if "leisure" in tags else
                     "runway" if "aeroway" in tags else "river" if "waterway" in tags else "water")

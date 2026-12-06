@@ -20,7 +20,8 @@ const markers: Record<PreviewCity, [string, number, number][]> = {
   pune: regionalScenes.pune.landmarks.slice(0, 3),
   kolkata: regionalScenes.kolkata.landmarks.slice(0, 3),
   bhubaneswar: regionalScenes.bhubaneswar.landmarks.slice(0, 3),
-  bengaluru: [["Vidhana Soudha", 77.5912, 12.9795], ["Cubbon Park", 77.5929, 12.9763], ["Lalbagh", 77.5848, 12.9507]],
+  chennai: regionalScenes.chennai.landmarks.slice(0, 3),
+  bengaluru: regionalScenes.bengaluru.landmarks.slice(0, 3),
   hyderabad: [["Charminar", 78.4747, 17.3616], ["Hussain Sagar", 78.4738, 17.4238], ["Salar Jung Museum", 78.4804, 17.3713]],
 };
 type View = { x: number; y: number; zoom: number };
@@ -246,17 +247,18 @@ export default function CityPreview({ city, onReady, onDetail, mode, requested, 
     }
     ctx.restore();
     for (const [name, lon, lat] of markers[city]) {
+      const label = t(name);
       const point = world.transformPoint(new DOMPoint(...position(data, lon, lat)));
       if (point.x < 24 || point.y < 80 || point.x > size.width - 35 || point.y > size.height - 24) continue;
       ctx.font = "600 12px system-ui";
       ctx.textAlign = "center";
-      const width = ctx.measureText(name).width + 18;
+      const width = ctx.measureText(label).width + 18;
       ctx.beginPath();
       ctx.roundRect(point.x - width / 2, point.y - 30, width, 21, 6);
       ctx.fillStyle = "#faf3e5";
       ctx.fill();
       ctx.fillStyle = "#273e38";
-      ctx.fillText(name, point.x, point.y - 15);
+      ctx.fillText(label, point.x, point.y - 15);
       ctx.beginPath();
       ctx.arc(point.x, point.y, 4, 0, Math.PI * 2);
       ctx.fillStyle = cities[city].accents;
@@ -271,7 +273,7 @@ export default function CityPreview({ city, onReady, onDetail, mode, requested, 
       });
       return () => cancelAnimationFrame(firstFrame);
     }
-  }, [city, data, detailPaths, starterPaths, size, view, scale, onReady]);
+  }, [city, data, detailPaths, starterPaths, size, view, scale, onReady, t]);
 
   function zoom(factor: number) {
     if (data) setView((old) => bounded(data, { ...old, zoom: old.zoom * factor }, enhancedCity));
