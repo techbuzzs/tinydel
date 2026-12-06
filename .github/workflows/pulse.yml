@@ -1,0 +1,31 @@
+name: Refresh Delhi Pulse
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: delhi-pulse
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Refresh public programme
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          DELHI_VENUE_FEEDS: ${{ secrets.DELHI_VENUE_FEEDS }}
+        run: python pipeline/update_delhi_pulse.py --refresh
+      - name: Save programme changes
+        run: |
+          if git diff --quiet -- public/data/delhi-pulse.json; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'chore(data): refresh Delhi Pulse' -- public/data/delhi-pulse.json
+          git push

@@ -1,0 +1,118 @@
+:root,
+:root[data-theme="paper-light"] {
+  color-scheme: light;
+  --bg-canvas: #f7f9fd;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ecf1ff;
+  --text-primary: #151f3b;
+  --text-muted: #52617d;
+  --accent: #274de7;
+  --accent-fg: #ffffff;
+  --border: #d9e1f0;
+  --radius: 1.05rem;
+  --shadow: 0 12px 34px #25356313;
+  --font-display: "Aptos Display", "Segoe UI", system-ui, sans-serif;
+  --result-bg: #172557;
+  --result-fg: #ffffff;
+  --result-muted: #d1dcff;
+  --result-focus: #a1b4ff;
+  --result-rest: #65dec2;
+}
+:root[data-theme="terminal-dark"] {
+  color-scheme: dark;
+  --bg-canvas: #10151a;
+  --bg-surface: #171f26;
+  --bg-elevated: #1e2c2a;
+  --text-primary: #ebfff7;
+  --text-muted: #a9c7ba;
+  --accent: #61dfab;
+  --accent-fg: #10241b;
+  --border: #345246;
+  --radius: 0.55rem;
+  --shadow: 0 9px 25px #0004;
+  --font-display: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --result-bg: #12392d;
+  --result-fg: #e9fff4;
+  --result-muted: #c1e9d9;
+  --result-focus: #7df0bb;
+  --result-rest: #68acd9;
+}
+:root[data-theme="tactile-pop"] {
+  color-scheme: light;
+  --bg-canvas: #ffdf64;
+  --bg-surface: #fff9e8;
+  --bg-elevated: #ffeda4;
+  --text-primary: #1c1722;
+  --text-muted: #514449;
+  --accent: #fa846f;
+  --accent-fg: #201719;
+  --border: #18151b;
+  --radius: 0.55rem;
+  --shadow: 4px 4px 0 #18151b;
+  --font-display: "Arial Black", "Segoe UI", sans-serif;
+  --result-bg: #321e35;
+  --result-fg: #fff9e8;
+  --result-muted: #f6dfde;
+  --result-focus: #fa9584;
+  --result-rest: #ffe46e;
+}
+:root[data-theme="editorial-warm"] {
+  color-scheme: light;
+  --bg-canvas: #faf4e8;
+  --bg-surface: #fffaf2;
+  --bg-elevated: #f3e5d6;
+  --text-primary: #302220;
+  --text-muted: #69534e;
+  --accent: #a04430;
+  --accent-fg: #fff9ef;
+  --border: #e3d3c2;
+  --radius: 0.7rem;
+  --shadow: 0 10px 22px #73423519;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --result-bg: #562c28;
+  --result-fg: #fff9ef;
+  --result-muted: #f4d7cc;
+  --result-focus: #f19d83;
+  --result-rest: #f4cb79;
+}
+:root[data-theme="midnight-indigo"] {
+  color-scheme: dark;
+  --bg-canvas: #101123;
+  --bg-surface: #1a1c38;
+  --bg-elevated: #25284c;
+  --text-primary: #f0efff;
+  --text-muted: #bebcdb;
+  --accent: #a8a6ff;
+  --accent-fg: #1a1741;
+  --border: #40446e;
+  --radius: 1.05rem;
+  --shadow: 0 12px 32px #42388b35;
+  --font-display: "Aptos Display", "Segoe UI", system-ui, sans-serif;
+  --result-bg: #2b276a;
+  --result-fg: #f4f1ff;
+  --result-muted: #dcd6ff;
+  --result-focus: #b7a7ff;
+  --result-rest: #72dcec;
+}
+.ui-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.ui-btn-primary {
+  align-items: center;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 0.62rem;
+  color: var(--accent-fg);
+  display: inline-flex;
+  font-weight: 720;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.62rem 0.95rem;
+}
+:root[data-theme="tactile-pop"] :is(.ui-card, .ui-btn-primary) {
+  border-width: 2px;
+  border-color: var(--border);
+}

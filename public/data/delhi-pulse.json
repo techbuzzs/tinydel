@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-05T12:00:00Z",
+  "source": "Bundled demonstration programme; venue positions are approximate",
+  "venues": [
+    {"id":"arun-jaitley","name":"Arun Jaitley Stadium","kind":"stadium","lon":77.2410,"lat":28.6379,"events":[{"title":"Evening cricket · sample match","start":"2026-12-05T13:30:00Z","end":"2026-12-05T17:30:00Z","sample":true}]},
+    {"id":"jln","name":"Jawaharlal Nehru Stadium","kind":"stadium","lon":77.2337,"lat":28.5828,"events":[{"title":"Football under lights · sample match","start":"2026-12-05T13:00:00Z","end":"2026-12-05T15:30:00Z","sample":true}]},
+    {"id":"bharat-mandapam","name":"Bharat Mandapam","kind":"event","lon":77.2455,"lat":28.6136,"events":[{"title":"Design & technology showcase · sample event","start":"2026-12-05T04:30:00Z","end":"2026-12-05T15:00:00Z","sample":true}]},
+    {"id":"yashobhoomi","name":"Yashobhoomi","kind":"event","lon":77.0265,"lat":28.5525,"events":[{"title":"Weekend makers exhibition · sample event","start":"2026-12-05T05:30:00Z","end":"2026-12-05T14:30:00Z","sample":true}]},
+    {"id":"saket","name":"PVR Select Citywalk Saket","kind":"cinema","lon":77.2195,"lat":28.5285,"events":[{"title":"Indian cinema evening · sample screening","start":"2026-12-05T13:30:00Z","end":"2026-12-05T16:15:00Z","sample":true}]},
+    {"id":"plaza","name":"PVR Plaza Connaught Place","kind":"cinema","lon":77.2198,"lat":28.6344,"events":[{"title":"Classic film showcase · sample screening","start":"2026-12-05T12:30:00Z","end":"2026-12-05T15:00:00Z","sample":true}]},
+    {"id":"priya","name":"Priya Vasant Vihar","kind":"cinema","lon":77.1564,"lat":28.5570,"events":[{"title":"Evening premiere · sample screening","start":"2026-12-05T14:00:00Z","end":"2026-12-05T16:45:00Z","sample":true}]}
+  ]
+}

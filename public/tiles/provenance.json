@@ -1,0 +1,28 @@
+{
+  "tiles": 715,
+  "buildings": 408223,
+  "osm_tiles": 715,
+  "features": 649976,
+  "landuse": {
+    "unknown": 140962,
+    "residential": 237363,
+    "commercial": 6198,
+    "industrial": 10126,
+    "institutional": 5689,
+    "green": 938
+  },
+  "terrain": "Copernicus GLO-30 sampled at ~250m",
+  "fallback": "None: all bundled geometry derives from OSM",
+  "bbox": [
+    28.4,
+    76.84,
+    28.88,
+    77.45
+  ],
+  "source": "https://download.geofabrik.de/asia/india/northern-zone.html",
+  "license": "ODbL 1.0",
+  "limitations": [
+    "OSM way and relation polygons are included where available; coverage reflects mapped data.",
+    "Heights without tags use estimates. Unknown building landuse remains unknown."
+  ]
+}

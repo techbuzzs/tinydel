@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "feeds": [
+    {
+      "mode": "rrts",
+      "source": "NCRTC",
+      "note": "Published first and last trains only",
+      "stops": {
+        "Z00": {
+          "name": "Sarai Kale Khan",
+          "lon": 77.2581017,
+          "lat": 28.5892011,
+          "code": "Z00",
+          "sourceUrl": "https://namobharat.ncrtc.in/web/station-facilities?stationId=12",
+          "times": [
+            [
+              "Z00-0-first",
+              21600
+            ],
+            [
+              "Z00-0-last",
+              79200
+            ]
+          ]
+        },
+        "A01": {
+          "name": "New Ashok Nagar",
+          "lon": 77.3024534,
+          "lat": 28.5913032,
+          "code": "A01",
+          "sourceUrl": "https://namobharat.ncrtc.in/web/station-facilities?stationId=10",
+          "times": [
+            [
+              "A01-0-first",
+              21930
+            ],
+            [
+              "A01-0-last",
+              79530
+            ],
+            [
+              "A01-1-first",
+              22710
+            ],
+            [
+              "A01-1-last",
+              82770
+            ]
+          ]
+        },
+        "A02": {
+          "name": "Anand Vihar",
+          "lon": 77.3167135,
+          "lat": 28.6474885,
+          "code": "A02",
+          "sourceUrl": "https://namobharat.ncrtc.in/web/station-facilities?stationId=11",
+          "times": [
+            [
+              "A02-0-first",
+              22270
+            ],
+            [
+              "A02-0-last",
+              79870
+            ],
+            [
+              "A02-1-first",
+              22380
+            ],
+            [
+              "A02-1-last",
+              82440
+            ]
+          ]
+        },
+        "A03": {
+          "name": "Sahibabad",
+          "lon": 77.365493,
+          "lat": 28.6675396,
+          "code": "A03",
+          "sourceUrl": "https://namobharat.ncrtc.in/web/station-facilities?stationId=1",
+          "times": [
+            [
+              "A03-0-first",
+              22600
+            ],
+            [
+              "A03-0-last",
+              80200
+            ],
+            [
+              "A03-1-first",
+              22080
+            ],
+            [
+              "A03-1-last",
+              82140
+            ]
+          ]
+        },
+        "A04": {
+          "name": "Ghaziabad",
+          "lon": 77.41373,
+          "lat": 28.67256,
+          "code": "A04",
+          "sourceUrl": "https://namobharat.ncrtc.in/web/station-facilities?stationId=2",
+          "times": [
+            [
+              "A04-0-first",
+              21840
+            ],
+            [
+              "A04-0-last",
+              81900
+            ],
+            [
+              "A04-1-first",
+              22200
+            ],
+            [
+              "A04-1-last",
+              80480
+            ]
+          ]
+        },
+        "A05": {
+          "name": "Guldhar",
+          "lon": 77.44582,
+          "lat": 28.69956,
+          "code": "A05",
+          "sourceUrl": "https://namobharat.ncrtc.in/web/station-facilities?stationId=3",
+          "times": [
+            [
+              "A05-0-first",
+              21630
+            ],
+            [
+              "A05-0-last",
+              81690
+            ],
+            [
+              "A05-1-first",
+              22440
+            ],
+            [
+              "A05-1-last",
+              80720
+            ]
+          ]
+        }
+      },
+      "services": {
+        "published": {
+          "start": "2026-12-06",
+          "end": "2027-01-05",
+          "days": 127,
+          "exceptions": {}
+        }
+      },
+      "trips": {
+        "Z00-0-first": [
+          "First train",
+          "published",
+          "Modipuram (Meerut)"
+        ],
+        "Z00-0-last": [
+          "Last train",
+          "published",
+          "Modipuram (Meerut)"
+        ],
+        "A01-0-first": [
+          "First train",
+          "published",
+          "Meerut"
+        ],
+        "A01-0-last": [
+          "Last train",
+          "published",
+          "Meerut"
+        ],
+        "A01-1-first": [
+          "First train",
+          "published",
+          "Delhi"
+        ],
+        "A01-1-last": [
+          "Last train",
+          "published",
+          "Delhi"
+        ],
+        "A02-0-first": [
+          "First train",
+          "published",
+          "Meerut"
+        ],
+        "A02-0-last": [
+          "Last train",
+          "published",
+          "Meerut"
+        ],
+        "A02-1-first": [
+          "First train",
+          "published",
+          "Delhi"
+        ],
+        "A02-1-last": [
+          "Last train",
+          "published",
+          "Delhi"
+        ],
+        "A03-0-first": [
+          "First train",
+          "published",
+          "Meerut"
+        ],
+        "A03-0-last": [
+          "Last train",
+          "published",
+          "Meerut"
+        ],
+        "A03-1-first": [
+          "First train",
+          "published",
+          "Delhi"
+        ],
+        "A03-1-last": [
+          "Last train",
+          "published",
+          "Delhi"
+        ],
+        "A04-0-first": [
+          "First train",
+          "published",
+          "Delhi"
+        ],
+        "A04-0-last": [
+          "Last train",
+          "published",
+          "Delhi"
+        ],
+        "A04-1-first": [
+          "First train",
+          "published",
+          "Meerut"
+        ],
+        "A04-1-last": [
+          "Last train",
+          "published",
+          "Meerut"
+        ],
+        "A05-0-first": [
+          "First train",
+          "published",
+          "Delhi"
+        ],
+        "A05-0-last": [
+          "Last train",
+          "published",
+          "Delhi"
+        ],
+        "A05-1-first": [
+          "First train",
+          "published",
+          "Meerut"
+        ],
+        "A05-1-last": [
+          "Last train",
+          "published",
+          "Meerut"
+        ]
+      }
+    }
+  ]
+}

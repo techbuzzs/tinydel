@@ -1,0 +1,20 @@
+{
+  "id": "tinydel",
+  "slug": "tinydel",
+  "name": "Tiny Delhi",
+  "tagline": "Explore Delhi NCR as an animated miniature.",
+  "category": "maps",
+  "status": "live",
+  "primaryUrl": "https://tinydel.0040444.xyz",
+  "secondaryUrl": "https://tinydel.004044.xyz",
+  "domainExpiresAt": null,
+  "revenueTier": "free",
+  "related": [],
+  "tags": [
+    "web",
+    "pwa",
+    "maps",
+    "delhi",
+    "threejs"
+  ]
+}

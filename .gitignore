@@ -1,0 +1,25 @@
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+node_modules/
+dist/
+.wrangler/
+.vercel/
+*.log
+*.pem
+*.key
+data/raw/
+# Licensed deployment data and local release records.
+public/data/timetables.json
+public/data/schedule/
+docs/verification/
+docs/generated/
+docs/Z4-RELEASE.md
+deploy/z4/
+__pycache__/
+android/.gradle/
+android/app/build/
+playwright-report/
+test-results/

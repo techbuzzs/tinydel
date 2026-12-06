@@ -1,0 +1,110 @@
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import { VitePWA } from "vite-plugin-pwa";
+
+const starterTiles: string[] = JSON.parse(
+  readFileSync(new URL("./public/tiles/starter.json", import.meta.url), "utf8"),
+);
+const starterHash = createHash("sha256");
+for (const id of starterTiles) {
+  starterHash.update(id).update(readFileSync(new URL(`./public/tiles/${id}.json`, import.meta.url)));
+}
+
+export default defineConfig({
+  define: {
+    __TINYDEL_STARTER_IDS__: JSON.stringify(starterTiles),
+    __TINYDEL_STARTER_CACHE__: JSON.stringify(`tinydel-starter-${starterHash.digest("hex").slice(0, 16)}`),
+  },
+  plugins: [
+    {
+      name: "tinydel-default-tile-preloads",
+      transformIndexHtml(_html, context) {
+        if (context.path !== "/index.html" && context.path !== "/") return;
+        const paths = starterTiles.slice(0, 4).map((id) => `/tiles/${id}.json`);
+        return [{
+          tag: "script",
+          injectTo: "head",
+          children: `if (!new URLSearchParams(location.hash.slice(1)).has("v")) {
+  for (const path of ${JSON.stringify(paths)}) {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "fetch";
+    link.crossOrigin = "anonymous";
+    link.fetchPriority = "low";
+    link.href = path;
+    document.head.append(link);
+  }
+}`,
+        }];
+      },
+    },
+    react(),
+    VitePWA({
+      strategies: "injectManifest",
+      srcDir: "src",
+      filename: "sw.ts",
+      registerType: "autoUpdate",
+      injectRegister: null,
+      includeAssets: [
+        "icon.svg",
+        "icon-192.png",
+        "icon-512.png",
+        "icon-maskable.png",
+      ],
+      manifest: {
+        id: "/",
+        name: "TinyDel",
+        short_name: "TinyDel",
+        description: "An interactive miniature of Delhi NCR.",
+        theme_color: "#e8e4ca",
+        background_color: "#e8e4ca",
+        display: "standalone",
+        start_url: "/",
+        scope: "/",
+        icons: [
+          { src: "icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "icon-512.png", sizes: "512x512", type: "image/png" },
+          {
+            src: "icon-maskable.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
+          },
+        ],
+      },
+      injectManifest: {
+        maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
+        globPatterns: [
+          "**/*.{js,css,html,png,svg}",
+          "tiles/index.json",
+          "data/*.json",
+          "tiles/starter.json",
+        ],
+      },
+    }),
+  ],
+  build: {
+    sourcemap: false,
+    rollupOptions: {
+      input: {
+        index: fileURLToPath(new URL("./index.html", import.meta.url)),
+        blog: fileURLToPath(new URL("./blog/index.html", import.meta.url)),
+        contact: fileURLToPath(new URL("./contact/index.html", import.meta.url)),
+      },
+      output: {
+        manualChunks(id) {
+          if (id.includes("/three/") || id.includes("\\three\\")) {
+            if (id.includes("examples")) return "three-addons";
+            return id.includes("three.module.js") || id.includes("renderers")
+              ? "three-renderer"
+              : "three-core";
+          }
+          if (id.includes("node_modules")) return "vendor";
+        },
+      },
+    },
+  },
+});

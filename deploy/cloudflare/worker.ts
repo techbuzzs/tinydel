@@ -1,0 +1,42 @@
+import telemetry from "../../worker/index";
+
+type TelemetryEnv = Parameters<typeof telemetry.fetch>[1];
+type Context = Parameters<typeof telemetry.fetch>[2];
+type Env = TelemetryEnv & {
+  ASSETS: NonNullable<TelemetryEnv["ASSETS"]>;
+  TINYDEL_PREVIEW_KEY?: string;
+};
+
+const liveHosts = new Set(["tinydel.0040444.xyz", "tinydel.004044.xyz"]);
+const apiPaths = new Set(["/api/live", "/api/telemetry"]);
+
+export default {
+  async fetch(request: Request, env: Env, context: Context) {
+    const url = new URL(request.url);
+    if (!liveHosts.has(url.hostname)) {
+      if (!env.TINYDEL_PREVIEW_KEY) {
+        return new Response("Not found", { status: 404 });
+      }
+      const credential = "Basic " + btoa("tinydel:" + env.TINYDEL_PREVIEW_KEY);
+      if (request.headers.get("Authorization") !== credential) {
+        return new Response("Preview sign-in required", {
+          status: 401,
+          headers: {
+            "WWW-Authenticate": 'Basic realm="TinyDel preview"',
+            "Cache-Control": "no-store",
+          },
+        });
+      }
+    }
+    if (apiPaths.has(url.pathname)) {
+      const response = await telemetry.fetch(request, env, context);
+      const headers = new Headers(response.headers);
+      headers.set("X-TinyDel-Hosting", "workers-assets");
+      return new Response(response.body, { status: response.status, headers });
+    }
+    if (url.pathname.startsWith("/api/")) {
+      return new Response("Not found", { status: 404 });
+    }
+    return env.ASSETS.fetch(request);
+  },
+};
