@@ -2,8 +2,9 @@ import { useLocale } from "../lib/locale";
 import { useEffect, useId, useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
 
-export function IconChoices<T extends string>({ label, choices, value, onChange }: {
+export function IconChoices<T extends string>({ label, choices, value, onChange, disabled }: {
   label: string;
+  disabled?: boolean;
   choices: readonly { value: T; label: string; Icon: LucideIcon }[];
   value: T;
   onChange: (value: T) => void;
@@ -40,7 +41,7 @@ export function IconChoices<T extends string>({ label, choices, value, onChange 
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
       <button type="button" ref={trigger} className="glass utility-icon" aria-label={t(label)}
-        title={t(label) + " · " + t(current.label)} aria-expanded={open} aria-controls={id}
+        title={t(label) + " · " + t(current.label)} aria-expanded={open} aria-controls={id} disabled={disabled}
         onClick={() => setOpen(!open)}>
         <current.Icon size={19} aria-hidden="true" />
       </button>

@@ -9,7 +9,7 @@ const DelhiMap = lazy(() => import("./ui/HudOverlay"));
 const CityPreview = lazy(() => import("./ui/CityPreview"));
 const preference = "tinydel:map-downloads";
 
-class MapBoundary extends Component<{ city: CityId; message: string; children: ReactNode }, { failed: boolean }> {
+class MapBoundary extends Component<{ city: CityId; cityPicker: ReactNode; message: string; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
   static getDerivedStateFromError() {
@@ -18,7 +18,7 @@ class MapBoundary extends Component<{ city: CityId; message: string; children: R
 
   render() {
     return this.state.failed ? (
-      <main className="city-opening"><CityBrand city={this.props.city} /><p role="alert">{this.props.message}</p></main>
+      <main className="city-opening"><CityBrand city={this.props.city} /><div className="top-controls">{this.props.cityPicker}</div><p role="alert">{this.props.message}</p></main>
     ) : this.props.children;
   }
 }
@@ -138,19 +138,17 @@ export default function App() {
     window.requestAnimationFrame(() => setRequested(city));
   }
 
+  const cityPicker = <CityPicker city={city} choose={choose} mode={mode} setMode={setDownloadMode}
+        state={state} ready={ready} detailOnDemand={detailOnDemand}
+        tiledDetail={isRegionalCity(city) && regionalScenes[city].tiledDetail === true} download={download} />;
   return (
-    <>
-      <MapBoundary key={city} city={city} message={t("Map unavailable. Reload this city when online.")}>
-        <Suspense fallback={<main className="city-opening"><CityBrand city={city} /><p role="status">{t("Opening {city}…", { city: t(cities[city].name) })}</p></main>}>
-          {city === "delhi" ? <DelhiMap onReady={markReady} /> : (
-            <CityPreview city={city} onReady={markReady} onDetail={updateDetail}
+    <MapBoundary key={city} city={city} cityPicker={cityPicker} message={t("Map unavailable. Reload this city when online.")}>
+        <Suspense fallback={<main className="city-opening"><CityBrand city={city} /><div className="top-controls">{cityPicker}</div><p role="status">{t("Opening {city}…", { city: t(cities[city].name) })}</p></main>}>
+          {city === "delhi" ? <DelhiMap cityPicker={cityPicker} onReady={markReady} /> : (
+            <CityPreview city={city} cityPicker={cityPicker} onReady={markReady} onDetail={updateDetail}
               mode={mode} requested={requested === city} onRequest={download} />
           )}
         </Suspense>
-      </MapBoundary>
-      <CityPicker city={city} choose={choose} mode={mode} setMode={setDownloadMode}
-        state={state} ready={ready} detailOnDemand={detailOnDemand}
-        tiledDetail={isRegionalCity(city) && regionalScenes[city].tiledDetail === true} download={download} />
-    </>
+    </MapBoundary>
   );
 }

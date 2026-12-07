@@ -276,5 +276,10 @@ export default {
   "Mon–Sat": "सोम–शनि",
   "Daily": "प्रतिदिन",
   "Sun/holidays": "रवि/छुट्टियाँ",
-  "CMRL terminal timetable and exceptions": "CMRL टर्मिनल समय-सारणी और अपवाद"
+  "CMRL terminal timetable and exceptions": "CMRL टर्मिनल समय-सारणी और अपवाद",
+  "3D map unavailable": "3D मानचित्र उपलब्ध नहीं है",
+  "Transport shortcuts": "परिवहन शॉर्टकट",
+  "Toggle {layer} on the map": "मानचित्र पर {layer} दिखाएँ या छिपाएँ",
+  "Illustrative haze": "दृश्यात्मक धुंध",
+  "Fades distant buildings for atmospheric depth. The effect is independent of Delhi’s air quality readings.": "गहराई का आभास देने के लिए दूर की इमारतें फीकी दिखती हैं। इस प्रभाव का दिल्ली की वायु गुणवत्ता के आँकड़ों से संबंध नहीं है।"
 };

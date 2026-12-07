@@ -2,7 +2,7 @@
   "name": "tinydel-z4",
   "main": "deploy/cloudflare/worker.ts",
   "compatibility_date": "2026-12-05",
-  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/", "/api/*"] },
   "durable_objects": { "bindings": [{ "name": "FLIGHT_SNAPSHOT", "class_name": "FlightSnapshot" }] },
   "migrations": [{ "tag": "flight-snapshot-v1", "new_sqlite_classes": ["FlightSnapshot"] }],
   "vars": { "CONTACT_FROM": "contact@forms.0040444.xyz" },

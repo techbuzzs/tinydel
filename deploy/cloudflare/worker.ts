@@ -1,6 +1,7 @@
 import telemetry from "../../worker/index";
 import { contact, type ContactEnv } from "../../worker/contact";
 import { shareEvents, type ShareEnv } from "../../worker/shareEvents";
+import { withSharePreview } from "../../worker/sharePreview";
 export { FlightSnapshot } from "../../worker/index";
 
 type TelemetryEnv = Parameters<typeof telemetry.fetch>[1];
@@ -41,6 +42,13 @@ export default {
     }
     if (url.pathname.startsWith("/api/")) {
       return new Response("Not found", { status: 404 });
+    }
+    if (url.pathname === "/" && request.method === "GET") {
+      const assetHeaders = new Headers(request.headers);
+      assetHeaders.delete("If-None-Match");
+      assetHeaders.delete("If-Modified-Since");
+      const shell = await env.ASSETS.fetch(new Request(new URL("/", url), { headers: assetHeaders }));
+      return withSharePreview(url, shell, !liveHosts.has(url.hostname));
     }
     return env.ASSETS.fetch(request);
   },

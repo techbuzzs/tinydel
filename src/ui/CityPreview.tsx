@@ -1,6 +1,6 @@
 import { waitForServiceWorker } from "../lib/offline";
 import { useLocale } from "../lib/locale";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Box, Compass, Map, Minus, Plus, Share2 } from "lucide-react";
 import { CityBrand } from "../components/CityPicker";
 import { ShareView } from "../components/ShareView";
@@ -66,8 +66,9 @@ function compile(pack: CityPack) {
   return paths;
 }
 
-export default function CityPreview({ city, onReady, onDetail, mode, requested, onRequest }: {
+export default function CityPreview({ city, cityPicker, onReady, onDetail, mode, requested, onRequest }: {
   city: PreviewCity;
+  cityPicker: ReactNode;
   onReady: () => void;
   onDetail: (state: DetailState) => void;
   mode: DownloadMode;
@@ -354,6 +355,7 @@ export default function CityPreview({ city, onReady, onDetail, mode, requested, 
         <button className="utility-icon glass" aria-label={t("Share view")} title={t("Share view")} onClick={() => setShare(true)}>
           <Share2 size={18} aria-hidden="true" />
         </button>
+        {cityPicker}
       </div>
       <div className="side-controls glass">
         <button aria-label={t("Zoom in")} onClick={() => zoom(1.4)}><Plus /></button>

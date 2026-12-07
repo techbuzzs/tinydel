@@ -276,5 +276,10 @@ export default {
   "Mon–Sat": "সোম–শনি",
   "Daily": "প্রতিদিন",
   "Sun/holidays": "রবি/ছুটির দিন",
-  "CMRL terminal timetable and exceptions": "CMRL টার্মিনালের সময়সূচি ও ব্যতিক্রম"
+  "CMRL terminal timetable and exceptions": "CMRL টার্মিনালের সময়সূচি ও ব্যতিক্রম",
+  "3D map unavailable": "3D মানচিত্র অনুপলব্ধ",
+  "Transport shortcuts": "পরিবহন শর্টকাট",
+  "Toggle {layer} on the map": "মানচিত্রে {layer} দেখান বা লুকান",
+  "Illustrative haze": "দৃশ্যগত কুয়াশা",
+  "Fades distant buildings for atmospheric depth. The effect is independent of Delhi’s air quality readings.": "দূরের ভবনগুলো হালকা দেখিয়ে গভীরতার অনুভূতি তৈরি করে। দিল্লির বায়ুর গুণমানের পরিমাপের সঙ্গে এই প্রভাবের কোনো সম্পর্ক নেই।"
 };

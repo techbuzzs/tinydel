@@ -3,11 +3,18 @@ import { Check, ChevronDown, CloudDownload, Lightbulb, MapPin, MapPinned, Settin
 import { useEffect, useRef, useState } from "react";
 import { cities, cityIcon, type CityId, type DetailState, type DownloadMode } from "../lib/cities";
 
+function CityIcon({ city, size }: { city: CityId; size: number }) {
+  const [failed, setFailed] = useState(false);
+  return failed
+    ? <MapPin className="city-brand-icon" width={size} height={size} aria-hidden="true" />
+    : <img className="city-brand-icon" src={cityIcon(city)} width={size} height={size} alt="" onError={() => setFailed(true)} />;
+}
+
 export function CityBrand({ city }: { city: CityId }) {
   const { t } = useLocale();
   return (
     <header className="brand">
-      <img className="city-brand-icon" src={cityIcon(city)} width={42} height={42} alt="" />
+      <CityIcon key={city} city={city} size={42} />
       <div><h1 aria-label={t("{city} in Miniature", { city: t(cities[city].name) })}>{t(cities[city].name)}</h1><p>{t("In Miniature")}</p></div>
     </header>
   );
@@ -59,7 +66,7 @@ export function CityPicker({ city, choose, mode, setMode, state, ready, detailOn
                 setOpen(false);
                 trigger.current?.focus();
               }}>
-                <img src={cityIcon(id)} width={29} height={29} alt="" />
+                <CityIcon city={id} size={29} />
                 <span>{t(cities[id].name)}<small>{t(cities[id].landmark)}</small></span>
                 {id === city && <Check size={17} aria-hidden="true" />}
               </button>

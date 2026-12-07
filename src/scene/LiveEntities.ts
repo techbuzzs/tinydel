@@ -302,7 +302,7 @@ export class LiveEntities {
       plane.userData.entity = {
         transport: "flights",
         name: newest.callsign || id,
-        detail: `${newest.source} � ${pose.phase}${pose.runway ? " � RWY " + pose.runway : ""} � ${Math.round(newest.altitude)} m MSL � ${Math.round(newest.speed * 3.6)} km/h`,
+        detail: `${newest.source} · ${pose.phase}${pose.runway ? " · RWY " + pose.runway : ""} · ${Math.round(newest.altitude)} m MSL · ${Math.round(newest.speed * 3.6)} km/h`,
       };
       plane.userData.entity.detail += " · report " + reportAge(newest.observedAt) +
         (now - newest.observedAt >= freshFlightMs ? " · estimated position" : " · estimated motion");
@@ -353,7 +353,7 @@ export class LiveEntities {
         p.userData.entity = {
           transport: "flights",
           name: ["IndiGo", "Air India", "Akasa"][i % 3] + " demo",
-          detail: `Simulated ${pose.phase} � RWY ${runway.id}`,
+          detail: `Simulated ${pose.phase} · RWY ${runway.id}`,
         };
         if (checkOcclusion)
           p.userData.occluded =
