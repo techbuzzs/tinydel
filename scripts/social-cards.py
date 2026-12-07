@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1] / "public"
 CITY_NAMES = {
     "delhi": "Delhi NCR", "mumbai": "Mumbai", "pune": "Pune", "kolkata": "Kolkata",
     "bhubaneswar": "Bhubaneswar", "chennai": "Chennai", "bengaluru": "Bengaluru", "hyderabad": "Hyderabad",
+    "patna": "Patna", "gaya": "Gaya", "indore": "Indore",
 }
 PALETTE = {"water": "#90abad", "river": "#70999e", "park": "#a3ad88", "road": "#f2e6c6",
            "coast": "#759ba0", "rail": "#85938b", "building": "#bd9d7f"}

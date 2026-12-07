@@ -281,5 +281,17 @@ export default {
   "Transport shortcuts": "পরিবহন শর্টকাট",
   "Toggle {layer} on the map": "মানচিত্রে {layer} দেখান বা লুকান",
   "Illustrative haze": "দৃশ্যগত কুয়াশা",
-  "Fades distant buildings for atmospheric depth. The effect is independent of Delhi’s air quality readings.": "দূরের ভবনগুলো হালকা দেখিয়ে গভীরতার অনুভূতি তৈরি করে। দিল্লির বায়ুর গুণমানের পরিমাপের সঙ্গে এই প্রভাবের কোনো সম্পর্ক নেই।"
+  "Fades distant buildings for atmospheric depth. The effect is independent of Delhi’s air quality readings.": "দূরের ভবনগুলো হালকা দেখিয়ে গভীরতার অনুভূতি তৈরি করে। দিল্লির বায়ুর গুণমানের পরিমাপের সঙ্গে এই প্রভাবের কোনো সম্পর্ক নেই।",
+  "Patna": "পাটনা",
+  "Gaya": "গয়া",
+  "Indore": "ইন্দোর",
+  "Golghar": "গোলঘর",
+  "Mahabodhi Temple": "মহাবোধি মন্দির",
+  "Vishnupad Temple": "বিষ্ণুপদ মন্দির",
+  "Rajwada": "রাজওয়াড়া",
+  "Patna Junction": "পাটনা জংশন",
+  "Gaya Junction": "গয়া জংশন",
+  "Indore Junction": "ইন্দোর জংশন",
+  "Simulated metro services": "সিমুলেটেড মেট্রো পরিষেবা",
+  "Check the operator for the sections currently in service.": "বর্তমানে চালু অংশগুলোর জন্য পরিচালকের তথ্য দেখুন।"
 };

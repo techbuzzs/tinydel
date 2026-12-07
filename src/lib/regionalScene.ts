@@ -1,4 +1,4 @@
-export type RegionalCity = "mumbai" | "pune" | "kolkata" | "bhubaneswar" | "chennai" | "bengaluru";
+export type RegionalCity = "mumbai" | "pune" | "kolkata" | "bhubaneswar" | "chennai" | "bengaluru" | "patna" | "gaya" | "indore";
 export type RegionalLayer = "city" | "metro" | "rail" | "bus" | "tram" | "airport" | "flights";
 export type RegionalView = { x: number; y: number; zoom: number };
 export type RegionalRoute = {
@@ -92,6 +92,29 @@ export const regionalScenes: Record<RegionalCity, RegionalSceneConfig> = {
       metro: { url: "https://english.bmrc.co.in/metro-timings/", label: "BMRCL published timetables" },
       rail: { url: "https://enquiry.indianrail.gov.in/mntes/", label: "Indian Railways schedules" },
     },
+  },
+  patna: {
+    explorePlaces: true, detailOnDemand: true, centre: [85.141, 25.611], airport: [85.0915, 25.5935],
+    airportName: "Jay Prakash Narayan International Airport",
+    landmarks: [["Golghar", 85.1440, 25.6195], ["Bihar Museum", 85.1180, 25.6100],
+      ["Gandhi Maidan", 85.1453, 25.6170], ["Patna Junction", 85.1373, 25.6034],
+      ["Jay Prakash Narayan International Airport", 85.0915, 25.5935]],
+    schedules: { rail: { url: "https://enquiry.indianrail.gov.in/mntes/", label: "Indian Railways schedules" } },
+  },
+  gaya: {
+    explorePlaces: true, detailOnDemand: true, centre: [85.006, 24.791], airport: [84.9478, 24.7470],
+    airportName: "Gaya Airport",
+    landmarks: [["Mahabodhi Temple", 84.9912, 24.6959], ["Vishnupad Temple", 85.0159, 24.7784],
+      ["Surya Kund", 85.0149, 24.7787], ["Gaya Junction", 84.9988, 24.8040],
+      ["Gaya Airport", 84.9478, 24.7470]],
+    schedules: { rail: { url: "https://enquiry.indianrail.gov.in/mntes/", label: "Indian Railways schedules" } },
+  },
+  indore: {
+    explorePlaces: true, detailOnDemand: true, centre: [75.855, 22.719], airport: [75.8017, 22.7276],
+    airportName: "Devi Ahilya Bai Holkar Airport",
+    landmarks: [["Rajwada", 75.8566, 22.7197], ["Lal Bagh Palace", 75.8455, 22.7052],
+      ["Holkar Stadium", 75.8797, 22.7240], ["Indore Junction", 75.8675, 22.7170],
+      ["Devi Ahilya Bai Holkar Airport", 75.8017, 22.7276]],
   },
 };
 

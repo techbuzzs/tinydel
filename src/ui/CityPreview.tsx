@@ -22,6 +22,9 @@ const markers: Record<PreviewCity, [string, number, number][]> = {
   bhubaneswar: regionalScenes.bhubaneswar.landmarks.slice(0, 3),
   chennai: regionalScenes.chennai.landmarks.slice(0, 3),
   bengaluru: regionalScenes.bengaluru.landmarks.slice(0, 3),
+  patna: regionalScenes.patna.landmarks.slice(0, 3),
+  gaya: regionalScenes.gaya.landmarks.slice(1, 4),
+  indore: regionalScenes.indore.landmarks.slice(0, 3),
   hyderabad: [["Charminar", 78.4747, 17.3616], ["Hussain Sagar", 78.4738, 17.4238], ["Salar Jung Museum", 78.4804, 17.3713]],
 };
 type View = { x: number; y: number; zoom: number };

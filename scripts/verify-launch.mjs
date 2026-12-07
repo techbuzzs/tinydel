@@ -4,7 +4,7 @@ import { build } from "esbuild";
 import { chromium, devices, webkit } from "@playwright/test";
 
 const server = process.argv[2] ?? "http://127.0.0.1:4173";
-const knownCities = ["Delhi NCR", "Mumbai", "Pune", "Kolkata", "Bhubaneswar", "Chennai", "Bengaluru", "Hyderabad"];
+const knownCities = ["Delhi NCR", "Mumbai", "Pune", "Kolkata", "Bhubaneswar", "Chennai", "Bengaluru", "Patna", "Gaya", "Indore", "Hyderabad"];
 const blocker = "3D map unavailable";
 const bundle = await build({ entryPoints: ["deploy/cloudflare/worker.ts"], bundle: true, write: false, format: "esm" });
 const { default: worker } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString("base64")}`);
@@ -15,7 +15,7 @@ const assets = { fetch: async (request) => {
   return new Response(await readFile(`dist${path}`), { headers: { "Content-Type": "image/jpeg" } });
 } };
 for (const host of ["tinydel.004044.xyz", "tinydel.0040444.xyz"]) {
-  for (const city of ["delhi", "kolkata", "bhubaneswar", "mumbai"]) {
+  for (const city of ["delhi", "kolkata", "bhubaneswar", "mumbai", "patna", "gaya", "indore"]) {
     const url = new URL(`https://${host}/?via=copy`);
     if (city !== "delhi") url.searchParams.set("city", city);
     const response = await worker.fetch(new Request(url, { headers: { "User-Agent": "facebookexternalhit/1.1" } }),
@@ -23,7 +23,7 @@ for (const host of ["tinydel.004044.xyz", "tinydel.0040444.xyz"]) {
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("ETag"), null);
     const html = await response.text();
-    const title = { delhi: "Delhi NCR", mumbai: "Mumbai", kolkata: "Kolkata", bhubaneswar: "Bhubaneswar" }[city] + " in Miniature";
+    const title = { delhi: "Delhi NCR", mumbai: "Mumbai", kolkata: "Kolkata", bhubaneswar: "Bhubaneswar", patna: "Patna", gaya: "Gaya", indore: "Indore" }[city] + " in Miniature";
     assert.ok(html.includes(`<title>${title}</title>`));
     assert.ok(html.includes(`<meta property="og:title" content="${title}">`));
     assert.match(html, /<meta name="description" content="Explore /);
