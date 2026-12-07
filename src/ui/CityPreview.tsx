@@ -1,6 +1,6 @@
 import { waitForServiceWorker } from "../lib/offline";
 import { useLocale } from "../lib/locale";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Box, Compass, Map, Minus, Plus, Share2 } from "lucide-react";
 import { CityBrand } from "../components/CityPicker";
 import { ShareView } from "../components/ShareView";
@@ -22,6 +22,9 @@ const markers: Record<PreviewCity, [string, number, number][]> = {
   bhubaneswar: regionalScenes.bhubaneswar.landmarks.slice(0, 3),
   chennai: regionalScenes.chennai.landmarks.slice(0, 3),
   bengaluru: regionalScenes.bengaluru.landmarks.slice(0, 3),
+  patna: regionalScenes.patna.landmarks.slice(0, 3),
+  gaya: regionalScenes.gaya.landmarks.slice(1, 4),
+  indore: regionalScenes.indore.landmarks.slice(0, 3),
   hyderabad: [["Charminar", 78.4747, 17.3616], ["Hussain Sagar", 78.4738, 17.4238], ["Salar Jung Museum", 78.4804, 17.3713]],
 };
 type View = { x: number; y: number; zoom: number };
@@ -66,8 +69,9 @@ function compile(pack: CityPack) {
   return paths;
 }
 
-export default function CityPreview({ city, onReady, onDetail, mode, requested, onRequest }: {
+export default function CityPreview({ city, cityPicker, onReady, onDetail, mode, requested, onRequest }: {
   city: PreviewCity;
+  cityPicker: ReactNode;
   onReady: () => void;
   onDetail: (state: DetailState) => void;
   mode: DownloadMode;
@@ -354,6 +358,7 @@ export default function CityPreview({ city, onReady, onDetail, mode, requested, 
         <button className="utility-icon glass" aria-label={t("Share view")} title={t("Share view")} onClick={() => setShare(true)}>
           <Share2 size={18} aria-hidden="true" />
         </button>
+        {cityPicker}
       </div>
       <div className="side-controls glass">
         <button aria-label={t("Zoom in")} onClick={() => zoom(1.4)}><Plus /></button>

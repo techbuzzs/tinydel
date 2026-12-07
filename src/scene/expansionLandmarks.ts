@@ -5,6 +5,7 @@ const stone = 0xb9845b;
 const cream = 0xe4d9bb;
 const red = 0x9d5644;
 const steel = 0x647d84;
+const warmMuseum = 0x9e6a54;
 const roof = 0x8e9e91;
 
 export function makeExpansionLandmarks(city: Exclude<RegionalCity, "mumbai" | "pune">) {
@@ -97,6 +98,49 @@ export function makeExpansionLandmarks(city: Exclude<RegionalCity, "mumbai" | "p
     part(station, cream, [174, 18, 54], [0, 11, 0]);
     part(station, steel, [178, 5, 57], [0, 22, 0]);
     part(station, steel, [65, 12, 17], [0, 18, 28]);
+  } else if (city === "patna") {
+    part(landmark, stone, [59, 5, 59], [0, 2, 0], tower);
+    part(landmark, cream, [38, 45, 38], [0, 4, 0], dome);
+    for (let step = 0; step < 13; step++) {
+      const angle = step * 0.27;
+      const stair = part(landmark, stone, [8, 2.5, 4], [19 * Math.cos(angle), 5 + step * 1.5, 19 * Math.sin(angle)]);
+      stair.rotation.y = -angle;
+    }
+    part(secondary, warmMuseum, [130, 18, 63], [0, 10, 0]);
+    part(secondary, steel, [70, 9, 40], [28, 23, -9]);
+    for (const x of [-47, -23, 1, 27, 51]) part(secondary, cream, [5, 14, 4], [x, 9, 32]);
+    part(museum, 0x92a07f, [138, 2, 96], [0, 1, 0], dome);
+    part(museum, cream, [16, 4, 17], [0, 3, 0]);
+    part(museum, stone, [4, 11, 4], [0, 9, 0], tower);
+  } else if (city === "gaya") {
+    part(landmark, stone, [43, 10, 43], [0, 5, 0]);
+    const spire = new T.ConeGeometry(0.62, 1, 4);
+    spire.rotateY(Math.PI / 4);
+    part(landmark, stone, [30, 48, 30], [0, 34, 0], spire);
+    for (const x of [-16, 16]) for (const z of [-16, 16]) {
+      part(landmark, stone, [8, 19, 8], [x, 18, z], spire);
+    }
+    for (let tier = 0; tier < 5; tier++) {
+      const edge = 22 - tier * 3;
+      part(secondary, 0x888578, [edge, 6, edge], [0, 6 + tier * 5, 0]);
+    }
+    part(secondary, red, [4, 9, 4], [0, 31, 0], tower);
+    part(museum, stone, [50, 3, 31], [0, 2, 0]);
+    part(museum, 0x799b98, [38, 1, 22], [0, 4, 0]);
+  } else if (city === "indore") {
+    part(landmark, warmMuseum, [78, 32, 34], [0, 17, 0]);
+    part(landmark, cream, [29, 42, 23], [0, 22, 20]);
+    for (const x of [-32, 32]) part(landmark, red, [15, 47, 17], [x, 24, 10]);
+    for (let floor = 0; floor < 5; floor++) {
+      part(landmark, red, [81, 1.5, 38], [0, 8 + 5.5 * floor, 0]);
+    }
+    part(landmark, steel, [12, 15, 4], [0, 8, 32]);
+    part(secondary, cream, [109, 17, 48], [0, 10, 0]);
+    part(secondary, roof, [113, 4, 52], [0, 21, 0]);
+    for (const x of [-36, -18, 0, 18, 36]) part(secondary, stone, [4, 18, 4], [x, 10, 25]);
+    part(museum, stone, [130, 7, 107], [0, 4, 0], dome);
+    part(museum, 0x8fa275, [103, 2, 81], [0, 9, 0], dome);
+    part(museum, cream, [16, 1, 3], [0, 10, 0]);
   } else {
     for (const [temple, scale] of [[landmark, 1], [secondary, 0.49]] as const) {
       temple.scale.setScalar(scale);
@@ -120,6 +164,11 @@ export function makeExpansionLandmarks(city: Exclude<RegionalCity, "mumbai" | "p
     part(station, roof, [178, 4, 57], [0, 21, 0]);
     part(station, cream, [20, 29, 18], [0, 17, 26]);
     for (const x of [-55, 55]) part(station, cream, [17, 22, 17], [x, 13, 25]);
+  }
+  if (city === "patna" || city === "gaya" || city === "indore") {
+    part(station, cream, [117, 16, 35], [0, 9, 0]);
+    part(station, roof, [124, 4, 39], [0, 19, 0]);
+    part(station, city === "gaya" ? red : stone, [29, 25, 26], [0, 14, 11]);
   }
   part(airport, steel, [212, 19, 65], [0, 12, 0]);
   part(airport, cream, [228, 6, 77], [0, 24, 1]);

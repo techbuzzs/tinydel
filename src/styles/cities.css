@@ -5,10 +5,8 @@
 .city-preview .brand h1 { color: #283e37; }
 .city-preview .brand p { color: #4d625a; }
 .city-picker {
-  position: absolute;
-  z-index: 7;
-  top: 84px;
-  right: 83px;
+  position: relative;
+  z-index: 2;
   display: grid;
   justify-items: end;
   gap: 6px;
@@ -33,7 +31,7 @@
 }
 .city-picker-list button:hover,
 .city-picker-list button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 13%, transparent); }
-.city-picker-list img { border-radius: 6px; }
+.city-picker-list .city-brand-icon { width: 29px; height: 29px; border-radius: 6px; }
 .city-picker-list button span { flex: 1; font-weight: 650; }
 .city-picker-list small { display: block; font-weight: 400; }
 .city-download-settings {
@@ -89,13 +87,12 @@
 .share-networks a:hover { background: color-mix(in srgb, var(--accent) 13%, transparent); }
 .share-manual-link { width: 100%; padding: 8px; margin-top: 12px; color: var(--text-primary); background: var(--bg-surface); border: 1px solid var(--border); border-radius: 6px; }
 @media (max-width: 650px) {
-  .city-brand-icon { width: 35px; height: 35px; }
+  .brand .city-brand-icon { width: 35px; height: 35px; }
   .brand:has(.city-brand-icon) p { display: block; font-size: 11px; }
-  .city-picker { top: 122px; right: 16px; }
   .city-picker-trigger { width: 44px; padding: 0; }
   .city-picker-trigger span,
   .city-picker-trigger svg:last-child { display: none; }
-  .city-picker-panel { max-height: calc(100dvh - 185px); }
+  .city-picker-panel { max-height: calc(100dvh - 85px); }
   .preview-map-footer { left: 16px; bottom: 16px; max-width: calc(100% - 32px); }
   .preview-places > span { flex-basis: 100%; }
   .regional-modes button { padding: 0 6px; font-size: 12px; }
@@ -110,3 +107,15 @@
 .regional-schedule { margin: 4px 5px; font-size: 12px; }
 .regional-schedule summary { cursor: pointer; }
 .regional-schedule ul { margin: 5px 0; padding-left: 18px; }
+
+/* The brand shares space with the utility toolbar on narrow screens. */
+@media (max-width: 650px) {
+  .brand > div { min-width: 0; }
+  .brand h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .brand { max-width: calc(100% - 234px); gap: 6px; }
+  .brand:has(.city-brand-icon) .city-brand-icon { flex-shrink: 0; }
+}
+@media (max-width: 359px) {
+  .brand h1 { font-size: 16px; }
+  .brand .city-brand-icon { width: 26px; height: 26px; }
+}

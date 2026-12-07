@@ -276,5 +276,22 @@ export default {
   "Mon–Sat": "सोम–शनि",
   "Daily": "प्रतिदिन",
   "Sun/holidays": "रवि/छुट्टियाँ",
-  "CMRL terminal timetable and exceptions": "CMRL टर्मिनल समय-सारणी और अपवाद"
+  "CMRL terminal timetable and exceptions": "CMRL टर्मिनल समय-सारणी और अपवाद",
+  "3D map unavailable": "3D मानचित्र उपलब्ध नहीं है",
+  "Transport shortcuts": "परिवहन शॉर्टकट",
+  "Toggle {layer} on the map": "मानचित्र पर {layer} दिखाएँ या छिपाएँ",
+  "Illustrative haze": "दृश्यात्मक धुंध",
+  "Fades distant buildings for atmospheric depth. The effect is independent of Delhi’s air quality readings.": "गहराई का आभास देने के लिए दूर की इमारतें फीकी दिखती हैं। इस प्रभाव का दिल्ली की वायु गुणवत्ता के आँकड़ों से संबंध नहीं है।",
+  "Patna": "पटना",
+  "Gaya": "गया",
+  "Indore": "इंदौर",
+  "Golghar": "गोलघर",
+  "Mahabodhi Temple": "महाबोधि मंदिर",
+  "Vishnupad Temple": "विष्णुपद मंदिर",
+  "Rajwada": "राजवाड़ा",
+  "Patna Junction": "पटना जंक्शन",
+  "Gaya Junction": "गया जंक्शन",
+  "Indore Junction": "इंदौर जंक्शन",
+  "Simulated metro services": "सिम्युलेटेड मेट्रो सेवाएँ",
+  "Check the operator for the sections currently in service.": "अभी चल रहे खंडों के लिए ऑपरेटर की जानकारी देखें।"
 };

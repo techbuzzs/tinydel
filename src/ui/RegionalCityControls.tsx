@@ -32,6 +32,11 @@ export function RegionalCityControls({ city, layer, setLayer, routes, mapSurface
   const published = route && schedules?.[route.mode];
   const terminals = city === "chennai" && route ? chennaiTerminalSchedules[route.id] : undefined;
   const available = new Set<RegionalLayer>(["city", flightFeed ? "flights" : "airport", ...routes.map(({ mode }) => mode)]);
+  const cityMotion = available.has("bus") ? "Simulated buses and trains"
+    : available.has("tram") ? "Simulated metro, trains and trams"
+    : !available.has("metro") ? "Simulated trains"
+    : !available.has("rail") ? "Simulated metro services"
+    : "Simulated metro and trains";
   const cityName = t(cities[city].name);
   const inRegion = (plane: { lon: number; lat: number }) => regionalPoint(city, plane.lon, plane.lat).every((x) => Math.abs(x) < 52000);
   const aircraft = flights.visible.filter(inRegion);
@@ -97,8 +102,9 @@ export function RegionalCityControls({ city, layer, setLayer, routes, mapSurface
       </details>}
       {publishedMetro && <p>{t("Published service 06:00–23:00 IST · every 6 min at peak, 10 min off-peak")}</p>}
     </>}
+    {route?.name.endsWith("mapped alignment") && <p>{t("Check the operator for the sections currently in service.")}</p>}
     {layer === "tram" && <p><a href="https://transport.wb.gov.in/about-us/department-at-a-glance/corporation/wbtc/ctc/" target="_blank" rel="noreferrer">{t("West Bengal Transport Corporation")}</a></p>}
-    {layer === "city" && <p>{t(available.has("bus") ? "Simulated buses and trains" : available.has("tram") ? "Simulated metro, trains and trams" : "Simulated metro and trains")}</p>}
+    {layer === "city" && <p>{t(cityMotion)}</p>}
     {layer === "airport" && <p>{t(airportName)} · {t(mapSurfaces ? "Mapped runway and ground surfaces" : "Mapped runway")} · {t("Live aircraft coverage unverified")}</p>}
     {layer === "flights" && <>
       {aircraft.length > 0 && <select aria-label={t("Live {city} aircraft", { city: cityName })} value={flight?.id ?? ""} onChange={(event) => {
