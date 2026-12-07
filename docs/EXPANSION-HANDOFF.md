@@ -79,3 +79,10 @@ git merge --ff-only FETCH_HEAD
 ```
 
 Upload or production deployment requires a separate decision. If the desktop branch has diverged, fetch the bundle and create a temporary branch at `FETCH_HEAD` to inspect the differences before integrating them.
+
+### Desktop import · 7 December 2026 IST
+
+- Recovered the exact cloud bundle through the authenticated Cloud workspace. Its SHA-256 matched `f25b82380b05787e9fe9403809110a880577eb89f9b6f12fe706d41de429e694`. Verified it against the baseline and fast-forwarded the desktop `tinydel-expansion` branch through `f7a52a518f201e7d7f770b87659baacb90cadd0b`.
+- The Windows checkout passed `npm run typecheck`, `npm run build`, and both browser verification scripts against a loopback production preview with the installed Chromium executable. All eight city and four language desktop/mobile checks passed. The build contains a service worker and manifest, with no sourcemap files.
+- The cloud branch introduced a tracked generated summary where the desktop had an ignored file. Available earlier release notes were recovered from the desktop verification record into the tracked summary. The existing local expansion estimate remains in place.
+- The import is local. The earlier verification and fidelity gaps still apply. Begin the next parity pass with the source checks listed above.
