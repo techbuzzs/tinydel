@@ -9,6 +9,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 CITIES = {
+    "howrah": (22.5851, 88.3426),
+    "secunderabad": (17.4331, 78.5010),
     "mumbai": (18.953, 72.837),
     "pune": (18.523, 73.855),
     "bengaluru": (12.980, 77.597),

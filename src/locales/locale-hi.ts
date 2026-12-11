@@ -293,5 +293,17 @@ export default {
   "Gaya Junction": "गया जंक्शन",
   "Indore Junction": "इंदौर जंक्शन",
   "Simulated metro services": "सिम्युलेटेड मेट्रो सेवाएँ",
-  "Check the operator for the sections currently in service.": "अभी चल रहे खंडों के लिए ऑपरेटर की जानकारी देखें।"
+  "Check the operator for the sections currently in service.": "अभी चल रहे खंडों के लिए ऑपरेटर की जानकारी देखें।",
+  "Delhi NCR · 2D map": "दिल्ली एनसीआर · 2D मानचित्र",
+  "Landmarks and mapped Metro lines": "प्रमुख स्थल और मेट्रो मार्ग",
+  "Howrah": "हावड़ा",
+  "Secunderabad": "सिकंदराबाद",
+  "Secunderabad Junction": "सिकंदराबाद जंक्शन",
+  "Clock Tower": "घंटाघर",
+  "Connaught Place": "कनॉट प्लेस",
+  "IGI Airport": "आईजीआई हवाई अड्डा",
+  "Qutub Minar": "क़ुतुब मीनार",
+  "Noida Sector 18": "नोएडा सेक्टर 18",
+  "Cyber Hub": "साइबर हब",
+  "Signature Bridge": "सिग्नेचर ब्रिज"
 };

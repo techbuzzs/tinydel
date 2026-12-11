@@ -1,13 +1,15 @@
 import { waitForServiceWorker } from "./offline";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
-const languages = { en: "English", hi: "हिन्दी", bn: "বাংলা" } as const;
+const languages = { en: "English", hi: "हिन्दी", bn: "বাংলা", pa: "ਪੰਜਾਬੀ", ta: "தமிழ்" } as const;
 type Language = keyof typeof languages;
 type Dictionary = Readonly<Record<string, string>>;
 type Translate = (phrase: string, values?: Record<string, string | number>) => string;
 const empty: Dictionary = {};
 const storageKey = "tinydel:language";
 const loadDictionary = {
+  pa: () => import("../locales/locale-pa"),
+  ta: () => import("../locales/locale-ta"),
   hi: () => import("../locales/locale-hi"),
   bn: () => import("../locales/locale-bn"),
 };

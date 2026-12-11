@@ -1,5 +1,7 @@
 # Change summary
 
+- Delhi opens with a lightweight, zoomable 2D Metro and landmark map. The 3D viewer opens on request or from an existing shared camera link. Added Howrah and Secunderabad 2D maps with attributed OpenStreetMap streets, railways, water and building detail. Added on-demand Punjabi and Tamil dictionaries alongside English, Hindi and Bangla, including translated Delhi map labels.
+
 - 11 December 2026 IST. All ten regional 2D starters now encode successive coordinates as differences. Decoding reproduces the original geometry exactly and existing offline v1 packs remain readable. Delhi can display an on-demand 2D Metro and landmark map when the 3D view fails. The fallback supports zoom and city switching.
 
 - 11 December 2026 IST. The city picker warms the regional renderer on opening and starts the selected map on click. Delhi startup defers regional landmarks and schedules. In a controlled Chrome comparison, the first Delhi-to-Patna switch fell from 2.37 s to 1.57 s. Both builds fetched the Patna starter exactly once after selection.

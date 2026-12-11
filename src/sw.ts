@@ -18,7 +18,7 @@ const starterPaths = __TINYDEL_STARTER_IDS__.map((id) => `/tiles/${id}.json`);
 const cacheName = __TINYDEL_STARTER_CACHE__;
 const isDelhiResource = (path: string) => /^(?:\/?data\/[^/]+\.json$|\/?tiles\/(?:index|starter)\.json$|\/?assets\/(?:HudOverlay-|three-).+\.js$)/.test(path);
 const isRegionalModule = (path: string) => /^\/?assets\/RegionalCityEngine-.+\.js$/.test(path);
-const isLocaleModule = (path: string) => /^\/?assets\/locale-(?:hi|bn)-.+\.js$/.test(path);
+const isLocaleModule = (path: string) => /^\/?assets\/locale-(?:hi|bn|pa|ta)-.+\.js$/.test(path);
 const manifest = self.__WB_MANIFEST;
 const entryPath = (entry: string | PrecacheEntry) => typeof entry === "string" ? entry : entry.url;
 const delhiFiles = manifest.filter((entry) => isDelhiResource(entryPath(entry)));
@@ -35,7 +35,6 @@ self.addEventListener("activate", (event) => {
     .filter((name) => name.startsWith("miniature-delhi-") && name !== delhiCache)
     .map((name) => caches.delete(name)))));
 });
-registerRoute(({ url, sameOrigin }) => sameOrigin && url.pathname === "/maps/delhi-2d-v1.html", new CacheFirst({ cacheName: "miniature-flat-maps" }));
 for (const page of ["blog", "contact"]) {
   registerRoute(new NavigationRoute(createHandlerBoundToURL(`${page}/index.html`), {
     allowlist: [new RegExp(`^/${page}/?(?:\\?|$)`)],

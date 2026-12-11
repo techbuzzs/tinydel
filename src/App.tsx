@@ -1,5 +1,5 @@
 import { useLocale } from "./lib/locale";
-import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { CityBrand, CityPicker } from "./components/CityPicker";
 import { cities, cityFromUrl, cityIcon, isRegionalCity, regionalMapModes, type CityId, type DetailState, type DownloadMode, type RegionalCity } from "./lib/cities";
 import { loadCityPack, type CityPack } from "./lib/cityPacks";
@@ -20,7 +20,7 @@ class MapBoundary extends Component<{ city: CityId; cityPicker: ReactNode; messa
   render() {
     if (this.state.failed && this.props.city === "delhi") return (
       <main>
-        <iframe title="Delhi NCR 2D map" src="/maps/delhi-2d-v1.html" style={{ width: "100%", height: "100dvh", border: 0 }} />
+        <FlatDelhi />
         <div className="top-controls">{this.props.cityPicker}</div>
       </main>
     );
@@ -28,6 +28,30 @@ class MapBoundary extends Component<{ city: CityId; cityPicker: ReactNode; messa
       <main className="city-opening"><CityBrand city={this.props.city} /><div className="top-controls">{this.props.cityPicker}</div><p role="alert">{this.props.message}</p></main>
     ) : this.props.children;
   }
+}
+
+function FlatDelhi({ onReady }: { onReady?: () => void }) {
+  const { t, language } = useLocale();
+  const frame = useRef<HTMLIFrameElement>(null);
+  const translateMap = useCallback(() => {
+    const doc = frame.current?.contentDocument;
+    if (!doc?.querySelector("svg")) return;
+    doc.documentElement.lang = language;
+    for (const [selector, phrase] of [["h1", "Delhi NCR · 2D map"], ["header p", "Landmarks and mapped Metro lines"]]) {
+      const el = doc.querySelector(selector);
+      if (el) el.textContent = t(phrase);
+    }
+    doc.querySelector("#larger")?.setAttribute("aria-label", t("Zoom in"));
+    doc.querySelector("#smaller")?.setAttribute("aria-label", t("Zoom out"));
+    for (const label of doc.querySelectorAll("svg text")) {
+      const key = label.getAttribute("data-label") ?? label.textContent ?? "";
+      label.setAttribute("data-label", key);
+      label.textContent = t(key);
+    }
+  }, [language, t]);
+  useEffect(translateMap, [translateMap]);
+  return <iframe ref={frame} title={t("Delhi NCR · 2D map")} src="/maps/delhi-2d-v1.html"
+    style={{ width: "100%", height: "100dvh", border: 0 }} onLoad={() => { translateMap(); onReady?.(); }} />;
 }
 
 function initialMode(key: string, fallback: DownloadMode): DownloadMode {
@@ -42,6 +66,7 @@ function initialMode(key: string, fallback: DownloadMode): DownloadMode {
 export default function App() {
   const { t } = useLocale();
   const [{ city, starter }, setDestination] = useState<{ city: CityId; starter?: Promise<CityPack> }>(() => ({ city: cityFromUrl() }));
+  const [delhi3D, setDelhi3D] = useState(() => new URLSearchParams(location.hash.slice(1)).has("v"));
   const [globalMode, setGlobalMode] = useState(() => initialMode(preference, "automatic"));
   const [regionalModes, setRegionalModes] = useState(() => Object.fromEntries(
     (Object.keys(regionalMapModes) as RegionalCity[]).map((id) => [id, initialMode(`${preference}:${id}`, "manual")]),
@@ -64,6 +89,7 @@ export default function App() {
       setDetailStates((saved) => saved[city] === "loading" ? { ...saved, [city]: "idle" } : saved);
       setReadyCity(undefined);
       setRequested(undefined);
+      setDelhi3D(next === "delhi" && new URLSearchParams(location.hash.slice(1)).has("v"));
       setDestination({ city: next });
     };
     window.addEventListener("popstate", update);
@@ -90,7 +116,7 @@ export default function App() {
   }, [ready]);
 
   useEffect(() => {
-    if (city !== "delhi" || !ready || state === "ready" || state === "error" ||
+    if (city !== "delhi" || (!delhi3D && requested !== city) || !ready || state === "ready" || state === "error" ||
       (mode === "manual" && requested !== city)) return;
     if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
     let cancelled = false;
@@ -117,7 +143,7 @@ export default function App() {
       port?.close();
     };
     // A loading state must not cancel its own message channel.
-  }, [city, ready, mode, requested, updateDetail]);
+  }, [city, delhi3D, ready, mode, requested, updateDetail]);
 
   function choose(next: CityId) {
     if (next === city) return;
@@ -133,6 +159,7 @@ export default function App() {
     setDetailStates((saved) => saved[city] === "loading" ? { ...saved, [city]: "idle" } : saved);
     setRequested(undefined);
     setReadyCity(undefined);
+    setDelhi3D(false);
     setDestination({ city: next, starter: nextStarter });
   }
 
@@ -156,7 +183,12 @@ export default function App() {
   return (
     <MapBoundary key={city} city={city} cityPicker={cityPicker} message={t("Map unavailable. Reload this city when online.")}>
         <Suspense fallback={<main className="city-opening"><CityBrand city={city} /><div className="top-controls">{cityPicker}</div><p role="status">{t("Opening {city}…", { city: t(cities[city].name) })}</p></main>}>
-          {city === "delhi" ? <DelhiMap cityPicker={cityPicker} onReady={markReady} /> : (
+          {city === "delhi" ? (delhi3D ? <DelhiMap cityPicker={<>{cityPicker}<button type="button" className="city-picker-trigger glass"
+              onClick={() => { history.replaceState(null, "", location.pathname + location.search); setDelhi3D(false); }}>{t("2D map")}</button></>} onReady={markReady} /> : <main>
+            <FlatDelhi onReady={markReady} />
+            <div className="top-controls">{cityPicker}<button className="city-picker-trigger glass" type="button"
+              onClick={() => { setReadyCity(undefined); setDelhi3D(true); }}>{t("Explore in 3D")}</button></div>
+          </main>) : (
             <CityPreview city={city} starter={starter} cityPicker={cityPicker} onReady={markReady} onDetail={updateDetail}
               mode={mode} requested={requested === city} onRequest={download} />
           )}

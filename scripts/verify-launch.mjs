@@ -4,7 +4,7 @@ import { build } from "esbuild";
 import { chromium, devices, webkit } from "@playwright/test";
 
 const server = process.argv[2] ?? "http://127.0.0.1:4173";
-const knownCities = ["Delhi NCR", "Mumbai", "Pune", "Kolkata", "Bhubaneswar", "Chennai", "Bengaluru", "Patna", "Gaya", "Indore", "Hyderabad"];
+const knownCities = ["Delhi NCR", "Mumbai", "Pune", "Kolkata", "Bhubaneswar", "Chennai", "Bengaluru", "Patna", "Gaya", "Indore", "Hyderabad", "Howrah", "Secunderabad"];
 const bundle = await build({ entryPoints: ["deploy/cloudflare/worker.ts"], bundle: true, write: false, format: "esm" });
 const { default: worker } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString("base64")}`);
 const shell = await readFile("dist/index.html");
@@ -61,6 +61,9 @@ if (!process.env.ONLY_WEBKIT) {
       try {
         const page = await context.newPage();
         await page.goto(server);
+        await page.frameLocator("iframe").getByRole("img").waitFor();
+        assert.ok(await page.evaluate(() => !performance.getEntriesByType("resource").some(r => /HudOverlay-|three-renderer-|\/tiles\/|\/terrain.json/.test(r.name))));
+        await page.getByRole("button", { name: "Explore in 3D" }).click();
         await page.waitForFunction(() => performance.getEntriesByName("tinydel:opening-map").length);
         if (mobile) await page.getByRole("button", { name: "Show overview map" }).waitFor();
         assert.equal(await page.getByRole("button", { name: "Change city" }).evaluate((el) => el.closest(".top-controls") !== null), true);
@@ -100,7 +103,9 @@ if (!process.env.ONLY_WEBKIT) {
     });
     const page = await context.newPage();
     await page.goto(server);
-    const map = page.frameLocator('iframe[title="Delhi NCR 2D map"]');
+    await page.getByRole("button", { name: "Explore in 3D" }).click();
+    await page.getByRole("button", {name: "Explore in 3D"}).waitFor({state:"detached"});
+    const map = page.frameLocator("iframe");
     await map.getByRole("img", { name: "Delhi NCR landmarks and Metro lines" }).waitFor();
     await map.getByRole("button", { name: "Zoom in" }).click();
     await page.getByRole("button", { name: "Change city" }).click();

@@ -24,7 +24,7 @@ export default defineConfig({
       name: "tinydel-default-tile-preloads",
       transformIndexHtml(_html, context) {
         if (context.path !== "/index.html" && context.path !== "/") return;
-        const tiles = starterTiles.slice(0, 4).map((id) => `/tiles/${id}.json`);
+
         const previews = Object.fromEntries((Object.keys(cities) as (keyof typeof cities)[])
           .filter((city) => city !== "delhi").map((city) => [city, cityPackPath(city, "starter")]));
         return [{
@@ -34,8 +34,7 @@ export default defineConfig({
   const previews = ${JSON.stringify(previews)};
   const city = new URLSearchParams(location.search).get("city");
   const preview = Object.hasOwn(previews, city);
-  const paths = preview ? [previews[city]] : ["/tiles/index.json", "/data/terrain.json"];
-  if (!preview && !new URLSearchParams(location.hash.slice(1)).has("v")) paths.push(...${JSON.stringify(tiles)});
+  const paths = preview ? [previews[city]] : [];
   for (const path of paths) {
     const link = document.createElement("link");
     link.rel = "preload";
@@ -85,7 +84,6 @@ export default defineConfig({
       },
       injectManifest: {
         maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
-        globIgnores: ["maps/delhi-2d-v1.html"],
         globPatterns: [
           "**/*.{js,css,html,png,svg}",
           "tiles/index.json",
