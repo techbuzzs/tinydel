@@ -38,9 +38,15 @@ export function isRegionalCity(city: CityId): city is RegionalCity {
 export type DownloadMode = "automatic" | "manual";
 export type DetailState = "idle" | "loading" | "ready" | "error";
 
+export function isPickerOnlyCity(city: unknown): city is "howrah" | "secunderabad" {
+  return city === "howrah" || city === "secunderabad";
+}
+
 export function cityFromUrl() {
+  const picked = history.state?.pickedCity;
+  if (!new URLSearchParams(location.search).has("city") && isPickerOnlyCity(picked)) return picked;
   const city = new URLSearchParams(location.search).get("city") ?? "delhi";
-  return Object.hasOwn(cities, city) ? city as CityId : "delhi";
+  return !isPickerOnlyCity(city) && Object.hasOwn(cities, city) ? city as CityId : "delhi";
 }
 
 export const cityTitle = (city: CityId) => cities[city].name + " in Miniature";

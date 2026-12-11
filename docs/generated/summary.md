@@ -1,5 +1,7 @@
 # Change summary
 
+- Howrah and Secunderabad open through Change city. Old city links return to the TinyDel homepage. Picker selections use browser history so Back and Forward work without publishing a city URL.
+
 - Howrah and Secunderabad now open optional 3D scenes from their existing street maps and on-demand building footprints. Buildings use illustrative heights. The scenes include station models, Howrah Bridge and Secunderabad Clock Tower. With WebGL unavailable, selecting 3D keeps the 2D map interactive and skips the renderer and building downloads.
 
 - Delhi opens with a lightweight, zoomable 2D Metro and landmark map. The 3D viewer opens on request or from an existing shared camera link. Added Howrah and Secunderabad 2D maps with attributed OpenStreetMap streets, railways, water and building detail. Added on-demand Punjabi and Tamil dictionaries alongside English, Hindi and Bangla, including translated Delhi map labels.

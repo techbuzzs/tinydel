@@ -1,7 +1,7 @@
 import { useLocale } from "./lib/locale";
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { CityBrand, CityPicker } from "./components/CityPicker";
-import { cities, cityFromUrl, cityIcon, isRegionalCity, regionalMapModes, type CityId, type DetailState, type DownloadMode, type RegionalCity } from "./lib/cities";
+import { cities, cityFromUrl, cityIcon, isPickerOnlyCity, isRegionalCity, regionalMapModes, type CityId, type DetailState, type DownloadMode, type RegionalCity } from "./lib/cities";
 import { loadCityPack, type CityPack } from "./lib/cityPacks";
 import { trackSharedOpening } from "./lib/shareAnalytics";
 
@@ -151,11 +151,11 @@ export default function App() {
     const nextStarter = next === "delhi" ? undefined : loadCityPack(next, "starter").then(({ data }) => data);
     void nextStarter?.catch(() => undefined);
     const url = new URL(location.href);
-    if (next === "delhi") url.searchParams.delete("city");
+    if (next === "delhi" || isPickerOnlyCity(next)) url.searchParams.delete("city");
     else url.searchParams.set("city", next);
     url.searchParams.delete("via");
     url.hash = "";
-    history.pushState(null, "", url);
+    history.pushState(isPickerOnlyCity(next) ? { pickedCity: next } : null, "", url);
     setDetailStates((saved) => saved[city] === "loading" ? { ...saved, [city]: "idle" } : saved);
     setRequested(undefined);
     setReadyCity(undefined);

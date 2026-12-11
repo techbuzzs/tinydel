@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
-import { cities, cityPackPath } from "./src/lib/cities";
+import { cities, cityPackPath, isPickerOnlyCity } from "./src/lib/cities";
 
 const starterTiles: string[] = JSON.parse(
   readFileSync(new URL("./public/tiles/starter.json", import.meta.url), "utf8"),
@@ -26,7 +26,7 @@ export default defineConfig({
         if (context.path !== "/index.html" && context.path !== "/") return;
 
         const previews = Object.fromEntries((Object.keys(cities) as (keyof typeof cities)[])
-          .filter((city) => city !== "delhi").map((city) => [city, cityPackPath(city, "starter")]));
+          .filter((city) => city !== "delhi" && !isPickerOnlyCity(city)).map((city) => [city, cityPackPath(city, "starter")]));
         return [{
           tag: "script",
           injectTo: "head",

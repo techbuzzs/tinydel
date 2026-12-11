@@ -1,4 +1,5 @@
 import telemetry from "../../worker/index";
+import { isPickerOnlyCity } from "../../src/lib/cities";
 import { contact, type ContactEnv } from "../../worker/contact";
 import { shareEvents, type ShareEnv } from "../../worker/shareEvents";
 import { withSharePreview } from "../../worker/sharePreview";
@@ -31,6 +32,9 @@ export default {
           },
         });
       }
+    }
+    if ((url.pathname === "/" || url.pathname === "/index.html") && isPickerOnlyCity(url.searchParams.get("city"))) {
+      return Response.redirect(new URL("/#", url.origin), 302);
     }
     if (url.pathname === "/api/contact") return contact(request, env);
     if (url.pathname === "/api/share-events") return shareEvents(request, env);

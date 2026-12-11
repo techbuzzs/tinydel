@@ -6,7 +6,7 @@ import { CityBrand } from "../components/CityPicker";
 import { ShareView } from "../components/ShareView";
 import ThemeSwitcher from "../components/ThemeSwitcher";
 import { loadCityPack, type CityPack } from "../lib/cityPacks";
-import { cities, isRegionalCity, type DetailState, type DownloadMode, type PreviewCity } from "../lib/cities";
+import { cities, isPickerOnlyCity, isRegionalCity, type DetailState, type DownloadMode, type PreviewCity } from "../lib/cities";
 import { downloadPostcard, makePostcard } from "../lib/postcard";
 import { APP_CONFIG } from "../lib/appConfig";
 import { readRegionalScene, regionalPoint, regionalScenes, regionalTilesSaved, type RegionalCity, type RegionalLayer, type RegionalScenePack } from "../lib/regionalScene";
@@ -319,6 +319,7 @@ export default function CityPreview({ city, starter, cityPicker, onReady, onDeta
   }
 
   function makeShareUrl(value: string) {
+    if (isPickerOnlyCity(city)) return new URL("/", location.origin).href;
     if (!data) return location.href;
     const lon = data.centre[0] + view.x / longitudeScale(data);
     const lat = data.centre[1] - view.y / latitudeScale;

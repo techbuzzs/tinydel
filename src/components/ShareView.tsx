@@ -43,7 +43,7 @@ export function ShareView({ city, note, setNote, makeUrl, savePostcard, close }:
     return target.href;
   }
   function rememberView() {
-    history.replaceState(null, "", makeUrl(note));
+    history.replaceState(history.state, "", makeUrl(note));
   }
   async function copy() {
     const url = link("copy");
