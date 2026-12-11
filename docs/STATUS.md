@@ -1,5 +1,7 @@
 # Implementation status, assumptions and blockers
 
+The [December expansion review](REVIEW.md) covers the released city picker, 2D and optional 3D maps, language packs, mobile measurements and pending verification through `e493b39`.
+
 ## Pune 3D and the Delhi airport selector · 6 December 2026 IST
 
 Pune uses the existing 65 KiB gzip 2D starter. Its on-demand pack adds 8,419 building footprints across nine focus areas, mapped streets and rivers, five original landmark models, three Metro alignments, two rail corridors and a station and landmark radar. Heights come from OSM tags where available and use placeholders elsewhere. The Purple and Aqua panels show published service hours and headways. The Pink Line is displayed as a mapped alignment with phased service. Rail and metro movement is simulated. Delhi still has a broader terrain and transport data stack. Pune-wide terrain relief, full metropolitan building coverage and station-by-station live departure feeds remain pending. [OpenStreetMap](https://www.openstreetmap.org/copyright) · [Maha Metro timetable](https://www.punemetrorail.org/time-table?lang=en-US) · [PMRDA Pink Line](https://www.pmrda.gov.in/en/pune-metro-line-3/maan-hinjawadi-shivajinagar-metro-line/)

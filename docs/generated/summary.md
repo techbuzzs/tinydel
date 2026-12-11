@@ -1,5 +1,7 @@
 # Change summary
 
+The [December expansion review](../REVIEW.md) covers the released city picker, 2D and optional 3D maps, language packs, mobile measurements and pending verification through `e493b39`.
+
 - Howrah and Secunderabad open through Change city. Old city links return to the TinyDel homepage. Picker selections use browser history so Back and Forward work without publishing a city URL.
 
 - Howrah and Secunderabad now open optional 3D scenes from their existing street maps and on-demand building footprints. Buildings use illustrative heights. The scenes include station models, Howrah Bridge and Secunderabad Clock Tower. With WebGL unavailable, selecting 3D keeps the 2D map interactive and skips the renderer and building downloads.

@@ -1,5 +1,7 @@
 # Technical guide
 
+The [December expansion review](REVIEW.md) covers the released city picker, 2D and optional 3D maps, language packs, mobile measurements and pending verification through `e493b39`.
+
 ## Phase 2 data and rendering
 
 The regional bake reads Geofabrik Northern Zone OpenStreetMap data and assembled multipolygons. It clips features to 2 km tiles and preserves building height provenance, land-use classes, flyover decks and land/water rings. The airport payload preserves separate runway, taxiway, apron and terminal geometry. The renderer uses the Airport Authority of India threshold coordinates and headings for visual flight estimation. [Geofabrik Northern Zone](https://download.geofabrik.de/asia/india/northern-zone.html) · [AAI VIDP AD 2.12](https://aim-india.aai.aero.in/eAIP_Archive/22-01-2026/eAIP/IN-AD%202.1VIDP-en-GB.html)

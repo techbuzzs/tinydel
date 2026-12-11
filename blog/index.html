@@ -19,6 +19,12 @@
     <article>
       <h1>How we built Delhi NCR in Miniature</h1>
       <p class="intro">From real building footprints to a map you can reopen offline, here’s how we put Delhi NCR in the browser.</p>
+      <section aria-labelledby="cities-title">
+        <h2 id="cities-title">A lighter first map, from Delhi to Howrah</h2>
+        <p>Delhi now opens in 2D. You can zoom and explore on a phone without WebGL. Choose Explore in 3D when you want to see the buildings. In our throttled mobile tests on both TinyDel sites, the first Delhi map appeared in about four seconds, down from about sixteen.</p>
+        <p>Open Change city to visit Howrah near Kolkata or Secunderabad beside Hyderabad. In their optional 3D views, look for Howrah Junction and the bridge, or Secunderabad Junction and the Clock Tower. The building outlines come from OpenStreetMap and their heights are illustrative. Sharing either city takes your reader to the TinyDel homepage.</p>
+        <p>The expansion also brings Kolkata, Bhubaneswar, Chennai, Bengaluru, Patna, Gaya and Indore into the miniature atlas. English opens by default. In Change city you can choose Hindi, Bangla, Punjabi or Tamil. Your browser remembers the selection and downloads the chosen language pack on demand.</p>
+      </section>
       <section aria-labelledby="map-title">
         <h2 id="map-title">From map data to 3D</h2>
         <p>We turn OpenStreetMap buildings, roads, water and land use into two-kilometre tiles. Building heights use map tags where available and estimates where needed. Three.js renders those tiles in an orthographic view over Copernicus elevation data. <a href="https://www.openstreetmap.org/copyright">OpenStreetMap attribution</a> · <a href="https://download.geofabrik.de/asia/india/northern-zone.html">Geofabrik extract</a> · <a href="https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM">Copernicus DEM</a> · <a href="https://threejs.org/">Three.js</a></p>
@@ -35,7 +41,7 @@
       </section>
       <section aria-labelledby="offline-title">
         <h2 id="offline-title">The map first, then offline storage</h2>
-        <p>The opening view loads nearby tiles first and can display the area while a late tile finishes. After the first render, a service worker saves the starter map in batches of up to three tiles. A copied view link carries the camera, layer settings and optional note in its URL fragment. Cloudflare Workers Static Assets serves the files and the same-origin API. <a href="https://developer.chrome.com/docs/workbox/precaching-with-workbox">Workbox precaching</a> · <a href="https://developers.cloudflare.com/workers/static-assets/">Cloudflare Static Assets</a></p>
+        <p>Delhi’s 3D view loads nearby tiles first and can display the area while a late tile finishes. After the first render, a service worker saves the starter map in batches of up to three tiles. A copied view link carries the camera, layer settings and optional note in its URL fragment. Cloudflare Workers Static Assets serves the files and the same-origin API. <a href="https://developer.chrome.com/docs/workbox/precaching-with-workbox">Workbox precaching</a> · <a href="https://developers.cloudflare.com/workers/static-assets/">Cloudflare Static Assets</a></p>
       </section>
       <section aria-labelledby="miniatures-title">
         <h2 id="miniatures-title">Other places in miniature</h2>

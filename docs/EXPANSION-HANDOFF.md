@@ -1,5 +1,7 @@
 # TinyDel expansion handoff
 
+The [December expansion review](REVIEW.md) covers the released city picker, 2D and optional 3D maps, language packs, mobile measurements and pending verification through `e493b39`.
+
 ## Starting point
 
 Use the reviewed Pune and NCR-airport baseline on the TinyDel expansion branch. Read AGENTS.md, inputs.md and docs/STATUS.md first. The live Pune deployment has passed desktop and mobile Chromium checks on both hostnames. Pune's opening map is about 65 KiB gzip. Its larger 3D scene is fetched on demand, and can be reopened offline once saved. Pune and Mumbai use one viewer-triggered, 60-second flight snapshot. Delhi's airport selector uses one existing NCR snapshot.
