@@ -14,6 +14,23 @@ export const cities = {
 
 export type CityId = keyof typeof cities;
 export type PreviewCity = Exclude<CityId, "delhi">;
+export const regionalMapModes = {
+  mumbai: "optional",
+  pune: "optional",
+  kolkata: "tiled",
+  bhubaneswar: "tiled",
+  chennai: "tiled",
+  bengaluru: "tiled",
+  patna: "on-demand",
+  gaya: "on-demand",
+  indore: "on-demand",
+} as const satisfies Partial<Record<PreviewCity, "optional" | "on-demand" | "tiled">>;
+export type RegionalCity = keyof typeof regionalMapModes;
+
+export function isRegionalCity(city: CityId): city is RegionalCity {
+  return Object.hasOwn(regionalMapModes, city);
+}
+
 export type DownloadMode = "automatic" | "manual";
 export type DetailState = "idle" | "loading" | "ready" | "error";
 

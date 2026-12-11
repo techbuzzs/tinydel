@@ -20,7 +20,7 @@ export function CityBrand({ city }: { city: CityId }) {
   );
 }
 
-export function CityPicker({ city, choose, mode, setMode, state, ready, detailOnDemand, tiledDetail, download }: {
+export function CityPicker({ city, choose, mode, setMode, state, ready, detailOnDemand, tiledDetail, download, onOpen }: {
   city: CityId;
   choose: (city: CityId) => void;
   mode: DownloadMode;
@@ -30,6 +30,7 @@ export function CityPicker({ city, choose, mode, setMode, state, ready, detailOn
   detailOnDemand: boolean;
   tiledDetail: boolean;
   download: () => void;
+  onOpen?: () => void;
 }) {
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
@@ -53,7 +54,10 @@ export function CityPicker({ city, choose, mode, setMode, state, ready, detailOn
       trigger.current?.focus();
     }}>
       <button ref={trigger} type="button" className="city-picker-trigger glass" aria-label={t("Change city")}
-        title={t("Change city")} aria-expanded={open} aria-controls="city-picker-panel" onClick={() => setOpen(!open)}>
+        title={t("Change city")} aria-expanded={open} aria-controls="city-picker-panel" onClick={() => {
+          if (!open) onOpen?.();
+          setOpen(!open);
+        }}>
         <MapPin size={17} aria-hidden="true" /><span>{t("Change city")}</span><ChevronDown size={13} aria-hidden="true" />
       </button>
       {open && (

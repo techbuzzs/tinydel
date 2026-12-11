@@ -13,7 +13,7 @@ const cacheName = "city-miniatures-packs-v1";
 export async function loadCityPack(
   city: PreviewCity,
   kind: "starter" | "detail",
-  signal: AbortSignal,
+  signal?: AbortSignal,
   cacheOnly = false,
 ): Promise<{ data: CityPack; saved: boolean }> {
   const path = cityPackPath(city, kind);

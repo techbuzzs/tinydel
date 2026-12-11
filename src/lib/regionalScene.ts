@@ -1,4 +1,6 @@
-export type RegionalCity = "mumbai" | "pune" | "kolkata" | "bhubaneswar" | "chennai" | "bengaluru" | "patna" | "gaya" | "indore";
+import { regionalMapModes, type RegionalCity } from "./cities";
+
+export type { RegionalCity } from "./cities";
 export type RegionalLayer = "city" | "metro" | "rail" | "bus" | "tram" | "airport" | "flights";
 export type RegionalView = { x: number; y: number; zoom: number };
 export type RegionalRoute = {
@@ -29,8 +31,6 @@ type RegionalSceneConfig = {
   airportName: string;
   flightFeed?: "mumbai" | "pune";
   explorePlaces?: boolean;
-  detailOnDemand?: boolean;
-  tiledDetail?: boolean;
   schedules?: Partial<Record<RegionalRoute["mode"], { url: string; label: string }>>;
   landmarks: [string, number, number][];
 };
@@ -51,7 +51,7 @@ export const regionalScenes: Record<RegionalCity, RegionalSceneConfig> = {
       ["Pune Airport", 73.9197, 18.5821]],
   },
   kolkata: {
-    explorePlaces: true, detailOnDemand: true, tiledDetail: true, centre: [88.351, 22.557], airport: [88.4467, 22.6505],
+    explorePlaces: true, centre: [88.351, 22.557], airport: [88.4467, 22.6505],
     airportName: "Kolkata Airport",
     landmarks: [["Victoria Memorial", 88.3426, 22.5449], ["Howrah Bridge", 88.3476, 22.5851],
       ["Indian Museum", 88.3511, 22.5581], ["Howrah Junction", 88.3427, 22.5839], ["Kolkata Airport", 88.4467, 22.6505]],
@@ -61,7 +61,7 @@ export const regionalScenes: Record<RegionalCity, RegionalSceneConfig> = {
     },
   },
   bhubaneswar: {
-    explorePlaces: true, detailOnDemand: true, tiledDetail: true, centre: [85.836, 20.277], airport: [85.8175, 20.2532],
+    explorePlaces: true, centre: [85.836, 20.277], airport: [85.8175, 20.2532],
     airportName: "Biju Patnaik International Airport",
     landmarks: [["Lingaraj Temple", 85.8334, 20.2382], ["Mukteshwar Temple", 85.8403, 20.2426],
       ["Odisha State Museum", 85.8407, 20.2563], ["Bhubaneswar Railway Station", 85.8439, 20.2661],
@@ -72,7 +72,7 @@ export const regionalScenes: Record<RegionalCity, RegionalSceneConfig> = {
     },
   },
   chennai: {
-    explorePlaces: true, detailOnDemand: true, tiledDetail: true, centre: [80.256, 13.065], airport: [80.1735, 12.9849],
+    explorePlaces: true, centre: [80.256, 13.065], airport: [80.1735, 12.9849],
     airportName: "Chennai International Airport",
     landmarks: [["Chennai Central", 80.2757, 13.0825], ["Kapaleeshwarar Temple", 80.2697, 13.0337],
       ["Fort St George", 80.2878, 13.0802], ["Marina Lighthouse", 80.2792, 13.0393],
@@ -83,7 +83,7 @@ export const regionalScenes: Record<RegionalCity, RegionalSceneConfig> = {
     },
   },
   bengaluru: {
-    explorePlaces: true, detailOnDemand: true, tiledDetail: true, centre: [77.597, 12.980], airport: [77.7064, 13.1987],
+    explorePlaces: true, centre: [77.597, 12.980], airport: [77.7064, 13.1987],
     airportName: "Kempegowda International Airport",
     landmarks: [["Vidhana Soudha", 77.5912, 12.9795], ["Cubbon Park", 77.5929, 12.9763],
       ["Lalbagh", 77.5848, 12.9507], ["KSR Bengaluru", 77.5699, 12.9783],
@@ -94,7 +94,7 @@ export const regionalScenes: Record<RegionalCity, RegionalSceneConfig> = {
     },
   },
   patna: {
-    explorePlaces: true, detailOnDemand: true, centre: [85.141, 25.611], airport: [85.0915, 25.5935],
+    explorePlaces: true, centre: [85.141, 25.611], airport: [85.0915, 25.5935],
     airportName: "Jay Prakash Narayan International Airport",
     landmarks: [["Golghar", 85.1440, 25.6195], ["Bihar Museum", 85.1180, 25.6100],
       ["Gandhi Maidan", 85.1453, 25.6170], ["Patna Junction", 85.1373, 25.6034],
@@ -102,7 +102,7 @@ export const regionalScenes: Record<RegionalCity, RegionalSceneConfig> = {
     schedules: { rail: { url: "https://enquiry.indianrail.gov.in/mntes/", label: "Indian Railways schedules" } },
   },
   gaya: {
-    explorePlaces: true, detailOnDemand: true, centre: [85.006, 24.791], airport: [84.9478, 24.7470],
+    explorePlaces: true, centre: [85.006, 24.791], airport: [84.9478, 24.7470],
     airportName: "Gaya Airport",
     landmarks: [["Mahabodhi Temple", 84.9912, 24.6959], ["Vishnupad Temple", 85.0159, 24.7784],
       ["Surya Kund", 85.0149, 24.7787], ["Gaya Junction", 84.9988, 24.8040],
@@ -110,17 +110,13 @@ export const regionalScenes: Record<RegionalCity, RegionalSceneConfig> = {
     schedules: { rail: { url: "https://enquiry.indianrail.gov.in/mntes/", label: "Indian Railways schedules" } },
   },
   indore: {
-    explorePlaces: true, detailOnDemand: true, centre: [75.855, 22.719], airport: [75.8017, 22.7276],
+    explorePlaces: true, centre: [75.855, 22.719], airport: [75.8017, 22.7276],
     airportName: "Devi Ahilya Bai Holkar Airport",
     landmarks: [["Rajwada", 75.8566, 22.7197], ["Lal Bagh Palace", 75.8455, 22.7052],
       ["Holkar Stadium", 75.8797, 22.7240], ["Indore Junction", 75.8675, 22.7170],
       ["Devi Ahilya Bai Holkar Airport", 75.8017, 22.7276]],
   },
 };
-
-export function isRegionalCity(city: string): city is RegionalCity {
-  return Object.hasOwn(regionalScenes, city);
-}
 
 export function regionalPoint(city: RegionalCity, lon: number, lat: number): [number, number] {
   const [originLon, originLat] = regionalScenes[city].centre;
@@ -153,7 +149,7 @@ async function readSceneAsset(city: RegionalCity, asset: string, signal: AbortSi
 }
 
 export async function readRegionalScene(city: RegionalCity, signal: AbortSignal) {
-  const { tiledDetail } = regionalScenes[city];
+  const tiledDetail = regionalMapModes[city] === "tiled";
   let file: Awaited<ReturnType<typeof readSceneAsset>>;
   try {
     file = await readSceneAsset(city, tiledDetail ? "scene-v2.json" : "scene-v1.json", signal);

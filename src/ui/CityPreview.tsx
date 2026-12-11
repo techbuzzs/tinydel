@@ -6,10 +6,10 @@ import { CityBrand } from "../components/CityPicker";
 import { ShareView } from "../components/ShareView";
 import ThemeSwitcher from "../components/ThemeSwitcher";
 import { loadCityPack, type CityPack } from "../lib/cityPacks";
-import { cities, type DetailState, type DownloadMode, type PreviewCity } from "../lib/cities";
+import { cities, isRegionalCity, type DetailState, type DownloadMode, type PreviewCity } from "../lib/cities";
 import { downloadPostcard, makePostcard } from "../lib/postcard";
 import { APP_CONFIG } from "../lib/appConfig";
-import { isRegionalCity, readRegionalScene, regionalPoint, regionalScenes, regionalTilesSaved, type RegionalCity, type RegionalLayer, type RegionalScenePack } from "../lib/regionalScene";
+import { readRegionalScene, regionalPoint, regionalScenes, regionalTilesSaved, type RegionalCity, type RegionalLayer, type RegionalScenePack } from "../lib/regionalScene";
 import { RegionalCityControls } from "./RegionalCityControls";
 import { RegionalExplorer } from "./RegionalExplorer";
 import { useFlightFeed } from "./useFlightFeed";
@@ -69,8 +69,9 @@ function compile(pack: CityPack) {
   return paths;
 }
 
-export default function CityPreview({ city, cityPicker, onReady, onDetail, mode, requested, onRequest }: {
+export default function CityPreview({ city, starter, cityPicker, onReady, onDetail, mode, requested, onRequest }: {
   city: PreviewCity;
+  starter?: Promise<CityPack>;
   cityPicker: ReactNode;
   onReady: () => void;
   onDetail: (state: DetailState) => void;
@@ -110,14 +111,15 @@ export default function CityPreview({ city, cityPicker, onReady, onDetail, mode,
 
   useEffect(() => {
     const abort = new AbortController();
-    void loadCityPack(city, "starter", abort.signal).then(({ data: pack }) => {
+    const openingPack = starter ?? loadCityPack(city, "starter", abort.signal).then(({ data }) => data);
+    void openingPack.then((pack) => {
       if (abort.signal.aborted) return;
       setView(initialView(pack));
       setStarterPaths(compile(pack));
       setData(pack);
     }).catch(() => { if (!abort.signal.aborted) setError(true); });
     return () => abort.abort();
-  }, [city]);
+  }, [city, starter]);
 
   useEffect(() => {
     if (!data) return;

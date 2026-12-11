@@ -1,12 +1,13 @@
 import { useLocale } from "./lib/locale";
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import { CityBrand, CityPicker } from "./components/CityPicker";
-import { cities, cityFromUrl, cityIcon, type CityId, type DetailState, type DownloadMode } from "./lib/cities";
+import { cities, cityFromUrl, cityIcon, isRegionalCity, regionalMapModes, type CityId, type DetailState, type DownloadMode, type RegionalCity } from "./lib/cities";
+import { loadCityPack, type CityPack } from "./lib/cityPacks";
 import { trackSharedOpening } from "./lib/shareAnalytics";
-import { isRegionalCity, regionalScenes, type RegionalCity } from "./lib/regionalScene";
 
 const DelhiMap = lazy(() => import("./ui/HudOverlay"));
-const CityPreview = lazy(() => import("./ui/CityPreview"));
+const loadCityPreview = () => import("./ui/CityPreview");
+const CityPreview = lazy(loadCityPreview);
 const preference = "tinydel:map-downloads";
 
 class MapBoundary extends Component<{ city: CityId; cityPicker: ReactNode; message: string; children: ReactNode }, { failed: boolean }> {
@@ -34,12 +35,13 @@ function initialMode(key: string, fallback: DownloadMode): DownloadMode {
 
 export default function App() {
   const { t } = useLocale();
-  const [city, setCity] = useState(cityFromUrl);
+  const [{ city, starter }, setDestination] = useState<{ city: CityId; starter?: Promise<CityPack> }>(() => ({ city: cityFromUrl() }));
   const [globalMode, setGlobalMode] = useState(() => initialMode(preference, "automatic"));
   const [regionalModes, setRegionalModes] = useState(() => Object.fromEntries(
-    (Object.keys(regionalScenes) as RegionalCity[]).map((id) => [id, initialMode(`${preference}:${id}`, "manual")]),
+    (Object.keys(regionalMapModes) as RegionalCity[]).map((id) => [id, initialMode(`${preference}:${id}`, "manual")]),
   ) as Record<RegionalCity, DownloadMode>);
-  const detailOnDemand = isRegionalCity(city) && regionalScenes[city].detailOnDemand === true;
+  const mapMode = isRegionalCity(city) ? regionalMapModes[city] : undefined;
+  const detailOnDemand = mapMode === "tiled" || mapMode === "on-demand";
   const mode = isRegionalCity(city) ? detailOnDemand ? "manual" : regionalModes[city] : globalMode;
   const [readyCity, setReadyCity] = useState<CityId>();
   const [requested, setRequested] = useState<CityId>();
@@ -56,7 +58,7 @@ export default function App() {
       setDetailStates((saved) => saved[city] === "loading" ? { ...saved, [city]: "idle" } : saved);
       setReadyCity(undefined);
       setRequested(undefined);
-      setCity(next);
+      setDestination({ city: next });
     };
     window.addEventListener("popstate", update);
     return () => window.removeEventListener("popstate", update);
@@ -113,6 +115,9 @@ export default function App() {
 
   function choose(next: CityId) {
     if (next === city) return;
+    // Start the selected map while its renderer mounts.
+    const nextStarter = next === "delhi" ? undefined : loadCityPack(next, "starter").then(({ data }) => data);
+    void nextStarter?.catch(() => undefined);
     const url = new URL(location.href);
     if (next === "delhi") url.searchParams.delete("city");
     else url.searchParams.set("city", next);
@@ -122,7 +127,7 @@ export default function App() {
     setDetailStates((saved) => saved[city] === "loading" ? { ...saved, [city]: "idle" } : saved);
     setRequested(undefined);
     setReadyCity(undefined);
-    setCity(next);
+    setDestination({ city: next, starter: nextStarter });
   }
 
   function setDownloadMode(next: DownloadMode) {
@@ -140,12 +145,13 @@ export default function App() {
 
   const cityPicker = <CityPicker city={city} choose={choose} mode={mode} setMode={setDownloadMode}
         state={state} ready={ready} detailOnDemand={detailOnDemand}
-        tiledDetail={isRegionalCity(city) && regionalScenes[city].tiledDetail === true} download={download} />;
+        onOpen={city === "delhi" ? () => { void loadCityPreview().catch(() => undefined); } : undefined}
+        tiledDetail={mapMode === "tiled"} download={download} />;
   return (
     <MapBoundary key={city} city={city} cityPicker={cityPicker} message={t("Map unavailable. Reload this city when online.")}>
         <Suspense fallback={<main className="city-opening"><CityBrand city={city} /><div className="top-controls">{cityPicker}</div><p role="status">{t("Opening {city}…", { city: t(cities[city].name) })}</p></main>}>
           {city === "delhi" ? <DelhiMap cityPicker={cityPicker} onReady={markReady} /> : (
-            <CityPreview city={city} cityPicker={cityPicker} onReady={markReady} onDetail={updateDetail}
+            <CityPreview city={city} starter={starter} cityPicker={cityPicker} onReady={markReady} onDetail={updateDetail}
               mode={mode} requested={requested === city} onRequest={download} />
           )}
         </Suspense>
