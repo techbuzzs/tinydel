@@ -25,8 +25,8 @@ const markers: Record<PreviewCity, [string, number, number][]> = {
   patna: regionalScenes.patna.landmarks.slice(0, 3),
   gaya: regionalScenes.gaya.landmarks.slice(1, 4),
   indore: regionalScenes.indore.landmarks.slice(0, 3),
-  howrah: [["Howrah Junction", 88.3426, 22.5851], ["Howrah Bridge", 88.3468, 22.5852]],
-  secunderabad: [["Secunderabad Junction", 78.5010, 17.4331], ["Clock Tower", 78.4984, 17.4399]],
+  howrah: regionalScenes.howrah.landmarks,
+  secunderabad: regionalScenes.secunderabad.landmarks,
   hyderabad: [["Charminar", 78.4747, 17.3616], ["Hussain Sagar", 78.4738, 17.4238], ["Salar Jung Museum", 78.4804, 17.3713]],
 };
 type View = { x: number; y: number; zoom: number };
@@ -162,26 +162,42 @@ export default function CityPreview({ city, starter, cityPicker, onReady, onDeta
     const timeout = window.setTimeout(() => {
       setSceneStatus("loading");
       onDetail("loading");
+      // Probe the actual scene canvas before downloading the renderer and footprints.
+      try {
+        if (!regionalCanvas.current?.getContext("webgl2", { antialias: true, powerPreference: "low-power" })) {
+          throw new Error("WebGL unavailable");
+        }
+      } catch {
+        setSceneStatus("error");
+        onDetail("error");
+        return;
+      }
       const waitForCache = import.meta.env.PROD && "serviceWorker" in navigator && !navigator.serviceWorker.controller
         ? waitForServiceWorker(abort.signal) : Promise.resolve();
-      void Promise.all([readRegionalScene(regionalCity, abort.signal), loadCityPack(regionalCity, "detail", abort.signal),
+      const useCityPacks = regionalScenes[regionalCity].useCityPacks;
+      const sceneFile = useCityPacks ? undefined : readRegionalScene(regionalCity, abort.signal);
+      void Promise.all([sceneFile, loadCityPack(regionalCity, "detail", abort.signal),
         waitForCache.then(() => {
           abort.signal.throwIfAborted();
           return import("../scene/RegionalCityEngine");
         })]).then(([extra, detail, { default: Engine }]) => {
         if (!regionalCanvas.current || abort.signal.aborted) return;
-        engine.current = new Engine(regionalCanvas.current, regionalCity, extra.pack, detail.data.layers.building ?? []);
+        const pack: RegionalScenePack = extra?.pack ?? {
+          version: 1, routes: [], layers: { ...data.layers, street: detail.data.layers.street ?? [],
+            river: (data.layers.water ?? []).filter(row => row[0] !== row.at(-2) || row[1] !== row.at(-1)) },
+        };
+        engine.current = new Engine(regionalCanvas.current, regionalCity, pack, detail.data.layers.building ?? []);
         setDetailPaths(compile(detail.data));
-        setScene(extra.pack);
-        if (extra.pack.tiles) {
-          void regionalTilesSaved(regionalCity, extra.pack.tiles).then((saved) => {
+        setScene(pack);
+        if (pack.tiles) {
+          void regionalTilesSaved(regionalCity, pack.tiles).then((saved) => {
             if (saved) setOfflineTiles("ready");
           });
         }
         if (sharedScene) setView(initialView(data, regionalCity));
         setEnhanced(true);
         setSceneStatus("idle");
-        onDetail(extra.saved && detail.saved ? "ready" : "error");
+        onDetail((extra?.saved ?? true) && detail.saved ? "ready" : "error");
       }).catch(() => {
         if (abort.signal.aborted) return;
         setSceneStatus("error");

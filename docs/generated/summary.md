@@ -1,5 +1,7 @@
 # Change summary
 
+- Howrah and Secunderabad now open optional 3D scenes from their existing street maps and on-demand building footprints. Buildings use illustrative heights. The scenes include station models, Howrah Bridge and Secunderabad Clock Tower. With WebGL unavailable, selecting 3D keeps the 2D map interactive and skips the renderer and building downloads.
+
 - Delhi opens with a lightweight, zoomable 2D Metro and landmark map. The 3D viewer opens on request or from an existing shared camera link. Added Howrah and Secunderabad 2D maps with attributed OpenStreetMap streets, railways, water and building detail. Added on-demand Punjabi and Tamil dictionaries alongside English, Hindi and Bangla, including translated Delhi map labels.
 
 - 11 December 2026 IST. All ten regional 2D starters now encode successive coordinates as differences. Decoding reproduces the original geometry exactly and existing offline v1 packs remain readable. Delhi can display an on-demand 2D Metro and landmark map when the 3D view fails. The fallback supports zoom and city switching.

@@ -26,6 +26,8 @@ export const regionalMapModes = {
   patna: "on-demand",
   gaya: "on-demand",
   indore: "on-demand",
+  howrah: "on-demand",
+  secunderabad: "on-demand",
 } as const satisfies Partial<Record<PreviewCity, "optional" | "on-demand" | "tiled">>;
 export type RegionalCity = keyof typeof regionalMapModes;
 

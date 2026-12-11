@@ -89,7 +89,7 @@ function geography(layers: RegionalTile["layers"], ground?: Ground) {
     if (vertices.length) meshes.push(surface(vertices, colour, false, ground));
   }
   for (const [kind, width, y, colour] of [["coast", 6, 1, 0x6a9398], ["river", 24, 0.5, 0x79a4a3],
-    ["street", 5.5, 1.1, 0xeee3cc], ["secondary", 8, 1.4, 0xe9dbbe], ["road", 14, 1.7, 0xf2e1c4],
+    ["rail", 5, 1.85, 0x776d63], ["street", 5.5, 1.1, 0xeee3cc], ["secondary", 8, 1.4, 0xe9dbbe], ["road", 14, 1.7, 0xf2e1c4],
     ["taxiway", 18, 2.6, 0x646d6d], ["runway", 56, 3, 0x596a6a], ["runway", 4, 3.3, 0xd3d3c2]] as const) {
     if (layers[kind]?.length) meshes.push(paths(layers[kind], width, y, colour, ground));
   }

@@ -27,8 +27,9 @@ export type RegionalScenePack = {
 
 type RegionalSceneConfig = {
   centre: [number, number];
-  airport: [number, number];
-  airportName: string;
+  airport?: [number, number];
+  airportName?: string;
+  useCityPacks?: boolean;
   flightFeed?: "mumbai" | "pune";
   explorePlaces?: boolean;
   schedules?: Partial<Record<RegionalRoute["mode"], { url: string; label: string }>>;
@@ -36,6 +37,14 @@ type RegionalSceneConfig = {
 };
 
 export const regionalScenes: Record<RegionalCity, RegionalSceneConfig> = {
+  howrah: {
+    centre: [88.3426, 22.5851], useCityPacks: true, explorePlaces: true,
+    landmarks: [["Howrah Junction", 88.3426, 22.5851], ["Howrah Bridge", 88.3476, 22.5851]],
+  },
+  secunderabad: {
+    centre: [78.5010, 17.4331], useCityPacks: true, explorePlaces: true,
+    landmarks: [["Secunderabad Junction", 78.5010, 17.4331], ["Clock Tower", 78.4984, 17.4399]],
+  },
   mumbai: {
     flightFeed: "mumbai",
     centre: [72.837, 18.953], airport: [72.8656, 19.0896], airportName: "Mumbai Airport",

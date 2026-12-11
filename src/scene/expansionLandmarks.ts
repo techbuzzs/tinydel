@@ -35,16 +35,7 @@ export function makeExpansionLandmarks(city: Exclude<RegionalCity, "mumbai" | "p
   }
 
   const [landmark, secondary, museum, station, airport] = places;
-  if (city === "kolkata") {
-    part(landmark, cream, [120, 8, 88], [0, 4, 0]);
-    part(landmark, cream, [101, 20, 66], [0, 15, 0]);
-    part(landmark, cream, [34, 16, 34], [0, 30, 0], tower);
-    part(landmark, cream, [38, 33, 38], [0, 36, 0], dome);
-    part(landmark, steel, [3, 8, 3], [0, 55, 0]);
-    for (const x of [-42, 42]) for (const z of [-24, 24]) {
-      part(landmark, cream, [14, 11, 14], [x, 29, z]);
-      part(landmark, cream, [17, 13, 17], [x, 35, z], dome);
-    }
+  function makeBridge() {
     secondary.rotation.y = -0.36;
     part(secondary, steel, [670, 6, 29], [0, 18, 0]);
     for (const z of [-16, 16]) {
@@ -55,6 +46,33 @@ export function makeExpansionLandmarks(city: Exclude<RegionalCity, "mumbai" | "p
         part(secondary, steel, [3, rise, 3], [i * 38, 20 + rise / 2, z]);
       }
     }
+  }
+  if (city === "howrah" || city === "secunderabad") {
+    part(landmark, city === "howrah" ? red : cream, [142, 19, 42], [0, 10, 0]);
+    part(landmark, roof, [151, 4, 47], [0, 21, 0]);
+    for (const x of [-47, 0, 47]) part(landmark, cream, [17, 26, 15], [x, 14, 21]);
+    if (city === "howrah") {
+      makeBridge();
+    } else {
+      part(secondary, stone, [12, 4, 12], [0, 2, 0]);
+      part(secondary, cream, [7, 23, 7], [0, 15, 0]);
+      part(secondary, red, [9, 8, 9], [0, 29, 0]);
+      part(secondary, cream, [5, 5, 1], [0, 29, 4.5]);
+      part(secondary, roof, [10, 7, 10], [0, 36, 0], tower);
+    }
+    return group;
+  }
+  if (city === "kolkata") {
+    part(landmark, cream, [120, 8, 88], [0, 4, 0]);
+    part(landmark, cream, [101, 20, 66], [0, 15, 0]);
+    part(landmark, cream, [34, 16, 34], [0, 30, 0], tower);
+    part(landmark, cream, [38, 33, 38], [0, 36, 0], dome);
+    part(landmark, steel, [3, 8, 3], [0, 55, 0]);
+    for (const x of [-42, 42]) for (const z of [-24, 24]) {
+      part(landmark, cream, [14, 11, 14], [x, 29, z]);
+      part(landmark, cream, [17, 13, 17], [x, 35, z], dome);
+    }
+    makeBridge();
   } else if (city === "chennai") {
     part(landmark, red, [144, 20, 51], [0, 11, 0]);
     part(landmark, cream, [150, 3, 54], [0, 23, 0]);

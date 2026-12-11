@@ -31,7 +31,8 @@ export function RegionalCityControls({ city, layer, setLayer, routes, mapSurface
   const { flightFeed, airport, airportName, schedules } = regionalScenes[city];
   const published = route && schedules?.[route.mode];
   const terminals = city === "chennai" && route ? chennaiTerminalSchedules[route.id] : undefined;
-  const available = new Set<RegionalLayer>(["city", flightFeed ? "flights" : "airport", ...routes.map(({ mode }) => mode)]);
+  const available = new Set<RegionalLayer>(["city", ...routes.map(({ mode }) => mode)]);
+  if (airport) available.add(flightFeed ? "flights" : "airport");
   const cityMotion = available.has("bus") ? "Simulated buses and trains"
     : available.has("tram") ? "Simulated metro, trains and trams"
     : !available.has("metro") ? "Simulated trains"
@@ -64,7 +65,7 @@ export function RegionalCityControls({ city, layer, setLayer, routes, mapSurface
           if (id === "metro" || id === "rail" || id === "bus" || id === "tram") {
             const item = routes.find((entry) => entry.mode === id);
             if (item) openRoute(item);
-          } else if (id === "flights" || id === "airport") focus(...regionalPoint(city, ...airport), flightFeed ? 0.7 : 4, airportName);
+          } else if (airport && airportName && (id === "flights" || id === "airport")) focus(...regionalPoint(city, ...airport), flightFeed ? 0.7 : 4, airportName);
         }} title={t(label)}><Icon size={17} aria-hidden="true" /><span>{t(label)}</span></button>)}
     </div>
     {route && <>
@@ -104,8 +105,8 @@ export function RegionalCityControls({ city, layer, setLayer, routes, mapSurface
     </>}
     {route?.name.endsWith("mapped alignment") && <p>{t("Check the operator for the sections currently in service.")}</p>}
     {layer === "tram" && <p><a href="https://transport.wb.gov.in/about-us/department-at-a-glance/corporation/wbtc/ctc/" target="_blank" rel="noreferrer">{t("West Bengal Transport Corporation")}</a></p>}
-    {layer === "city" && <p>{t(cityMotion)}</p>}
-    {layer === "airport" && <p>{t(airportName)} · {t(mapSurfaces ? "Mapped runway and ground surfaces" : "Mapped runway")} · {t("Live aircraft coverage unverified")}</p>}
+    {layer === "city" && routes.length > 0 && <p>{t(cityMotion)}</p>}
+    {layer === "airport" && airportName && <p>{t(airportName)} · {t(mapSurfaces ? "Mapped runway and ground surfaces" : "Mapped runway")} · {t("Live aircraft coverage unverified")}</p>}
     {layer === "flights" && <>
       {aircraft.length > 0 && <select aria-label={t("Live {city} aircraft", { city: cityName })} value={flight?.id ?? ""} onChange={(event) => {
         const plane = aircraft.find((item) => item.id === event.target.value);
