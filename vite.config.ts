@@ -85,6 +85,7 @@ export default defineConfig({
       },
       injectManifest: {
         maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
+        globIgnores: ["maps/delhi-2d-v1.html"],
         globPatterns: [
           "**/*.{js,css,html,png,svg}",
           "tiles/index.json",

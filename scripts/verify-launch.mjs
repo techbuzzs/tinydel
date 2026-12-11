@@ -5,7 +5,6 @@ import { chromium, devices, webkit } from "@playwright/test";
 
 const server = process.argv[2] ?? "http://127.0.0.1:4173";
 const knownCities = ["Delhi NCR", "Mumbai", "Pune", "Kolkata", "Bhubaneswar", "Chennai", "Bengaluru", "Patna", "Gaya", "Indore", "Hyderabad"];
-const blocker = "3D map unavailable";
 const bundle = await build({ entryPoints: ["deploy/cloudflare/worker.ts"], bundle: true, write: false, format: "esm" });
 const { default: worker } = await import(`data:text/javascript;base64,${Buffer.from(bundle.outputFiles[0].text).toString("base64")}`);
 const shell = await readFile("dist/index.html");
@@ -101,15 +100,13 @@ if (!process.env.ONLY_WEBKIT) {
     });
     const page = await context.newPage();
     await page.goto(server);
-    await page.getByRole("alert").getByText(/could not start WebGL/).waitFor();
-    await page.getByRole("status").filter({ hasText: blocker }).waitFor();
-    assert.equal(await page.getByText("Preparing your miniature…", { exact: true }).count(), 0);
-    for (const button of ["What’s around here?", "Lighting", "Zoom in", "Map layers"]) {
-      const control = page.getByRole("button", { name: button, exact: true });
-      assert.equal(await control.isEnabled(), false);
-    }
-    assert.equal(await page.getByRole("button", { name: "Change city" }).isEnabled(), true);
-    console.log("WebGL failure clears loading and disables scene-dependent controls");
+    const map = page.frameLocator('iframe[title="Delhi NCR 2D map"]');
+    await map.getByRole("img", { name: "Delhi NCR landmarks and Metro lines" }).waitFor();
+    await map.getByRole("button", { name: "Zoom in" }).click();
+    await page.getByRole("button", { name: "Change city" }).click();
+    await page.getByRole("button", { name: /^Patna / }).click();
+    await page.waitForFunction(() => performance.getEntriesByName("miniature:patna:opening-map").length);
+    console.log("WebGL fallback, zoom and city switching passed");
   } finally {
     await browser.close();
   }

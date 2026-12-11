@@ -95,8 +95,7 @@ export default function HudOverlay({ onReady, cityPicker }: { onReady: () => voi
     }),
     [about, setAbout] = useState(false),
     [toast, setToast] = useState(""),
-    [haze, setHaze] = useState(false),
-    [error, setError] = useState("");
+    [haze, setHaze] = useState(false);
   const [radar, setRadar] = useState<[number, number] | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [sponsorOpen, setSponsorOpen] = useState(false);
@@ -120,35 +119,27 @@ export default function HudOverlay({ onReady, cityPicker }: { onReady: () => voi
     if (!host.current) return;
     let city: CityEngine;
     let untrack: (() => void) | undefined;
-    try {
-      city = new CityEngine(
-        host.current,
-        (item) => {
-          setRadar(null);
-          setSelected(item);
-        },
-        (text, values, flight) => setStatus({ text, values, flight }),
-        (point) => {
-          setSelected(null);
-          setRadar(point);
-        },
-        () => {
-          untrack = installTracking();
-          setMapReady(true);
-          onReady();
-        },
-      );
-      engine.current = city;
-      setLighting(city.lighting);
-      setLayers({ ...city.layers });
-      setHaze(city.haze);
-    } catch {
-      setStatus({ text: "3D map unavailable" });
-      setError(
-        "This device could not start WebGL. Enable hardware acceleration and reload to explore the 3D map.",
-      );
-      return;
-    }
+    city = new CityEngine(
+      host.current,
+      (item) => {
+        setRadar(null);
+        setSelected(item);
+      },
+      (text, values, flight) => setStatus({ text, values, flight }),
+      (point) => {
+        setSelected(null);
+        setRadar(point);
+      },
+      () => {
+        untrack = installTracking();
+        setMapReady(true);
+        onReady();
+      },
+    );
+    engine.current = city;
+    setLighting(city.lighting);
+    setLayers({ ...city.layers });
+    setHaze(city.haze);
     const timer = setInterval(() => {
       setCentre(unproject(city.controls.target.x, city.controls.target.z));
       setStationScene(city.activeStationScene);
@@ -335,8 +326,7 @@ export default function HudOverlay({ onReady, cityPicker }: { onReady: () => voi
         className="viewport"
         ref={host}
         aria-label={t("Interactive 3D miniature of Delhi NCR. Arrow keys pan. Enter opens the radius radar.")}
-        tabIndex={error ? -1 : 0}
-        aria-disabled={Boolean(error)}
+        tabIndex={0}
         onKeyDown={(event) => {
           const steps: Record<string, [number, number]> = {
             ArrowLeft: [-1, 0],
@@ -352,11 +342,6 @@ export default function HudOverlay({ onReady, cityPicker }: { onReady: () => voi
           if (event.key === "Enter") engine.current?.nearby();
         }}
       />
-      {error && (
-        <div role="alert" className="error glass" id="delhi-map-error">
-          {t(error)}
-        </div>
-      )}
       <CityBrand city="delhi" />
       <div className="site-menu">
         <button className="glass utility-icon" type="button" aria-controls="map-site-nav"
@@ -378,7 +363,7 @@ export default function HudOverlay({ onReady, cityPicker }: { onReady: () => voi
           <Search size={18} />
           <input
             ref={searchInput}
-            disabled={Boolean(error)}
+
             aria-label={t("Search Delhi")}
             placeholder={t("Where in Delhi?")}
             value={query}
@@ -399,12 +384,12 @@ export default function HudOverlay({ onReady, cityPicker }: { onReady: () => voi
             <button onClick={search}>{t("Search coordinates or flight")}</button>
           </div>
         )}
-        <button className="nearby" disabled={Boolean(error)} aria-describedby={error ? "delhi-map-error" : undefined} onClick={() => engine.current?.nearby()}>
+        <button className="nearby" onClick={() => engine.current?.nearby()}>
           <MapPin size={14} /> {t("What’s around here?")}
         </button>
       </div>
       <div className="top-controls">
-        <IconChoices disabled={Boolean(error)} label={t("Lighting")} choices={lightingChoices} value={lighting} onChange={(value) => {
+        <IconChoices label={t("Lighting")} choices={lightingChoices} value={lighting} onChange={(value) => {
           setLighting(value);
           engine.current?.setLighting(value);
         }} />
@@ -427,14 +412,14 @@ export default function HudOverlay({ onReady, cityPicker }: { onReady: () => voi
         </p>
       </section>}
       <div className="transit-shortcuts" role="group" aria-label={t("Transport shortcuts")}>
-        <button className="glass utility-icon" type="button" disabled={Boolean(error)}
+        <button className="glass utility-icon" type="button"
           aria-label={t(showTransport ? "Hide transport shortcuts" : "Show transport shortcuts")}
           title={t(showTransport ? "Hide transport shortcuts" : "Show transport shortcuts")}
           aria-expanded={showTransport} aria-controls="transport-actions"
           onClick={() => setShowTransport(!showTransport)}>
           {showTransport ? <PanelLeftClose size={19} aria-hidden="true" /> : <PanelLeftOpen size={19} aria-hidden="true" />}
         </button>
-        <div id="transport-actions" className="transport-actions glass" hidden={!showTransport || Boolean(error)}>
+        <div id="transport-actions" className="transport-actions glass" hidden={!showTransport}>
           <button type="button" className="utility-icon airport-express" aria-label={t("Visit IGI Airport Express")} title={t("Visit IGI Airport Express")} onClick={() => visitStation(transitScenes[0])}>
             <TrainFront size={19} aria-hidden="true" />
           </button>
@@ -458,7 +443,7 @@ export default function HudOverlay({ onReady, cityPicker }: { onReady: () => voi
       <div className="side-controls glass">
         <button
           aria-label={t("Zoom in")}
-          disabled={Boolean(error)}
+
           onClick={() => {
             if (engine.current) {
               engine.current.camera.zoom = Math.min(
@@ -473,7 +458,7 @@ export default function HudOverlay({ onReady, cityPicker }: { onReady: () => voi
         </button>
         <button
           aria-label={t("Zoom out")}
-          disabled={Boolean(error)}
+
           onClick={() => {
             if (engine.current) {
               engine.current.camera.zoom = Math.max(
@@ -488,7 +473,7 @@ export default function HudOverlay({ onReady, cityPicker }: { onReady: () => voi
         </button>
         <button
           aria-label={t("Reset north")}
-          disabled={Boolean(error)}
+
           title={t("North · N")}
           onClick={() => engine.current?.north()}
         >
@@ -496,7 +481,7 @@ export default function HudOverlay({ onReady, cityPicker }: { onReady: () => voi
         </button>
         <button
           aria-label={t("Home overview")}
-          disabled={Boolean(error)}
+
           title={t("Home · H")}
           onClick={() => {
             engine.current?.reset();
@@ -505,7 +490,7 @@ export default function HudOverlay({ onReady, cityPicker }: { onReady: () => voi
         >
           <House />
         </button>
-        <button type="button" disabled={Boolean(error)} aria-label={t(showMinimap ? "Hide overview map" : "Show overview map")}
+        <button type="button" aria-label={t(showMinimap ? "Hide overview map" : "Show overview map")}
           title={t(showMinimap ? "Hide minimap" : "Show minimap")} aria-pressed={showMinimap} aria-controls="delhi-minimap"
           onClick={() => setShowMinimap(!showMinimap)}>
           <Map size={19} aria-hidden="true" />
@@ -543,10 +528,10 @@ export default function HudOverlay({ onReady, cityPicker }: { onReady: () => voi
           )}
         </aside>
       )}
-      <Minimap centre={centre} visible={showMinimap && !error} onVisit={choose} onClose={() => setShowMinimap(false)} />
+      <Minimap centre={centre} visible={showMinimap} onVisit={choose} onClose={() => setShowMinimap(false)} />
       <div className="bottom">
         <div className="dock glass" role="group" aria-label={t("Map layers")}>
-          <button className="layer-menu-button" disabled={Boolean(error)} aria-label={t("Map layers")} title={t("Map layers")} onClick={() => setLayersOpen(true)}>
+          <button className="layer-menu-button" aria-label={t("Map layers")} title={t("Map layers")} onClick={() => setLayersOpen(true)}>
             <Layers size={20} aria-hidden="true" />
           </button>
           {layerControls.map(({ value: key, label, Icon }) => (
@@ -554,7 +539,7 @@ export default function HudOverlay({ onReady, cityPicker }: { onReady: () => voi
               className={"layer-icon " + key}
               key={key}
               aria-pressed={layers[key]}
-              disabled={Boolean(error)}
+
               aria-label={t(label)}
               title={t("Toggle {layer} on the map", { layer: t(label) })}
               onClick={() => {
@@ -567,7 +552,7 @@ export default function HudOverlay({ onReady, cityPicker }: { onReady: () => voi
           <button
             className="surprise"
             aria-label={t("Surprise me")}
-          disabled={Boolean(error)}
+
             title={t("Surprise me · R")}
             onClick={() =>
               choose(places[Math.floor(Math.random() * places.length)])
@@ -577,11 +562,11 @@ export default function HudOverlay({ onReady, cityPicker }: { onReady: () => voi
           </button>
         </div>
         <div className="status">
-          <span role={error ? "status" : undefined}>
-            {!error && <i />}
+          <span>
+            <i />
             {status.flight && `${t(status.flight)} · `}{t(status.text, status.values)}
           </span>
-          {!error && <span>{t("Drag to pan · Scroll to zoom · Right-drag to orbit")}</span>}
+          <span>{t("Drag to pan · Scroll to zoom · Right-drag to orbit")}</span>
           <button onClick={() => setAbout(true)}>
             <Info size={13} /> {t("Map & sources")}
           </button>
@@ -621,7 +606,7 @@ export default function HudOverlay({ onReady, cityPicker }: { onReady: () => voi
           <TransportDetails city={engine.current} mode={transport} centre={centre} inspect={inspectTransport} />
         </Modal>
       )}
-      {shareOpen && <ShareView city="delhi" note={note} setNote={setNote} savePostcard={error ? undefined : savePostcard}
+      {shareOpen && <ShareView city="delhi" note={note} setNote={setNote} savePostcard={savePostcard}
         makeUrl={(value) => engine.current?.share(value) ?? location.href} close={() => setShareOpen(false)} />}
       {sponsorOpen && (
         <Modal
@@ -689,7 +674,7 @@ export default function HudOverlay({ onReady, cityPicker }: { onReady: () => voi
               <input
                 type="checkbox"
                 checked={haze}
-                disabled={Boolean(error)}
+
                 aria-describedby="haze-description"
                 onChange={(e) => {
                   setHaze(e.target.checked);

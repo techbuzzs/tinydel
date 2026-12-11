@@ -75,6 +75,16 @@ def fetch(key, lat, lon, detail, refresh):
     raise RuntimeError(f"No source available for {key} {part}")
 
 
+def write_compact_starter(original):
+    payload = json.loads(original.read_bytes())
+    for rows in payload["layers"].values():
+        for row in rows:
+            for i in range(len(row) - 1, 1, -1):
+                row[i] -= row[i - 2]
+    payload["version"] = 2
+    original.with_name("starter-v2.json").write_text(json.dumps(payload, separators=(",", ":")), "utf-8")
+
+
 def bake(key, detail, refresh):
     lat, lon = CITIES[key]
     data = fetch(key, lat, lon, detail, refresh)
@@ -122,6 +132,8 @@ def bake(key, detail, refresh):
     temporary = out.with_suffix(".tmp")
     temporary.write_text(json.dumps(payload, separators=(",", ":")), "utf-8")
     temporary.replace(out)
+    if not detail:
+        write_compact_starter(out)
     print(key, part, out.stat().st_size, {name: len(rows) for name, rows in items.items()}, flush=True)
 
 

@@ -23,7 +23,7 @@ try {
         await page.goto(`${origin}/?city=${city}&via=copy`);
         await page.getByRole("heading", { name: `${title} in Miniature`, exact: true }).waitFor();
         await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
-        assert.deepEqual([...paths].filter(path => /^\/cities\/[^/]+\/.+\.json$/.test(path)), [`/cities/${city}/starter-v1.json`]);
+        assert.deepEqual([...paths].filter(path => /^\/cities\/[^/]+\/.+\.json$/.test(path)), [`/cities/${city}/starter-v2.json`]);
         assert.ok(![...paths].some(path => /RegionalCityEngine-|three-/.test(path)));
         await page.getByRole("button", { name: "Explore in 3D" }).click();
         await page.getByLabel(`${title} 3D map`, { exact: true }).waitFor({ timeout: 45_000 });

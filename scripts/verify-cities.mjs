@@ -45,7 +45,7 @@ try {
     assert.equal((await page.goto(`${origin}/?city=pune`, { waitUntil: "domcontentloaded" }))?.status(), 200);
     const manualMs = await checkMap(page, "pune");
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), null, { timeout: 30000 });
-    assert.ok(requested.includes("/cities/pune/starter-v1.json"));
+    assert.ok(requested.includes("/cities/pune/starter-v2.json"));
     assert.deepEqual(requested.filter((path) => /\/tiles\/|\/data\/|\/assets\/(?:HudOverlay|three-)|\/cities\/(?!icons|pune)/.test(path)), []);
     assert.ok(!requested.includes("/cities/pune/detail-v1.json"));
     const picker = page.getByRole("button", { name: "Change city" });

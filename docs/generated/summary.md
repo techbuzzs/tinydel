@@ -1,5 +1,7 @@
 # Change summary
 
+- 11 December 2026 IST. All ten regional 2D starters now encode successive coordinates as differences. Decoding reproduces the original geometry exactly and existing offline v1 packs remain readable. Delhi can display an on-demand 2D Metro and landmark map when the 3D view fails. The fallback supports zoom and city switching.
+
 - 11 December 2026 IST. The city picker warms the regional renderer on opening and starts the selected map on click. Delhi startup defers regional landmarks and schedules. In a controlled Chrome comparison, the first Delhi-to-Patna switch fell from 2.37 s to 1.57 s. Both builds fetched the Patna starter exactly once after selection.
 
 - 6 December 2026 IST. Added Kolkata and Bhubaneswar opening maps and optional 3D scenes, original landmark illustrations, mapped transit simulation, station search and radius discovery, airport views, operator timetable links, and browser regression coverage. See the [expansion handoff](../EXPANSION-HANDOFF.md) for source and verification details.

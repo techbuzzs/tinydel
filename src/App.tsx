@@ -18,6 +18,12 @@ class MapBoundary extends Component<{ city: CityId; cityPicker: ReactNode; messa
   }
 
   render() {
+    if (this.state.failed && this.props.city === "delhi") return (
+      <main>
+        <iframe title="Delhi NCR 2D map" src="/maps/delhi-2d-v1.html" style={{ width: "100%", height: "100dvh", border: 0 }} />
+        <div className="top-controls">{this.props.cityPicker}</div>
+      </main>
+    );
     return this.state.failed ? (
       <main className="city-opening"><CityBrand city={this.props.city} /><div className="top-controls">{this.props.cityPicker}</div><p role="alert">{this.props.message}</p></main>
     ) : this.props.children;

@@ -42,4 +42,4 @@ export function cityFromUrl() {
 export const cityTitle = (city: CityId) => cities[city].name + " in Miniature";
 export const cityIcon = (city: CityId) => "/cities/icons/" + city + ".svg";
 export const cityPackPath = (city: PreviewCity, pack: "starter" | "detail") =>
-  "/cities/" + city + "/" + pack + "-v1.json";
+  "/cities/" + city + "/" + (pack === "starter" ? "starter-v2.json" : "detail-v1.json");

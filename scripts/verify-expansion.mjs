@@ -33,7 +33,7 @@ async function checkCity(city, { name, stop, mode, route, status, place }, mobil
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller), undefined, { timeout: 35_000 });
     await page.getByRole("button", { name: "Open shared 3D view" }).waitFor();
     assert.deepEqual([...new Set(requests.filter((path) => /^\/cities\/[^/]+\/.+\.json$/.test(path)))],
-      [`/cities/${city}/starter-v1.json`]);
+      [`/cities/${city}/starter-v2.json`]);
     assert.ok(!requests.some((path) => /RegionalCityEngine-|\/three-|\/api\/flights/.test(path)));
     const map = page.getByLabel(`${name} 3D map`, { exact: true });
     const sceneResponse = page.waitForResponse((response) => response.url().endsWith(`/cities/${city}/scene-v2.json`));

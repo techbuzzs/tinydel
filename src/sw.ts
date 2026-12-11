@@ -35,6 +35,7 @@ self.addEventListener("activate", (event) => {
     .filter((name) => name.startsWith("miniature-delhi-") && name !== delhiCache)
     .map((name) => caches.delete(name)))));
 });
+registerRoute(({ url, sameOrigin }) => sameOrigin && url.pathname === "/maps/delhi-2d-v1.html", new CacheFirst({ cacheName: "miniature-flat-maps" }));
 for (const page of ["blog", "contact"]) {
   registerRoute(new NavigationRoute(createHandlerBoundToURL(`${page}/index.html`), {
     allowlist: [new RegExp(`^/${page}/?(?:\\?|$)`)],
