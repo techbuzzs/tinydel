@@ -16,6 +16,7 @@ export function CityBrand({ city }: { city: CityId }) {
     <header className="brand">
       <CityIcon key={city} city={city} size={42} />
       <div><h1 aria-label={t("{city} in Miniature", { city: t(cities[city].name) })}>{t(cities[city].name)}</h1><p>{t("In Miniature")}</p></div>
+      <a href={city === "delhi" ? "/play/" : `/play/#${city}`}>{t("Games")}</a>
     </header>
   );
 }
@@ -90,7 +91,7 @@ export function CityPicker({ city, choose, mode, setMode, state, ready, detailOn
             </button>
             {state === "error" && <p role="status">{t("Download unavailable. Try again when online.")}</p>}
           </fieldset>
-          <a href="/api/play/" className="city-picker-trigger">{t("Games & settings")}</a>
+          <a href="/play/#settings" className="city-picker-trigger">{t("Games & settings")}</a>
           <nav className="city-request-links" aria-label={t("Request additions")}>
             <a href={`/contact/?request=city&fromCity=${city}#message`}><MapPinned size={15} aria-hidden="true" />{t("Request a city")}</a>
             <a href={`/contact/?request=feature&fromCity=${city}#message`}><Lightbulb size={15} aria-hidden="true" />{t("Request a feature")}</a>

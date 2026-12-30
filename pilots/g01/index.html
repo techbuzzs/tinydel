@@ -139,6 +139,7 @@ const sets = [
 ];
 const xy = s => [Math.round(300+(s[1]-77.2)*1750),Math.round(260+(28.61-s[2])*2000)];
 const distance = s => Math.hypot((s[1]-77.2295)*97.8,(s[2]-28.6129)*111.32);
+/* GAME_EVENTS */
 const hosted = /^https?:$/.test(location.protocol) && /^\/(?:api\/)?play\/late\/d0[12]\/$/.test(location.pathname);
 let pack=hosted && location.pathname.endsWith("/d02/") ? 1 : 0, round=0, attempts=[], ended=false;
 if(hosted){
@@ -146,7 +147,7 @@ if(hosted){
   exit.href="/";
   exit.textContent="Explore Delhi map";
   const games=document.createElement("a");
-  games.href="/api/play/";
+  games.href="/play/";
   games.textContent="Games";
   exit.textContent="Map";
   document.querySelector(".edition").replaceChildren(games,exit);
@@ -208,7 +209,9 @@ function ask(focus=true) {
   opts.split(" ").forEach((s,i)=>marker(sites[s],i));
   if(focus) {id("clue").focus({preventScroll:true}); window.scrollTo(0,0);}
 }
+const track=typeof gameEvents==="function" && hosted ? gameEvents("late-d0"+(pack+1)) : ()=>{};
 function choose(i) {
+  track("played");
   if(ended || attempts.length!==round) return;
   const [, ,opts,solution,,joke]=current();
   const keys=opts.split(" ");
@@ -232,6 +235,7 @@ function choose(i) {
   id("next").scrollIntoView({block:"nearest"});
 }
 function finish(){
+  track("completed");
   ended=true;
   clearMap();
   sets[pack].forEach((r,i)=>{
@@ -314,10 +318,12 @@ id("next").onclick=()=>{
   else if(round<2){round++;ask();}
   else finish();
 };
+id("invite").onclick=()=>track("shared");
 id("copy").onclick=async()=>{
   const message=invitation("copy");
   try{
     await navigator.clipboard.writeText(message);
+    track("shared");
     id("status").textContent=hosted?"Challenge link and result copied.":"Result copied. This offline sample has no public link.";
   }catch{
     id("status").textContent="Select and copy the result below.";

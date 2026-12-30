@@ -115,6 +115,12 @@ The production Worker already owns the two custom domains. Verify both HTTPS URL
 
 Both hostnames write to the private Cloudflare Analytics Engine dataset `miniature_share_events`. For an owner report, set `CLOUDFLARE_ACCOUNT_ID` and set `CLOUDFLARE_ANALYTICS_TOKEN` to an account-scoped Cloudflare API token with **Account Analytics: Read**. Run `node scripts/share-report.mjs 7` for the last seven days. The command accepts a 1–90 day window and reports totals by hostname, city, channel and action or link opening. Reading requires the token. Public share capture works with the Worker binding alone. [Cloudflare Analytics Engine SQL API](https://developers.cloudflare.com/analytics/analytics-engine/sql-api/)
 
+## Game statistics
+
+Use the same account ID and Analytics Read token described above. Run `node scripts/share-report.mjs 7 --games` to see played, completed and shared counts across both hostnames. G01 editions are listed separately. A missing game has no recorded events in the selected window.
+
+Played means a first game interaction. Completed means reaching the result screen. Shared means tapping WhatsApp or successfully copying a challenge. WhatsApp delivery and unique players are unavailable. Counts are best-effort browser events, deduplicated per page load and event type. Reloading to replay starts a new run. The older games have no historical counts before release. No identifiers, scores, names or answer data are stored. Existing Cloudflare origin and rate checks apply.
+
 ## Refresh the city preview maps
 
 Run `python pipeline/bake_city_previews.py --refresh` to fetch current OpenStreetMap ways for Mumbai, Pune, Bengaluru and Hyderabad. Add `--city pune` to refresh just one city. The baker writes separate starter and detail packs under `public/cities/`. When publishing changed pack contents, advance the URL version in `src/lib/cities.ts` and update the output filenames so returning browsers fetch the refreshed maps. The in-file `version` tracks the format. [OpenStreetMap attribution and license](https://www.openstreetmap.org/copyright)

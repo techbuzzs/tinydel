@@ -34,7 +34,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(self.clients.matchAll({type: "window", includeUncontrolled: true}).then(
     clients => Promise.allSettled(clients.map(async client => {
       const url = new URL(client.url);
-      if (!/^\/play\/late\/d0[12]\/$/.test(url.pathname)) return;
+      if (!/^\/play\/(?:[a-z0-9-]+\/|late\/d0[12]\/)?$/.test(url.pathname)) return;
       const channel = new MessageChannel();
       const playing = await new Promise<boolean>(resolve => {
         const timer = setTimeout(() => resolve(false), 1200);

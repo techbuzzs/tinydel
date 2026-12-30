@@ -47,7 +47,7 @@ textarea{width:100%;height:110px;font:inherit}
 [hidden]{display:none!important}
 @media(max-width:400px){header{font-size:14px}header a:first-child{font-size:20px}}
 </style>
-<header><a href="/api/play/">TinyDel Games</a><a href="/api/play/#settings">Settings</a><a href="/">Map</a></header>
+<header><a href="/play/">TinyDel Games</a><a href="/play/#settings">Settings</a><a href="/">Map</a></header>
 <main>
 <h1>__TITLE__</h1>
 <div id="stage" tabindex="-1"></div>
@@ -57,10 +57,19 @@ textarea{width:100%;height:110px;font:inherit}
 <template id="network">__MAP__</template>
 <script>
 "use strict";
+/* GAME_EVENTS */
 const games=__GAMES__;
+const cities=__CITIES__;
 const mode="__PATH__".split("/")[2]||"home";
-const base="/api/play/";
+const base="/play/";
 const stage=document.querySelector("#stage"), statusLine=document.querySelector("#status");
+navigator.serviceWorker?.addEventListener("message", event => {
+ if(event.data==="tinydel:game-check")event.ports[0]?.postMessage(true);
+});
+const track=gameEvents(mode);
+stage.addEventListener("click",event=>{
+ if(mode!=="home"&&event.target.closest("button")&&!event.target.closest("[data-share]"))track("played");
+},true);
 const descriptions=["Three friends, three excuses","Catch a landmark in the wrong town","Hide a ride for a friend","Find the odd kite in the sky","Read the Yamuna skyline","Design a Delhi keepsake","Pass the phone for a city duel","Solve Delhi Metro riddles","Match the evening skyline","Explore three South Mumbai stops"];
 const ids=Object.keys(games).filter(id=>id!=="home");
 const key="tinydel:games:v1";
@@ -96,8 +105,8 @@ function library(){
   list.replaceChildren();
   ids.forEach((id,n)=>{
    if(prefs.hidden.includes(id))return;
-   const a=document.createElement("a");a.className="row";a.href=base+(id==="late"?"late/d01":id)+"/";
-   a.innerHTML='<span>'+String(n+1).padStart(2,"0")+'</span><div><strong>'+games[id]+'</strong><small>'+descriptions[n]+(prefs.stamps.includes(id)?" · Played":"")+'</small></div>';list.append(a);
+   const a=document.createElement("a");a.className="row";a.href=id==="late"?"/api/play/late/d01/":base+id+"/";
+   a.innerHTML='<span>'+String(n+1).padStart(2,"0")+'</span><div><strong>'+games[id]+'</strong><small>'+(descriptions[n]||"Three local geography questions")+(prefs.stamps.includes(id)?" · Played":"")+'</small></div>';list.append(a);
   });
   if(!list.children.length)list.textContent="Choose games below to rebuild your list.";
  }
@@ -108,17 +117,23 @@ function library(){
  ids.forEach(id=>check(games[id],!prefs.hidden.includes(id),show=>{prefs.hidden=show?prefs.hidden.filter(x=>x!==id):[...prefs.hidden,id]}));
  check("Remember completed activities on this device",prefs.remember,on=>{prefs.remember=on;if(!on)prefs.stamps=[]});
  act("Reset game settings",()=>{try{localStorage.removeItem(key);location.reload()}catch{statusLine.textContent="Storage unavailable."}},settings);
- draw();if(location.hash==="#settings"){settings.open=true;settings.scrollIntoView()}
+ draw();
+ const cityLink=list.querySelector('a[href="'+base+"city-"+location.hash.slice(1).replace(/[^a-z]/g,"")+'/"]');
+ cityLink?.scrollIntoView({block:"center"});
+ if(location.hash==="#settings"){settings.open=true;settings.scrollIntoView()}
 }
 function share(text,url=origin+base+mode+"/"){
  const message=text+"\n"+url;
+
  const g=group(),a=document.createElement("a");a.className="action";a.href="https://wa.me/?text="+encodeURIComponent(message);a.textContent="Challenge on WhatsApp";a.target="_blank";a.rel="noopener noreferrer";g.append(a);
+ a.onclick=()=>track("shared");
  act("Copy link & result",async()=>{
-  try{await navigator.clipboard.writeText(message);statusLine.textContent="Copied."}
+  try{await navigator.clipboard.writeText(message);track("shared");statusLine.textContent="Copied."}
   catch{const t=document.createElement("textarea");t.readOnly=true;t.value=message;stage.append(t);t.select()}
- },g).className="choice";
+ },g).dataset.share="true";
 }
 function finish(result,extra=""){
+ track("completed");
  if(prefs.remember&&!prefs.stamps.includes(mode)){prefs.stamps.push(mode);store()}
  view('<p class="score">Round complete</p><h2>'+result+'</h2>'+extra);
  share("TinyDel · "+games[mode]+" · "+result+" Can you beat that?",location.origin+location.pathname);
@@ -199,6 +214,18 @@ const decks={
 };
 const teams=[0,0];
 let score=0;
+if(mode.startsWith("city-")){
+ const city=cities[mode.slice(5)];
+ const entries=Object.values(cities).filter(entry=>entry!==city);
+ const offset=Object.values(cities).indexOf(city);
+ const neighbors=Array.from({length:6},(_,i)=>entries[(offset+i)%entries.length]);
+ const landmark=city.landmark;
+ decks[mode]=[
+  ["Which landmark belongs to "+city.name+"?",landmark,neighbors[0].landmark,neighbors[1].landmark,landmark+" · "+city.name],
+  ["Which place is outside "+city.name+"?",neighbors[2].landmark,landmark,null,neighbors[2].landmark+" · "+neighbors[2].name],
+  ["Where would you look for "+landmark+"?",city.name,neighbors[4].name,neighbors[5].name,landmark+" · "+city.name]
+ ];
+}
 function round(n=0){
  const deck=decks[mode],count=deck?.length||3,duel=mode==="duel";
  if(n===count){

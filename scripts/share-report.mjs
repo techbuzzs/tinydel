@@ -4,10 +4,17 @@ const days = Number(process.argv[2] ?? 7);
 if (!/^[a-f0-9]{32}$/i.test(account ?? "") || !token || !Number.isInteger(days) || days < 1 || days > 90) {
   throw new Error("Set CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_ANALYTICS_TOKEN, then pass 1–90 days (default 7).");
 }
-const query = `SELECT blob1 AS hostname, blob2 AS city, blob3 AS channel, blob4 AS event,
+const games = process.argv[3] === "--games";
+const query = games ? `SELECT blob3 AS game,
+  SUM(IF(blob4 = 'played', _sample_interval, 0)) AS played,
+  SUM(IF(blob4 = 'completed', _sample_interval, 0)) AS completed,
+  SUM(IF(blob4 = 'shared', _sample_interval, 0)) AS shared
+  FROM miniature_share_events
+  WHERE timestamp >= NOW() - INTERVAL '${days}' DAY AND blob2 = 'game'
+  GROUP BY game ORDER BY played DESC FORMAT JSON` : `SELECT blob1 AS hostname, blob2 AS city, blob3 AS channel, blob4 AS event,
   SUM(_sample_interval) AS total
   FROM miniature_share_events
-  WHERE timestamp >= NOW() - INTERVAL '${days}' DAY
+  WHERE timestamp >= NOW() - INTERVAL '${days}' DAY AND blob2 != 'game'
   GROUP BY hostname, city, channel, event
   ORDER BY total DESC
   FORMAT JSON`;

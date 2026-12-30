@@ -37,7 +37,7 @@ export default {
       return Response.redirect(new URL("/#", url.origin), 302);
     }
     if (url.pathname === "/api/contact") return contact(request, env);
-    if (url.pathname === "/api/share-events") return shareEvents(request, env);
+    if (["/api/share-events", "/api/game-events"].includes(url.pathname)) return shareEvents(request, env);
     if (apiPaths.has(url.pathname)) {
       const response = await telemetry.fetch(request, env, context);
       const headers = new Headers(response.headers);

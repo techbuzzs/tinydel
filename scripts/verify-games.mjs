@@ -10,12 +10,18 @@ try {
  const click=async name=>page.getByRole("button",{name,exact:true}).click();
  const first=()=>page.locator(".choices button,.kites button").first().click();
  const go=async path=>{const r=await page.goto(root+path);assert.equal(r.status(),200);};
- await go("/api/play/");
+ const events=[];
+ await page.route("**/api/game-events",route=>{
+  events.push(route.request().postDataJSON());
+  return route.fulfill({status:204});
+ });
+ await go("/play/");
  const urls=await page.locator("#list a").evaluateAll(as=>as.map(a=>a.pathname));
- assert.equal(urls.length,10);
+ assert.equal(urls.length,23);
+ assert.equal(urls.filter(path=>path.includes("/city-")).length,13);
  await page.click("summary");
  await page.locator("input").first().uncheck();
- await page.reload();assert.equal(await page.locator("#list a").count(),9);
+ await page.reload();assert.equal(await page.locator("#list a").count(),urls.length-1);
  for(const path of urls.slice(1)){
   await go(path);
   assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth));
@@ -32,6 +38,14 @@ try {
   }
   await page.getByText("Round complete").waitFor();
   assert((await page.locator('a[href^="https://wa.me"]').count())===1);
+  const game=path.split("/").filter(Boolean).at(-1);
+  await page.evaluate(()=>Object.defineProperty(navigator,"clipboard",{
+   configurable:true,value:{writeText:async()=>{}}
+  }));
+  const shared=page.waitForRequest(r=>r.url().endsWith("/api/game-events")&&r.postDataJSON().event==="shared");
+  await click("Copy link & result");
+  assert.equal((await shared).postDataJSON().game,game);
+  assert.deepEqual(events.filter(e=>e.game===game).map(e=>e.event),["played","completed","shared"]);
   console.log(path,"passed");
  }
  assert.deepEqual(errors,[]);

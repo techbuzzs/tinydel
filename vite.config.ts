@@ -25,12 +25,13 @@ export default defineConfig({
       apply: "build",
       generateBundle() {
         const template = readFileSync(new URL("./pilots/g01/index.html", import.meta.url), "utf8");
+        const tracking = readFileSync(new URL("./pilots/games/events.js", import.meta.url), "utf8");
         for (const edition of ["d01", "d02"]) {
           const path = `play/late/${edition}/`;
           const canonical = "https://tinydel.0040444.xyz/api/" + path;
           const title = `Bas 5 minute! · Delhi #${edition.slice(1)} · TinyDel`;
           const description = "Three friends claim they are five minutes from India Gate. Can you find them?";
-          const source = template.replace(/<title>.*?<\/title>/, `<title>${title}</title>
+          const source = template.replace("/* GAME_EVENTS */", () => tracking).replace(/<title>.*?<\/title>/, `<title>${title}</title>
 <link rel="canonical" href="${canonical}">
 <meta name="description" content="${description}">
 <meta property="og:type" content="website">
@@ -47,12 +48,17 @@ export default defineConfig({
         const map = template.match(/<g class="network".*?<\/g>/s)?.[0];
         if (!map) throw new Error("Delhi network unavailable");
         const catalog = JSON.parse(readFileSync(new URL("./pilots/games/catalog.json", import.meta.url), "utf8")) as Record<string, string>;
+        const cityData = Object.entries(cities);
+        for (const [city, entry] of cityData) catalog["city-" + city] = entry.name + " landmark quiz";
         for (const [id, title] of Object.entries(catalog)) {
           if (id === "late") continue;
           const folder = "api/play/" + (id === "home" ? "" : id + "/");
-          const source = hub.replaceAll("__TITLE__", title).replaceAll("__PATH__", folder)
+          const source = hub.replace("/* GAME_EVENTS */", () => tracking)
+            .replaceAll("__TITLE__", title).replaceAll("__PATH__", folder)
+            .replace("__CITIES__", () => JSON.stringify(cities))
             .replace("__GAMES__", JSON.stringify(catalog)).replace("__MAP__", map);
           this.emitFile({type:"asset", fileName: folder + "index.html", source});
+          this.emitFile({type:"asset", fileName: folder.slice(4) + "index.html", source});
         }
       },
     },

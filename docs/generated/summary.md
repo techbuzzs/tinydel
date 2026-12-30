@@ -1,5 +1,7 @@
 # Change summary
 
+- 31 December 2026. Added the homepage games link, city landmark quizzes and private game statistics.
+
 - 31 December 2026. Explicitly exclude the normalized games directory from API handling.
 
 - 31 December 2026. Added first-click game invitations and nine new activities with local settings.

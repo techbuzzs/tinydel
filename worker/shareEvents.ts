@@ -1,3 +1,4 @@
+import games from "../pilots/games/catalog.json";
 import { cities } from "../src/lib/cities";
 import { shareChannels } from "../src/lib/shareChannels";
 
@@ -32,6 +33,19 @@ export async function shareEvents(request: Request, env: ShareEnv) {
     payload = JSON.parse(text + decoder.decode());
   } catch { return end(400); }
   if (!payload || typeof payload !== "object") return end(400);
+  if (url.pathname === "/api/game-events") {
+    const { game, event } = payload as Record<string, unknown>;
+    const validGame = typeof game === "string" && (
+      (game !== "home" && game !== "late" && Object.hasOwn(games, game)) ||
+      /^late-d0[12]$/.test(game) ||
+      (game.startsWith("city-") && Object.hasOwn(cities, game.slice(5)))
+    );
+    if (!validGame || (event !== "played" && event !== "completed" && event !== "shared")) return end(400);
+    try {
+      env.SHARE_EVENTS.writeDataPoint({ indexes: ["game:" + game], blobs: [url.hostname, "game", String(game), event] });
+      return end(204);
+    } catch { return end(503); }
+  }
   const { city, channel, event } = payload as Record<string, unknown>;
   if (typeof city !== "string" || !Object.hasOwn(cities, city) ||
     typeof channel !== "string" || !shareChannels.some((name) => name === channel) ||
