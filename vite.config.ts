@@ -27,7 +27,7 @@ export default defineConfig({
         const template = readFileSync(new URL("./pilots/g01/index.html", import.meta.url), "utf8");
         for (const edition of ["d01", "d02"]) {
           const path = `play/late/${edition}/`;
-          const canonical = "https://tinydel.0040444.xyz/" + path;
+          const canonical = "https://tinydel.0040444.xyz/api/" + path;
           const title = `Bas 5 minute! · Delhi #${edition.slice(1)} · TinyDel`;
           const description = "Three friends claim they are five minutes from India Gate. Can you find them?";
           const source = template.replace(/<title>.*?<\/title>/, `<title>${title}</title>
@@ -41,6 +41,18 @@ export default defineConfig({
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">`);
           this.emitFile({ type: "asset", fileName: path + "index.html", source });
+          this.emitFile({ type: "asset", fileName: "api/" + path + "index.html", source });
+        }
+        const hub = readFileSync(new URL("./pilots/games/index.html", import.meta.url), "utf8");
+        const map = template.match(/<g class="network".*?<\/g>/s)?.[0];
+        if (!map) throw new Error("Delhi network unavailable");
+        const catalog = JSON.parse(readFileSync(new URL("./pilots/games/catalog.json", import.meta.url), "utf8")) as Record<string, string>;
+        for (const [id, title] of Object.entries(catalog)) {
+          if (id === "late") continue;
+          const folder = "api/play/" + (id === "home" ? "" : id + "/");
+          const source = hub.replaceAll("__TITLE__", title).replaceAll("__PATH__", folder)
+            .replace("__GAMES__", JSON.stringify(catalog)).replace("__MAP__", map);
+          this.emitFile({type:"asset", fileName: folder + "index.html", source});
         }
       },
     },
@@ -107,7 +119,7 @@ export default defineConfig({
         ],
       },
       injectManifest: {
-        globIgnores: ["play/**", "**/node_modules/**", "sw.js", "sw.js.map"],
+        globIgnores: ["api/play/**", "play/**", "**/node_modules/**", "sw.js", "sw.js.map"],
         maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
         globPatterns: [
           "**/*.{js,css,html,png,svg}",

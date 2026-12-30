@@ -6,7 +6,7 @@ Download [index.html](index.html) and open the local file in a browser. GitHub d
 
 ## P1 · Static browser links
 
-After `npm run build`, run `npm run preview -- --host 127.0.0.1 --port 4271 --strictPort`. In another terminal run `node scripts/verify-g01.mjs` with Chrome installed. The test inspects WhatsApp URLs without sending a message. Open [set one](http://127.0.0.1:4271/play/late/d01/) or [set two](http://127.0.0.1:4271/play/late/d02/). These are local preview addresses.
+After `npm run build`, run `npm run preview -- --host 127.0.0.1 --port 4271 --strictPort`. In another terminal run `node scripts/verify-g01.mjs` with Chrome installed. The test inspects WhatsApp URLs without sending a message. Open [set one](http://127.0.0.1:4271/api/play/late/d01/) or [set two](http://127.0.0.1:4271/api/play/late/d02/). These are local preview addresses.
 
 Vite emits the two fixed editions as standalone HTML. Keep their answers stable. A new challenge needs a new ID. Links use the current origin, strip arbitrary parameters and include only the edition path and channel. Preview metadata points to the primary TinyDel host and existing Delhi art. No new backend, SDK, external font, payment or event collection. The map exit is explicit. The hosted edition requires network access.
 

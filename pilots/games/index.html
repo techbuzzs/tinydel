@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ · TinyDel</title>
+<link rel="canonical" href="https://tinydel.0040444.xyz/__PATH__">
+<meta property="og:title" content="__TITLE__ · TinyDel">
+<meta property="og:url" content="https://tinydel.0040444.xyz/__PATH__">
+<meta property="og:image" content="https://tinydel.0040444.xyz/social/delhi-v1.jpg">
+<meta property="og:description" content="Take a quick city challenge. Send a friend your result.">
+<style>
+:root{--paper:#faf4e8;--ink:#173d35;--accent:#953a25;--gold:#ffce66;--line:#c7bfae;--panel:#fffdf6;color:var(--ink);background:var(--paper);font:17px/1.45 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:auto;padding:16px;width:min(100%,760px)}
+header,footer,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:2px solid;padding-bottom:10px}
+header a:first-child{font:bold 24px Georgia}
+h1,h2{font-family:Georgia,serif;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,56px);letter-spacing:-.035em;margin:24px 0 14px}
+h2{font-size:clamp(23px,4vw,31px);margin:14px 0}
+p{margin:10px 0 16px}
+a{color:inherit;text-underline-offset:4px}
+button,.action{display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:var(--panel);font:600 16px system-ui;min-height:46px;padding:11px 16px;border:0;border-radius:10px;text-decoration:none;cursor:pointer}
+button:hover,.action:hover{background:var(--accent)}
+:focus-visible{outline:3px solid #2463ce;outline-offset:3px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:0 26px}
+.row{display:flex;align-items:center;gap:15px;padding:16px 0;text-decoration:none;border-top:1px solid var(--line)}
+.row:hover strong{text-decoration:underline}
+.row span{background:var(--gold);color:#203e33;display:grid;place-items:center;border-radius:50%;min-width:42px;height:42px;font:bold 20px Georgia}
+small{display:block;font-size:14px}
+details{margin:18px 0;border-block:1px solid var(--line);padding:14px 0}
+summary{font-weight:bold;cursor:pointer}
+label{display:flex;align-items:center;gap:10px;min-height:44px}
+input{width:20px;height:20px;accent-color:var(--accent)}
+footer{font-size:13px;border-top:1px solid var(--line);margin-top:30px;padding-top:12px}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.choices button{flex:1 1 135px}
+.choice{background:var(--panel);color:var(--ink);border:1px solid var(--ink)}
+.choice:hover{color:var(--panel)}
+.score{color:var(--accent);font-weight:700}
+svg{display:block;width:100%;height:auto;border-radius:12px}
+.network{opacity:.63;fill:none;stroke-width:3}
+.kites{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kites button{padding:4px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.kites button:hover{border-color:var(--accent)}
+textarea{width:100%;height:110px;font:inherit}
+[hidden]{display:none!important}
+@media(max-width:400px){header{font-size:14px}header a:first-child{font-size:20px}}
+</style>
+<header><a href="/api/play/">TinyDel Games</a><a href="/api/play/#settings">Settings</a><a href="/">Map</a></header>
+<main>
+<h1>__TITLE__</h1>
+<div id="stage" tabindex="-1"></div>
+<p role="status" id="status"></p>
+</main>
+<footer><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>Illustrated scenes · No live locations</footer>
+<template id="network">__MAP__</template>
+<script>
+"use strict";
+const games=__GAMES__;
+const mode="__PATH__".split("/")[2]||"home";
+const base="/api/play/";
+const stage=document.querySelector("#stage"), statusLine=document.querySelector("#status");
+const descriptions=["Three friends, three excuses","Catch a landmark in the wrong town","Hide a ride for a friend","Find the odd kite in the sky","Read the Yamuna skyline","Design a Delhi keepsake","Pass the phone for a city duel","Solve Delhi Metro riddles","Match the evening skyline","Explore three South Mumbai stops"];
+const ids=Object.keys(games).filter(id=>id!=="home");
+const key="tinydel:games:v1";
+let prefs={hidden:[],remember:false,stamps:[]};
+try{
+ const stored=JSON.parse(localStorage.getItem(key));
+ if(stored){
+  prefs.hidden=ids.filter(id=>stored.hidden?.includes(id));
+  prefs.remember=stored.remember===true;
+  if(prefs.remember)prefs.stamps=ids.filter(id=>stored.stamps?.includes(id));
+ }
+}catch{}
+function store(){
+ try{localStorage.setItem(key,JSON.stringify(prefs))}
+ catch{statusLine.textContent="Storage blocked. Changes only apply on this page."}
+}
+function view(html){
+ statusLine.textContent="";
+ stage.innerHTML=html;
+ stage.focus({preventScroll:true});
+ window.scrollTo(0,0);
+}
+function act(text,fn,parent=stage){
+ const b=document.createElement("button"); b.textContent=text;b.onclick=fn;parent.append(b);return b;
+}
+function group(cls="choices"){
+ const g=document.createElement("div");g.className=cls;stage.append(g);return g;
+}
+function library(){
+ view('<p>Pick a city break. Play here or challenge a friend.</p><div class="grid" id="list"></div><details id="settings"><summary>Game settings</summary><p>Choose which games appear here. A direct invitation still opens a hidden game.</p></details>');
+ const list=document.querySelector("#list"),settings=document.querySelector("#settings");
+ function draw(){
+  list.replaceChildren();
+  ids.forEach((id,n)=>{
+   if(prefs.hidden.includes(id))return;
+   const a=document.createElement("a");a.className="row";a.href=base+(id==="late"?"late/d01":id)+"/";
+   a.innerHTML='<span>'+String(n+1).padStart(2,"0")+'</span><div><strong>'+games[id]+'</strong><small>'+descriptions[n]+(prefs.stamps.includes(id)?" · Played":"")+'</small></div>';list.append(a);
+  });
+  if(!list.children.length)list.textContent="Choose games below to rebuild your list.";
+ }
+ function check(label,on,change){
+  const l=document.createElement("label"),c=document.createElement("input");c.type="checkbox";c.checked=on;
+  c.onchange=()=>{change(c.checked);store();draw()};l.append(c,label);settings.append(l);
+ }
+ ids.forEach(id=>check(games[id],!prefs.hidden.includes(id),show=>{prefs.hidden=show?prefs.hidden.filter(x=>x!==id):[...prefs.hidden,id]}));
+ check("Remember completed activities on this device",prefs.remember,on=>{prefs.remember=on;if(!on)prefs.stamps=[]});
+ act("Reset game settings",()=>{try{localStorage.removeItem(key);location.reload()}catch{statusLine.textContent="Storage unavailable."}},settings);
+ draw();if(location.hash==="#settings"){settings.open=true;settings.scrollIntoView()}
+}
+function share(text,url=origin+base+mode+"/"){
+ const message=text+"\n"+url;
+ const g=group(),a=document.createElement("a");a.className="action";a.href="https://wa.me/?text="+encodeURIComponent(message);a.textContent="Challenge on WhatsApp";a.target="_blank";a.rel="noopener noreferrer";g.append(a);
+ act("Copy link & result",async()=>{
+  try{await navigator.clipboard.writeText(message);statusLine.textContent="Copied."}
+  catch{const t=document.createElement("textarea");t.readOnly=true;t.value=message;stage.append(t);t.select()}
+ },g).className="choice";
+}
+function finish(result,extra=""){
+ if(prefs.remember&&!prefs.stamps.includes(mode)){prefs.stamps.push(mode);store()}
+ view('<p class="score">Round complete</p><h2>'+result+'</h2>'+extra);
+ share("TinyDel · "+games[mode]+" · "+result+" Can you beat that?",location.origin+location.pathname);
+ const g=group();act("Play again",()=>location.reload(),g);
+ const a=document.createElement("a");a.href=base;a.className="action";a.textContent="All games";g.append(a);
+}
+const spots=[
+ ["Connaught Place",329,217,"I’m doing laps of the white colonnades."],
+ ["Red Fort",372,168,"I’m by red walls above Old Delhi."],
+ ["IGI Airport",125,368,"They won’t let my auto onto the runway."],
+ ["Qutub Minar",275,431,"A sandstone tower is blocking my selfie."],
+ ["Noida Sector 18",520,338,"Shopping east of Delhi in UP."],
+ ["Signature Bridge",345,72,"My wheels are over the Yamuna, beside a cable tower."]
+];
+function map(indices){
+ return '<svg viewBox="0 0 620 520" role="img" aria-label="Delhi Metro with numbered landmarks listed below"><rect width="620" height="520" fill="#ece3cf"/>'+document.querySelector("#network").innerHTML+indices.map((index,i)=>{
+ const [,x,y]=spots[index];return '<g transform="translate('+x+' '+y+')"><circle r="24" fill="#173d35" stroke="white" stroke-width="3"/><text y="9" fill="white" text-anchor="middle" font-size="26">'+(i+1)+'</text></g>'
+ }).join("")+'</svg>';
+}
+function auto(){
+ const tags=["indigo","lemon","jade","rust","rose","azure"];
+ const code=location.hash.slice(1),target=tags.indexOf(code);
+ if(target<0){
+  view("<h2>Where will you park?</h2><p>Pick a spot. Your friend gets a clue and two guesses.</p>"+map([0,1,2,3,4,5]));
+  const g=group();spots.forEach(([name],i)=>act((i+1)+" · "+name,()=>{
+   const url=location.origin+location.pathname+"#"+tags[i];
+   view("<h2>Parked at "+name+"</h2><p>Only the clue appears on your friend’s screen.</p>");
+   share("My auto is hiding in Delhi. Two guesses!",url);
+   act("Try the clue",()=>{location.hash=tags[i]});
+  },g));return;
+ }
+ view("<h2>"+spots[target][3]+"</h2><p>Find the auto in two guesses.</p>"+map([0,1,2,3,4,5]));
+ const g=group();let tries=2;
+ spots.forEach(([name],i)=>act((i+1)+" · "+name,e=>{
+  if(i===target||!--tries){
+   finish(i===target?"Auto found!":"The auto got away.","<p>"+spots[target][0]+"</p>");
+   act("Hide your own",()=>{location.hash=""});
+  }else{e.currentTarget.disabled=true;statusLine.textContent="Try once more."}
+ },g));
+}
+function pins(chosen=[]){
+ const names=chosen.map(i=>spots[i][0]);
+ const art=map(chosen);
+ if(chosen.length===3){
+  finish("My Delhi in three pins",art+"<p>"+names.join(" · ")+"</p>");
+  const svg=art.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace("620 520","620 680").replace("</svg>",'<g font-family="sans-serif" font-size="21" fill="#173d35">'+names.map((n,i)=>'<text x="14" y="'+(550+i*35)+'">'+(i+1)+" · "+n+'</text>').join("")+'<text x="14" y="661" font-size="14">TinyDel · © OpenStreetMap contributors · ODbL · https://openstreetmap.org/copyright</text></g></svg>');
+  const a=document.createElement("a");a.download="my-delhi.svg";a.href="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);a.textContent="Save my postcard";a.className="action";stage.append(a);return;
+ }
+ view("<h2>"+["Your first outing","Your favourite stop","Your dream view"][chosen.length]+"</h2>"+art+"<p>"+names.join(" · ")+"</p>");
+ const g=group();spots.forEach(([name],i)=>{if(!chosen.includes(i))act(name,()=>pins([...chosen,i]),g)});
+ if(chosen.length)act("Undo",()=>pins(chosen.slice(0,-1)));
+}
+// Each question carries the answer text so option order can vary independently.
+const decks={
+ impostor:[
+ ["Delhi has a visitor. Which landmark came from Mumbai?","Gateway of India","India Gate","Red Fort","The Gateway overlooks Mumbai Harbour."],
+ ["Who sneaked into the Mumbai skyline?","Charminar","CSMT","Bandra–Worli Sea Link","Charminar belongs in Hyderabad."],
+ ["Which landmark doesn’t belong in Kolkata?","Golghar","Victoria Memorial","Howrah Bridge","Look for the great granary in Patna."]],
+ river:[
+ ["Start at India Gate. Which bank of the Yamuna are you on?","West","East","On an island","India Gate sits west of the river."],
+ ["Go from Red Fort to Akshardham. Which way do you cross the river?","West to east","East to west","No crossing","Akshardham is on the eastern side."],
+ ["Which pair sits on opposite sides of the Yamuna?","Red Fort and Akshardham","India Gate and Red Fort","Qutub Minar and India Gate","Only Akshardham is east of the river in this list."]],
+ "one-stop":[
+ ["Blue meets Yellow under the circles of Connaught Place. Which interchange?","Rajiv Chowk","Kashmere Gate","Hauz Khas","Two lines, one very busy circle."],
+ ["Find the Red, Yellow and Violet interchange.","Kashmere Gate","Mandi House","Central Secretariat","Three colours meet in Old Delhi."],
+ ["The Yellow Line meets Magenta in South Delhi. Where?","Hauz Khas","Rajiv Chowk","New Delhi","A deep transfer under South Delhi."]],
+ trail:[
+ ["Stop 1 · Our launch leaves from the arch on Mumbai Harbour. Where are we?","Gateway of India","India Gate","Marine Drive","The Gateway faces the Arabian Sea."],
+ ["Stop 2 · Turn inland from the arch. Which landmark hotel faces the waterfront here?","Taj Mahal Palace","Taj Mahal, Agra","Victoria Memorial","The hotel and the arch share the same waterfront."],
+ ["Stop 3 · Head north in our imaginary tour. Which landmark has train platforms?","CSMT","Marine Drive","Gateway of India","End your tour at Chhatrapati Shivaji Maharaj Terminus."]],
+ duel:[
+ ["Which city has the Lotus Temple?","Delhi","Mumbai",null,"Look for the white petals in Delhi."],
+ ["Which city has the Queen’s Necklace?","Mumbai","Delhi",null,"Marine Drive curves around the bay."],
+ ["Which city has the Bandra–Worli Sea Link?","Mumbai","Delhi",null,"It crosses the water off Mumbai."],
+ ["Which city has the Signature Bridge?","Delhi","Mumbai",null,"It spans the Yamuna."],
+ ["Where is the Chhatrapati Shivaji Maharaj Terminus?","Mumbai","Delhi",null,"It is a Mumbai rail landmark."],
+ ["Where is the Qutub Minar?","Delhi","Mumbai",null,"The tower stands in Mehrauli."]]
+};
+const teams=[0,0];
+let score=0;
+function round(n=0){
+ const deck=decks[mode],count=deck?.length||3,duel=mode==="duel";
+ if(n===count){
+  const result=duel?"Team A "+teams[0]+" · Team B "+teams[1]:score+" / "+count+" correct";
+  finish(result,mode==="trail"?'<a href="/?city=mumbai">Explore Mumbai in miniature</a>':"");return;
+ }
+ const team=n%2;
+ view('<p class="score">'+(duel?"Pass to Team "+(team?"B":"A")+" · ":"")+ "Round "+(n+1)+" of "+count+"</p>");
+ const show=(correct,answer)=>{
+  if(correct){score++;teams[team]++}
+  view("<h2>"+(correct?"You got it!":"Close call.")+"</h2><p>"+answer+"</p>");
+  act(n===count-1?"See result":"Next round",()=>round(n+1));
+ };
+ if(mode==="kite"){
+  stage.insertAdjacentHTML("beforeend","<h2>Which kite has a different "+["tail","stripe","centre"][n]+"?</h2>");
+  const g=group("kites"),odd=Math.floor(Math.random()*9);
+  for(let i=0;i<9;i++){
+   const x=i===odd;
+   const tail=n===0&&x?2:1, stripe=n===1&&x?14:6, dot=n===2&&x?10:5;
+   const b=act("",()=>show(x,"Kite "+(odd+1)+" was the odd one."),g);
+   b.setAttribute("aria-label","Kite "+(i+1)+", "+tail+" tails, "+(stripe>6?"thick":"thin")+" stripe, "+(dot>5?"large":"small")+" centre");
+   b.innerHTML='<svg viewBox="0 0 100 112"><path fill="#e99548" stroke="#173d35" stroke-width="2" d="M50 4L92 38 50 84 8 38Z"/><path fill="none" stroke="#173d35" stroke-width="3" d="M50 4V84 Q20 96 40 109'+(tail===2?' M50 84 Q80 96 60 109':'')+'"/><path stroke="#173d35" stroke-width="'+stripe+'" d="M10 38H90"/><circle cx="50" cy="38" r="'+dot+'" fill="#fffdf6" stroke="#173d35"/><text x="74" y="99" font-size="16">'+(i+1)+'</text></svg>';
+  }
+ }else if(mode==="photo"){
+  const target=[2,0,1][n];let pos=1;
+  stage.insertAdjacentHTML("beforeend","<h2>Place the sun "+["left of","over","right of"][target]+" the arch.</h2><div id='picture'></div>");
+  const draw=()=>{const x=100+pos*100;
+   document.querySelector("#picture").innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 230" role="img" aria-label="Sun '+["left of","above","right of"][pos]+' the arch"><rect width="400" height="230" fill="#efa674"/><circle cx="'+x+'" cy="54" r="34" fill="#fff0ae"/><path fill="#713c40" d="M0 178H55V155H94V164H323V140H377V167H400V230H0Z"/><path fill="#193d35" fill-rule="evenodd" d="M0 197H142V180H155V113H148V100H165V92H235V100H252V113H245V180H258V197H400V230H0Z M181 197V153A19 19 0 0 1 219 153V197Z"/><text x="14" y="218" font-size="11" fill="#fffdf6">TinyDel · India Gate</text></svg>'};
+  draw();const g=group();
+  act("Left",()=>{pos=Math.max(0,pos-1);draw()},g);
+  act("Right",()=>{pos=Math.min(2,pos+1);draw()},g);
+  act("Take photo",()=>{
+   const image=document.querySelector("#picture").innerHTML;
+   show(target===pos,"Your Delhi sunset");
+   stage.insertAdjacentHTML("beforeend",image);
+   const a=document.createElement("a");a.href="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(image);a.download="delhi-sunset.svg";a.textContent="Save sunset";stage.append(a);
+  },g);
+ }else{
+  const [q,answer,b,c,fact]=deck[n];
+  stage.insertAdjacentHTML("beforeend","<h2>"+q+"</h2>");
+  const options=[answer,b,c].filter(Boolean),g=group();
+  const shift=(n+1)%options.length;
+  options.slice(shift).concat(options.slice(0,shift)).forEach(option=>act(option,()=>show(option===answer,fact),g));
+ }
+}
+if(mode==="home")library();
+else if(mode==="auto"){window.onhashchange=auto;auto()}
+else if(mode==="three-pins")pins();
+else round();
+</script></html>

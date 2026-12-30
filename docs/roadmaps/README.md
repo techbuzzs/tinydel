@@ -1,5 +1,14 @@
 # TinyDel roadmap · Optional play, sharing and revenue
 
+## Implementation update · 31 December 2026
+
+The owner expanded the pilot to include playable G02–G10 prototypes. This supersedes the freeze below for static samples only. Keep the 12-person test focused on G01. Count starts, completions and voluntary shares manually by edition. Keep other games out of that denominator. Payment, sponsor outreach, partner content and analytics remain separate decisions.
+
+- Share [edition one](https://tinydel.0040444.xyz/api/play/late/d01/?via=whatsapp) or [edition two](https://tinydel.0040444.xyz/api/play/late/d02/?via=whatsapp) on the TinyDel host. Pre-P1 service workers already exclude /api/ from navigation fallback. Cloudflare serves /api/play/* as static assets. Preserve that exception and keep the original /play/ URLs for compatibility. Old invitations may open the cached map until the new worker activates.
+- City picker → Games & settings opens /api/play/ online. Game visibility is local to this browser. A direct invitation still works when hidden. No games enter map precache. No paid service, registration or prize pool.
+- G02–G05 cover geography, a friend’s hidden auto, visual search and river banks. G06–G10 cover a postcard, pass-and-play duel, station quiz, illustrated photo and sample trail. These test the mechanics in English. The illustrated photo uses SVG. No camera, live multiplayer, 3D scene or sponsor is required.
+- Build and preview on port 4271. Run node scripts/verify-g01.mjs and node scripts/verify-games.mjs. Also retest both invitations with a pre-P1 controller, offline map zoom and cold map requests. Reject a build if a map visit downloads game assets. For rollback restore the previous Worker version and stop distributing the new paths until restored.
+
 **Review draft · 31 December 2026 IST · Baseline `1c99896` on `tinydel-expansion`**
 
 TinyDel should still open as a map. The pilot starts through a direct invitation. Settings integration comes later. For someone who never plays, the app should download no game assets, show no promotions and retain the same offline map. Every optional feature needs an independent off switch.

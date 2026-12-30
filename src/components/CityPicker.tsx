@@ -90,6 +90,7 @@ export function CityPicker({ city, choose, mode, setMode, state, ready, detailOn
             </button>
             {state === "error" && <p role="status">{t("Download unavailable. Try again when online.")}</p>}
           </fieldset>
+          <a href="/api/play/" className="city-picker-trigger">{t("Games & settings")}</a>
           <nav className="city-request-links" aria-label={t("Request additions")}>
             <a href={`/contact/?request=city&fromCity=${city}#message`}><MapPinned size={15} aria-hidden="true" />{t("Request a city")}</a>
             <a href={`/contact/?request=feature&fromCity=${city}#message`}><Lightbulb size={15} aria-hidden="true" />{t("Request a feature")}</a>

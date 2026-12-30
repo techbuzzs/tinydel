@@ -139,19 +139,26 @@ const sets = [
 ];
 const xy = s => [Math.round(300+(s[1]-77.2)*1750),Math.round(260+(28.61-s[2])*2000)];
 const distance = s => Math.hypot((s[1]-77.2295)*97.8,(s[2]-28.6129)*111.32);
-const hosted = /^https?:$/.test(location.protocol) && /^\/play\/late\/d0[12]\/$/.test(location.pathname);
+const hosted = /^https?:$/.test(location.protocol) && /^\/(?:api\/)?play\/late\/d0[12]\/$/.test(location.pathname);
 let pack=hosted && location.pathname.endsWith("/d02/") ? 1 : 0, round=0, attempts=[], ended=false;
 if(hosted){
   const exit=document.createElement("a");
   exit.href="/";
   exit.textContent="Explore Delhi map";
-  document.querySelector(".edition").replaceChildren(exit);
+  const games=document.createElement("a");
+  games.href="/api/play/";
+  games.textContent="Games";
+  exit.textContent="Map";
+  document.querySelector(".edition").replaceChildren(games,exit);
+  navigator.serviceWorker?.addEventListener("message",event=>{
+    if(event.data==="tinydel:game-check") event.ports[0]?.postMessage("playing");
+  });
   id("copy").textContent="Copy challenge";
   id("next").classList.remove("primary");
 }
 function invitation(channel){
   const text="TinyDel · Bas 5 minute! Delhi #"+(pack+1)+"\n"+points()+"/3 friends found. "+id("answer").textContent+".\nWho in our group would send that text?";
-  return hosted ? text+"\n"+location.origin+"/play/late/d0"+(pack+1)+"/?via="+channel : text;
+  return hosted ? text+"\n"+location.origin+"/api/play/late/d0"+(pack+1)+"/?via="+channel : text;
 }
 const current = () => sets[pack][round];
 const points = () => attempts.filter(Boolean).length;
@@ -301,7 +308,7 @@ id("hint").onclick=()=>{
 };
 id("next").onclick=()=>{
   if(ended){
-    if(hosted){location.assign("/play/late/d0"+(2-pack)+"/");return;}
+    if(hosted){location.assign("/api/play/late/d0"+(2-pack)+"/");return;}
     ended=false;round=0;attempts=[];pack=1-pack;ask();
   }
   else if(round<2){round++;ask();}

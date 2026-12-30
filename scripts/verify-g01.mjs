@@ -11,7 +11,7 @@ try {
   await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
   assert(!requests.some(s => s.includes("/play/")));
   for (const set of [1, 2]) {
-    const path = "/play/late/d0" + set + "/";
+    const path = "/api/play/late/d0" + set + "/";
     requests.length = 0;
     await page.goto(origin + path + "?via=whatsapp&name=discard");
     assert.equal(await page.locator("link[rel=canonical]").getAttribute("href"), "https://tinydel.0040444.xyz" + path);
@@ -31,9 +31,9 @@ try {
     assert.equal(requests.length,1);
     assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
     await page.click("#next");
-    await page.waitForURL(origin + "/play/late/d0" + (3-set) + "/");
+    await page.waitForURL(origin + "/api/play/late/d0" + (3-set) + "/");
   }
-  await page.locator(".edition a").click();
+  await page.locator(".edition a[href='/']").click();
   await page.locator("iframe").waitFor();
   console.log("Both editions, isolated requests, share URLs, copy fallback, map exit passed");
 } finally {

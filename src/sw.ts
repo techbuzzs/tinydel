@@ -28,6 +28,27 @@ const delhiCache = `miniature-delhi-${(delhiRevision >>> 0).toString(16)}`;
 
 void self.skipWaiting();
 clientsClaim();
+// A pre-P1 worker can answer an old invitation with the cached map shell.
+// Recover that tab once on upgrade. Leave actual games and map tabs alone.
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.matchAll({type: "window", includeUncontrolled: true}).then(
+    clients => Promise.allSettled(clients.map(async client => {
+      const url = new URL(client.url);
+      if (!/^\/play\/late\/d0[12]\/$/.test(url.pathname)) return;
+      const channel = new MessageChannel();
+      const playing = await new Promise<boolean>(resolve => {
+        const timer = setTimeout(() => resolve(false), 1200);
+        channel.port1.onmessage = () => { clearTimeout(timer); resolve(true); };
+        client.postMessage("tinydel:game-check", [channel.port2]);
+      });
+      channel.port1.close();
+      if (playing || (await self.clients.get(client.id))?.url !== url.href) return;
+      url.pathname = "/api" + url.pathname;
+      // Navigation waits for activation, so it cannot extend this event.
+      void client.navigate(url.href).catch(() => undefined);
+    }))
+  ));
+});
 cleanupOutdatedCaches();
 precacheAndRoute(manifest.filter((entry) => !isDelhiResource(entryPath(entry)) && !isRegionalModule(entryPath(entry)) && !isLocaleModule(entryPath(entry))));
 self.addEventListener("activate", (event) => {
