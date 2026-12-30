@@ -16,7 +16,6 @@ export function CityBrand({ city }: { city: CityId }) {
     <header className="brand">
       <CityIcon key={city} city={city} size={42} />
       <div><h1 aria-label={t("{city} in Miniature", { city: t(cities[city].name) })}>{t(cities[city].name)}</h1><p>{t("In Miniature")}</p></div>
-      <a href={city === "delhi" ? "/play/" : `/play/#${city}`}>{t("Games")}</a>
     </header>
   );
 }
@@ -54,6 +53,7 @@ export function CityPicker({ city, choose, mode, setMode, state, ready, detailOn
       setOpen(false);
       trigger.current?.focus();
     }}>
+      <a className="city-picker-trigger glass" href={city === "delhi" ? "/play/" : `/play/#${city}`}>{t("Games")}</a>
       <button ref={trigger} type="button" className="city-picker-trigger glass" aria-label={t("Change city")}
         title={t("Change city")} aria-expanded={open} aria-controls="city-picker-panel" onClick={() => {
           if (!open) onOpen?.();

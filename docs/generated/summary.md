@@ -1,5 +1,7 @@
 # Change summary
 
+- 31 December 2026. Made the homepage Games link clickable over the map.
+
 - 31 December 2026. Added the homepage games link, city landmark quizzes and private game statistics.
 
 - 31 December 2026. Explicitly exclude the normalized games directory from API handling.
