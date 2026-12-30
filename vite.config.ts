@@ -21,6 +21,30 @@ export default defineConfig({
   },
   plugins: [
     {
+      name: "tinydel-static-late-editions",
+      apply: "build",
+      generateBundle() {
+        const template = readFileSync(new URL("./pilots/g01/index.html", import.meta.url), "utf8");
+        for (const edition of ["d01", "d02"]) {
+          const path = `play/late/${edition}/`;
+          const canonical = "https://tinydel.0040444.xyz/" + path;
+          const title = `Bas 5 minute! · Delhi #${edition.slice(1)} · TinyDel`;
+          const description = "Three friends claim they are five minutes from India Gate. Can you find them?";
+          const source = template.replace(/<title>.*?<\/title>/, `<title>${title}</title>
+<link rel="canonical" href="${canonical}">
+<meta name="description" content="${description}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:url" content="${canonical}">
+<meta property="og:image" content="https://tinydel.0040444.xyz/social/delhi-v1.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">`);
+          this.emitFile({ type: "asset", fileName: path + "index.html", source });
+        }
+      },
+    },
+    {
       name: "tinydel-default-tile-preloads",
       transformIndexHtml(_html, context) {
         if (context.path !== "/index.html" && context.path !== "/") return;
@@ -83,6 +107,7 @@ export default defineConfig({
         ],
       },
       injectManifest: {
+        globIgnores: ["play/**", "**/node_modules/**", "sw.js", "sw.js.map"],
         maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
         globPatterns: [
           "**/*.{js,css,html,png,svg}",

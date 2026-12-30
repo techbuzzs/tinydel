@@ -1,5 +1,7 @@
 # Change summary
 
+- 31 December 2026. Added [G01 static invitations](../../pilots/g01/README.md), isolated them from the offline map and verified both edition links.
+
 - 31 December 2026. Added the [G01 offline pilot](../../pilots/g01/README.md) outside the map build with an observation sheet.
 
 - 31 December 2026. Reordered the [roadmap](../roadmaps/README.md) around a zero-spend G01 pilot and repeatable loading checks.

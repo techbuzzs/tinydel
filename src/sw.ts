@@ -41,7 +41,7 @@ for (const page of ["blog", "contact"]) {
   }));
 }
 registerRoute(new NavigationRoute(createHandlerBoundToURL("index.html"), {
-  denylist: [/^\/api\//],
+  denylist: [/^\/api\//, /^\/play\//],
 }));
 // These versioned, same-origin assets have the same content for navigation preloads and normal fetches.
 const staticMatch = { ignoreVary: true };

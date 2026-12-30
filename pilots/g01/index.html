@@ -92,6 +92,7 @@ footer{font-size:12px}
 <div id="hintBox"><button id="hint">Need a hint?</button><p id="help" hidden></p></div>
 <div id="feedback" aria-live="polite"><p id="answer" tabindex="-1"></p><p id="joke"></p></div>
 <div id="controls"><div class="actions" id="buttons" hidden>
+<a class="btn primary" id="invite" hidden target="_blank" rel="noopener noreferrer">Challenge on WhatsApp</a>
 <button class="btn primary" id="next">Next friend</button><button class="btn" id="copy" hidden>Copy result</button><button class="btn" id="save" hidden>Save card</button>
 </div><p class="note" role="status" id="status"></p><textarea id="copyText" rows="3" aria-label="Copy this result" readonly hidden></textarea></div>
 </section>
@@ -138,7 +139,20 @@ const sets = [
 ];
 const xy = s => [Math.round(300+(s[1]-77.2)*1750),Math.round(260+(28.61-s[2])*2000)];
 const distance = s => Math.hypot((s[1]-77.2295)*97.8,(s[2]-28.6129)*111.32);
-let pack=0, round=0, attempts=[], ended=false;
+const hosted = /^https?:$/.test(location.protocol) && /^\/play\/late\/d0[12]\/$/.test(location.pathname);
+let pack=hosted && location.pathname.endsWith("/d02/") ? 1 : 0, round=0, attempts=[], ended=false;
+if(hosted){
+  const exit=document.createElement("a");
+  exit.href="/";
+  exit.textContent="Explore Delhi map";
+  document.querySelector(".edition").replaceChildren(exit);
+  id("copy").textContent="Copy challenge";
+  id("next").classList.remove("primary");
+}
+function invitation(channel){
+  const text="TinyDel · Bas 5 minute! Delhi #"+(pack+1)+"\n"+points()+"/3 friends found. "+id("answer").textContent+".\nWho in our group would send that text?";
+  return hosted ? text+"\n"+location.origin+"/play/late/d0"+(pack+1)+"/?via="+channel : text;
+}
 const current = () => sets[pack][round];
 const points = () => attempts.filter(Boolean).length;
 const letters = "ABC";
@@ -226,6 +240,10 @@ function finish(){
   id("joke").textContent="Who in your group would send that text?";
   id("next").textContent="Play set "+(2-pack);
   id("copy").hidden=false;
+  if(hosted){
+    id("invite").href="https://wa.me/?text="+encodeURIComponent(invitation("whatsapp"));
+    id("invite").hidden=false;
+  }
   id("save").hidden=false;
   id("clue").focus();
   id("buttons").scrollIntoView({block:"nearest"});
@@ -282,15 +300,18 @@ id("hint").onclick=()=>{
   id("help").focus();
 };
 id("next").onclick=()=>{
-  if(ended){ended=false;round=0;attempts=[];pack=1-pack;ask();}
+  if(ended){
+    if(hosted){location.assign("/play/late/d0"+(2-pack)+"/");return;}
+    ended=false;round=0;attempts=[];pack=1-pack;ask();
+  }
   else if(round<2){round++;ask();}
   else finish();
 };
 id("copy").onclick=async()=>{
-  const message="TinyDel · Bas 5 minute! Delhi #"+(pack+1)+"\n"+points()+"/3 friends found. "+id("answer").textContent+".\nWho in our group would send that text?";
+  const message=invitation("copy");
   try{
     await navigator.clipboard.writeText(message);
-    id("status").textContent="Result copied. This offline sample has no public link.";
+    id("status").textContent=hosted?"Challenge link and result copied.":"Result copied. This offline sample has no public link.";
   }catch{
     id("status").textContent="Select and copy the result below.";
     id("copyText").hidden=false;
