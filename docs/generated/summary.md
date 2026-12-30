@@ -1,5 +1,7 @@
 # Change summary
 
+- 31 December 2026. Added the [G01 offline pilot](../../pilots/g01/README.md) outside the map build with an observation sheet.
+
 - 31 December 2026. Reordered the [roadmap](../roadmaps/README.md) around a zero-spend G01 pilot and repeatable loading checks.
 
 - 31 December 2026. Added the [modular TinyDel roadmap](../roadmaps/README.md) for Settings, predictable loading, optional games, sharing and revenue experiments. Includes a Delhi 2D control measurement and reviewer gates. No runtime changes.
