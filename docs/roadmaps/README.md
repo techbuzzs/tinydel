@@ -2,7 +2,7 @@
 
 **Review draft · 31 December 2026 IST · Baseline `1c99896` on `tinydel-expansion`**
 
-TinyDel should still open as a map. A visitor can turn on games in Settings or choose to play an invitation once. For someone who never plays, the app should download no game assets, show no promotions and retain the same offline map. Every optional feature needs an independent off switch.
+TinyDel should still open as a map. The pilot starts through a direct invitation. Settings integration comes later. For someone who never plays, the app should download no game assets, show no promotions and retain the same offline map. Every optional feature needs an independent off switch.
 
 This is a design and delivery plan. This change ships documentation only. It enables no features, analytics, payments, outreach or deployment. Dates below are proposed windows after approval. A failed gate moves the dates.
 
@@ -15,7 +15,7 @@ This is a design and delivery plan. This change ships documentation only. It ena
 | Game design, editorial, partnerships | [Games and revenue experiments](games-and-revenue.md) | Does the first three-tap game justify a second? Are the ten ideas and paid offers independently testable? |
 | QA, privacy, release owner | [Review and release checklist](review-and-release.md) | What evidence blocks a merge or rollout? Can an older client and a saved city survive a rollback? |
 
-**For the first approval**, review baseline instrumentation for tests, a single shared Settings surface and a Delhi-only private pilot of *Bas 5 minute!* behind a disabled release flag. Keep public rollout, new data collection, paid placements and subsequent games as separate decisions.
+**First approval covers P0 only.** Review one item at a time. See the G01 sequence below.
 
 ## Existing behavior to protect
 
@@ -25,35 +25,30 @@ This is a design and delivery plan. This change ships documentation only. It ena
 - [Current share actions](../../src/components/ShareView.tsx) and [private aggregate counts](../../worker/shareEvents.ts) are map features. Keep map links, postcards and their reporting semantics intact. A new game does not silently inherit permission to collect events.
 - Keep existing [expansion priorities](../EXPANSION-HANDOFF.md), [transit limitations](../TRANSIT_SOURCES.md), [review walkthrough](../REVIEW.md) and [release inputs](../../inputs.md). Independent city coverage work can continue. No new feed, blanket 3D expansion or remote API is a prerequisite for play.
 
-## Proposed delivery sequence
+## G01 first · ₹0 incremental spending
 
-Each row is independently reviewable. Keep shared infrastructure small enough to test with the next consumer. Do not merge all games into a common bundle.
+**Approve one experiment, not a platform build.** These phases supersede the previous R0–R7 dependencies. Retain the detailed engineering documents as conditional specifications. Existing map and offline safeguards apply immediately. No accounts, new domains, paid services, ads, prizes, feed refreshes, checkout or new analytics. Track owner hours separately. Cap initial engineering at one day. If a public link needs paid infrastructure or a platform rewrite, keep the demo local.
 
-| Change | Scope and dependency | Exit evidence | Fallback |
-|---|---|---|---|
-| R0 · Measure | Before UI changes, extend local browser fixtures with usable-screen marks, byte accounting and failures. | Repeatable control report for map, picker, offline and camera cases. Agree budgets before coding R1. | Keep existing tests and publish the missing baseline as a blocker. |
-| R1 · Settings | R0. Consolidate current controls, add preference migration and a small typed feature registry. No game code. | Legacy preferences round-trip. All new features off. Keyboard, small screens, blocked storage and five themes pass. | Restore legacy entry points and read old keys. |
-| R2 · Isolation | R1. Introduce one lazy activity slot, route parsing, cache exclusions and a disposable test fixture. | Zero optional requests on map paths through install. Failed import, stale response, old service worker and Back tests pass. | Disable the slot. Preserve ordinary links and caches. |
-| R3 · Delhi private pilot | R2. One game, two fixed sets, six reviewed clues, optional hints, result and replay. No tracking or campaign. | Twelve observed testers across three circles. At least eight finish unaided and four request sharing or replay voluntarily. Loading gates pass. | Retain the map. Test one visual alternative if the geography is confusing. |
-| R4 · Invitations | R3. Stable edition links, preview metadata, copy, native share, WhatsApp and a spoiler-free export. | Cross-day replay, both hosts in fixtures, real crawler and phone evidence before public distribution. No answer leaks in previews. | Suppress invitation controls independently. Preserve local play. |
-| R5 · Return visits | R4. Curated schedule, optional local progress, cached editions and **separately reviewed** aggregate measurement. | Seven editions ready, opt-out and deletion pass, ongoing authoring cost recorded. Review the first eligible cohorts. | Drop to weekly sets, disable collection or resume session-only play. |
-| R6 · Paid pilot | After R3. An organiser-led round can run without public analytics. Partner cards, offers or hosted campaigns require R4 and separate commercial review. | Demonstrated buyer demand, approved rights, agreed scope, distribution owner and positive contribution. | Remove the partner element. Keep free play and the unbranded card. |
-| R7 · Expand | After evidence from R4–R6. Add one mechanic or one city at a time. | Per-city anchor, locale, performance and offline checks. Repeat play or a committed buyer justifies each increment. | Turn off only the failed edition, mechanic or city. |
-
-## 90-day decision points
-
-| Window | Focus | Decision |
+| Order | Deliverable | Gate and stop condition |
 |---|---|---|
-| Days 1–7 | R0–R1 and test the concept privately. Start with Delhi friends, colleagues and alumni. | Do testers understand the first tap? Can Settings stay out of the map’s critical path? |
-| Days 8–30 | R2–R4 in sequence. If approved, invite three independent communities. Qualify hosts for R6. | Inspect finishes and referred starts. Compare an ordinary map invitation with a direct game link. Avoid changing the city and the game in the same test. |
-| Days 31–60 | R5 if cohorts return, R6 if organisers commit. | If people only play at events, invest in a repeatable host kit. If players share but recipients bounce, fix previews and entry speed before adding content. |
-| Days 61–90 | R7 only for the winning path. Mumbai is the proposed second city because the landmark set already exists. | Choose a sustained game, a paid service, both if independently viable, or a single occasional challenge. No automatic expansion. |
+| P0 · First | One self-contained Delhi G01 sample outside the app build. Three fictional messages, three pin choices per message, hints, distance, score and a spoiler-free card. | Verify a complete round without network, WebGL, tracking or map changes. Use for observed sessions and buyer demos immediately. |
+| P1 · Second | After P0, add an immutable invitation to one edition, explicit WhatsApp and copy actions, preview metadata and a map exit. Keep ordinary map startup identical. | Follow the [isolation checks](loading-and-offline.md). Never send a file URL. No public test before release approval and real preview checks. |
+| P2 · First week | Observe 12 first-time starters across three unrelated circles. Use WhatsApp as the entry channel. Assume no traffic from Settings. | Nine unaided finishes, two voluntary senders and one confirmed recipient start justify a second cohort. If only a local demo is available, forwarding remains untested. |
+| Commercial test · In parallel with P0 | Demonstrate one hosted Delhi team round to five office organisers in the same segment. Use existing meetings and A/B/C chat answers. Test one fixed quote and a dated paid commitment. | One paid booking justifies preparing a 15-minute session. Count all preparation and selling time. No platform or custom artwork before demand. Obtain outreach approval separately. |
+| P3 · Repeat | Repeat with independent groups. Change one issue per run. Use the [measurement rules](games-and-revenue.md). | After at least 100 observed starts and 100 observed finishes, require ≥70% completion and ≥15% link-action rate on their respective denominators before map integration. Report unknown outcomes separately. |
+| P4 · Conditional integration | Only after P3 and evidence of repeat demand, add one Settings entry with an independent off switch. Preserve previous preferences and default map behavior. | Require the full [review matrix](review-and-release.md). Introduce a registry only when a second approved activity needs it. |
+
+## Decisions after the pilot
+
+- Low completion → observe the first confusing tap, simplify one clue or label and repeat. Good completion but few sends → change the result or invitation. Sends without starts → test previews, old service workers and the landing path before judging the game.
+- Paid demand without forwarding → deliver the hosted round without a consumer platform. Sharing without buyers → continue only free, time-boxed tests. Neither signal after one focused retest → park the experiment.
+- Freeze G02–G10, other revenue models, new cities for play, broad vendor optimisation, daily schedules, R5 analytics and shared Settings migration. Reopen one item per review with evidence, cost, owner and rollback. No automatic 30/60/90-day expansion.
 
 ## Decisions for reviewers to record
 
 | Question | Proposed default | Evidence that would change it |
 |---|---|---|
-| How visible should Play be? | Settings lists released activities. An optional pinned shortcut is off initially. Opening an invitation once does not pin it. | Poor discovery in first-use sessions may justify a tested, fixed-size entry. No automatic pop-up. |
+| After P3, how visible should Play be? | Settings lists released activities. An optional pinned shortcut is off initially. Opening an invitation once does not pin it. | Poor discovery in first-use sessions may justify a tested, fixed-size entry. No automatic pop-up. |
 | Which takes priority, the map or a saved activity? | Normal navigation always opens the chosen map. Explicit valid invitations get a light standalone entry. | A repeat-use cohort requests a dedicated launch shortcut. Keep the normal root stable. |
 | Do we need a server for game state? | Curated static editions, local scoring and optional local saves. | A paid requirement for verified results or synchronised play needs a separate design and abuse review. |
 | What funds the work? | A host pays for a prepared experience. Free maps, standard postcards and basic play stay available. | Proven demand for a repeat order, local sponsor or optional keepsake. No paid search ranking. |

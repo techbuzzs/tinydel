@@ -2,6 +2,15 @@
 
 [Roadmap](README.md) · [Settings](settings-and-modules.md) · [Review tests](review-and-release.md)
 
+## Immediate G01 isolation gate
+
+The existing standalone sample measured 14,528 gzip bytes in one request. In 20 fresh localhost trials under the cold profile below, a scripted first answer verified on the next frame took 596 ms p50 and 621 ms p95. This is a different endpoint from map zoom. It excludes human reading and messaging latency. The 74,499-byte vendor chunk contained React, React DOM, Scheduler, Lucide and bundler helpers. The initial static graph contained no Three.js or scene code. Leave that split alone.
+
+- P0 stays outside public assets and app imports. For P1 prefer a directly served static path such as `/play/late/d01/`. The root query format in later design notes is deferred. An unlisted address is public.
+- The current worker-controlled shell returned the map for both the root query and a locally served pilot path. A test-only exclusion for `/play/` in the browser service worker restored direct access after activation and preserved offline root zoom. Also exclude the pilot from the build precache globs. Neither change alone is sufficient. Verify older controlled tabs before inviting anyone.
+- Proposed standalone limit at the same profile: one self-contained HTML response, ≤20 KiB gzip through first answer, p95 ≤1 s and p95 minus p50 ≤250 ms over 20 runs. Report every failure. Measure real WhatsApp opens separately. No optional bytes on map launch, idle, worker install or update. Do not loosen the map gates below.
+- Check [Cloudflare static asset billing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) and actual routing. No extra paid execution or hosting. Keep the pilot online-only if necessary. Retain normal offline maps. If isolation fails, withhold the link and keep the local demo.
+
 **Acceptance principle.** The same route, preferences, cache state and connection should do the same work each time. Compare the slow end of the distribution and failed attempts along with the median. A faster average cannot excuse a blank screen, background feature download or broken offline map.
 
 ## Control measurement · 31 December 2026 IST

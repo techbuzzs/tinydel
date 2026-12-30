@@ -2,6 +2,19 @@
 
 [Roadmap](README.md) · [Module contracts](settings-and-modules.md) · [Loading budgets](loading-and-offline.md) · [Activity catalogue](games-and-revenue.md)
 
+## First review · P0 to P3
+
+Use the [revised sequence](README.md). Legacy R labels describe deferred engineering work. Record the following separately from the full matrix.
+
+| Slice | Evidence required | Stop or rollback |
+|---|---|---|
+| P0 | T01, A01, English copy review, map credit, standalone offline file, no requests or personal data, no app bundle change | Withdraw the sample. No deployed state to change. |
+| P1 | L01–L06 as applicable, N01–N02, H01–H02, P01, old worker upgrade, map-only network parity and zero added cost | Disable invitations and revert only pilot routing. Retest ordinary map and saved cities. |
+| P2–P3 | Per-circle anonymous counts with missing outcomes, separate host decisions and owner hours | Repeat one correction or stop. Never infer demand from clicks alone. |
+| Hosted test | C02 with no live payment integration, owner approval for external activity | No order means no custom build. |
+
+Keep full project release checks for any public change. Record deferred Settings, metrics and commercial features as out of scope with reasons.
+
 This is a set of proposed **future acceptance tests**. None of the new settings, activities, event endpoints or commercial modules is live as a result of this roadmap. Only the control observations in the [loading document](loading-and-offline.md) describe the present experiment.
 
 ## How to review a change

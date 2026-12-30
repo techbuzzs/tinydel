@@ -2,6 +2,8 @@
 
 [Roadmap](README.md) · [Loading guarantees](loading-and-offline.md) · [Activity IDs](games-and-revenue.md) · [Test matrix](review-and-release.md)
 
+**Deferred until P4.** The standalone G01 test has no map shortcut, migration, registry or persistent preferences. Keep hints, sharing and saving user-initiated. If the pilot passes, add one Settings row first. The full design below is a reference for later approvals.
+
 **Proposed interaction.** A single Settings control belongs to TinyDel’s shell, reachable from Delhi 2D, Delhi 3D, regional maps, a direct challenge and the results screen. Reuse the existing icon language and accessible labels. A failed optional panel must leave the current screen and its navigation usable.
 
 ## First visit and returning visits

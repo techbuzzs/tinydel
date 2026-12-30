@@ -1,5 +1,7 @@
 # Change summary
 
+- 31 December 2026. Reordered the [roadmap](../roadmaps/README.md) around a zero-spend G01 pilot and repeatable loading checks.
+
 - 31 December 2026. Added the [modular TinyDel roadmap](../roadmaps/README.md) for Settings, predictable loading, optional games, sharing and revenue experiments. Includes a Delhi 2D control measurement and reviewer gates. No runtime changes.
 
 The [December expansion review](../REVIEW.md) covers the released city picker, 2D and optional 3D maps, language packs, mobile measurements and pending verification through `e493b39`.

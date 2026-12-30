@@ -2,6 +2,14 @@
 
 [Roadmap](README.md) · [Settings](settings-and-modules.md) · [Loading budgets](loading-and-offline.md) · [Review gates](review-and-release.md)
 
+**Pilot scope.** Only G01 and the hosted team offer are active proposals. The other rows are parked. The [decision sequence](README.md) takes precedence over later implementation suggestions. One fixed set is sufficient for the first test. Keep any second set for a repeat session.
+
+### Manual observation before instrumentation
+
+Record per circle only the invited count, deliberate first answers, unaided completions, link actions, voluntary confirmations of sending, confirmed recipient starts and missing outcomes. In-game hints are allowed. Count each person once per set. Never inspect private chats. Nine of twelve clears 70%. Two sends and one recipient start are directional evidence only. An action is not a confirmed send. Unknown is not zero. Do not extrapolate from respondents to all invitees.
+
+A channel tag is useful context if available. A server request can be a preview or reload, while a cached visit may generate no request. Neither establishes a completion. Keep automated events disabled. Reconsider them only when missing observations block a specific decision, with separate privacy review.
+
 **Product hypothesis.** A familiar local joke and a challenge a specific friend can answer will generate more replies and return visits than a map view alone. Test one small game first. A hosted experience can earn revenue before there is enough recurring traffic to sell exposure.
 
 ## Activity catalogue
