@@ -1,5 +1,7 @@
 # Change summary
 
+- 31 December 2026. Explicitly exclude the normalized games directory from API handling.
+
 - 31 December 2026. Added first-click game invitations and nine new activities with local settings.
 
 - 31 December 2026. Added [G01 static invitations](../../pilots/g01/README.md), isolated them from the offline map and verified both edition links.
