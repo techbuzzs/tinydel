@@ -16,6 +16,7 @@ public/data/timetables.json
 public/data/schedule/
 docs/verification/
 docs/generated/
+/docs/earn/
 docs/Z4-RELEASE.md
 deploy/z4/
 __pycache__/

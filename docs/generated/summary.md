@@ -1,5 +1,7 @@
 # Change summary
 
+- 31 December 2026. Archived TinyDel product, architecture, operating history and backlog for main.
+
 - 31 December 2026. Added a private game dashboard and two local games for each city outside Delhi.
 
 - 31 December 2026. Made the homepage Games link clickable over the map.
@@ -17,6 +19,10 @@
 - 31 December 2026. Reordered the [roadmap](../roadmaps/README.md) around a zero-spend G01 pilot and repeatable loading checks.
 
 - 31 December 2026. Added the [modular TinyDel roadmap](../roadmaps/README.md) for Settings, predictable loading, optional games, sharing and revenue experiments. Includes a Delhi 2D control measurement and reviewer gates. No runtime changes.
+
+- 19 December 2026. Added the [TinyDel handover](../START-HERE.md) and linked it from AGENTS.md.
+
+- 19 December 2026. Git now ignores local research notes under `docs/earn/`.
 
 The [December expansion review](../REVIEW.md) covers the released city picker, 2D and optional 3D maps, language packs, mobile measurements and pending verification through `e493b39`.
 

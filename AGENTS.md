@@ -1,5 +1,7 @@
 # tinydel guidance
 
+- Start with [the TinyDel handover](docs/START-HERE.md) for project history, local notes and outstanding checks.
+
 - Use only the explicitly approved solo GitHub identity. Verify the remote owner and deployment account before publishing. Keep commits local if ownership is unconfirmed.
 - Keep commits focused with Conventional Commit subjects. Add a summary entry in docs/generated/summary.md.
 - Keep credentials outside source and build output. All VITE_ values are public. Review staged paths and changes before committing.
