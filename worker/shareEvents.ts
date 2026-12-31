@@ -1,4 +1,5 @@
 import games from "../pilots/games/catalog.json";
+import { regionalGames } from "../pilots/games/regional";
 import { cities } from "../src/lib/cities";
 import { shareChannels } from "../src/lib/shareChannels";
 
@@ -37,7 +38,7 @@ export async function shareEvents(request: Request, env: ShareEnv) {
     const { game, event } = payload as Record<string, unknown>;
     const validGame = typeof game === "string" && (
       (game !== "home" && game !== "late" && Object.hasOwn(games, game)) ||
-      /^late-d0[12]$/.test(game) ||
+      regionalGames.some(entry => entry.id === game) || /^late-d0[12]$/.test(game) ||
       (game.startsWith("city-") && Object.hasOwn(cities, game.slice(5)))
     );
     if (!validGame || (event !== "played" && event !== "completed" && event !== "shared")) return end(400);

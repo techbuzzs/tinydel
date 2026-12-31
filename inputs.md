@@ -117,6 +117,8 @@ Both hostnames write to the private Cloudflare Analytics Engine dataset `miniatu
 
 ## Game statistics
 
+Open [the private game dashboard](https://tinydel.0040444.xyz/api/game-dashboard) to view counts by game and game city. Enter your Cloudflare account ID and an account-scoped Analytics Read token for each report. The token goes to the TinyDel Worker over HTTPS for the Cloudflare query. The Worker does not store it or include it in the report. City means the game’s geography. It does not represent the player’s location.
+
 Use the same account ID and Analytics Read token described above. Run `node scripts/share-report.mjs 7 --games` to see played, completed and shared counts across both hostnames. G01 editions are listed separately. A missing game has no recorded events in the selected window.
 
 Played means a first game interaction. Completed means reaching the result screen. Shared means tapping WhatsApp or successfully copying a challenge. WhatsApp delivery and unique players are unavailable. Counts are best-effort browser events, deduplicated per page load and event type. Reloading to replay starts a new run. The older games have no historical counts before release. No identifiers, scores, names or answer data are stored. Existing Cloudflare origin and rate checks apply.

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
+import { regionalGames } from "./pilots/games/regional";
 import { cities, cityPackPath, isPickerOnlyCity } from "./src/lib/cities";
 
 const starterTiles: string[] = JSON.parse(
@@ -50,12 +51,14 @@ export default defineConfig({
         const catalog = JSON.parse(readFileSync(new URL("./pilots/games/catalog.json", import.meta.url), "utf8")) as Record<string, string>;
         const cityData = Object.entries(cities);
         for (const [city, entry] of cityData) catalog["city-" + city] = entry.name + " landmark quiz";
+        for (const game of regionalGames) catalog[game.id] = game.title;
         for (const [id, title] of Object.entries(catalog)) {
           if (id === "late") continue;
           const folder = "api/play/" + (id === "home" ? "" : id + "/");
           const source = hub.replace("/* GAME_EVENTS */", () => tracking)
             .replaceAll("__TITLE__", title).replaceAll("__PATH__", folder)
             .replace("__CITIES__", () => JSON.stringify(cities))
+            .replace("__REGIONAL__", () => JSON.stringify(regionalGames.find(game => game.id === id)?.deck ?? null))
             .replace("__GAMES__", JSON.stringify(catalog)).replace("__MAP__", map);
           this.emitFile({type:"asset", fileName: folder + "index.html", source});
           this.emitFile({type:"asset", fileName: folder.slice(4) + "index.html", source});

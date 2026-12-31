@@ -17,7 +17,8 @@ try {
  });
  await go("/play/");
  const urls=await page.locator("#list a").evaluateAll(as=>as.map(a=>a.pathname));
- assert.equal(urls.length,23);
+ assert.equal(urls.length,47);
+ assert.equal(urls.filter(path=>/\/(?:route|trail)-/.test(path)).length,24);
  assert.equal(urls.filter(path=>path.includes("/city-")).length,13);
  await page.click("summary");
  await page.locator("input").first().uncheck();

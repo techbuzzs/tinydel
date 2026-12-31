@@ -2,6 +2,7 @@ import telemetry from "../../worker/index";
 import { isPickerOnlyCity } from "../../src/lib/cities";
 import { contact, type ContactEnv } from "../../worker/contact";
 import { shareEvents, type ShareEnv } from "../../worker/shareEvents";
+import { gameDashboard } from "../../worker/gameDashboard";
 import { withSharePreview } from "../../worker/sharePreview";
 export { FlightSnapshot } from "../../worker/index";
 
@@ -36,6 +37,7 @@ export default {
     if ((url.pathname === "/" || url.pathname === "/index.html") && isPickerOnlyCity(url.searchParams.get("city"))) {
       return Response.redirect(new URL("/#", url.origin), 302);
     }
+    if (url.pathname === "/api/game-dashboard") return gameDashboard(request, env);
     if (url.pathname === "/api/contact") return contact(request, env);
     if (["/api/share-events", "/api/game-events"].includes(url.pathname)) return shareEvents(request, env);
     if (apiPaths.has(url.pathname)) {

@@ -60,6 +60,7 @@ textarea{width:100%;height:110px;font:inherit}
 /* GAME_EVENTS */
 const games=__GAMES__;
 const cities=__CITIES__;
+const regionalDeck=__REGIONAL__;
 const mode="__PATH__".split("/")[2]||"home";
 const base="/play/";
 const stage=document.querySelector("#stage"), statusLine=document.querySelector("#status");
@@ -226,6 +227,7 @@ if(mode.startsWith("city-")){
   ["Where would you look for "+landmark+"?",city.name,neighbors[4].name,neighbors[5].name,landmark+" · "+city.name]
  ];
 }
+if(regionalDeck)decks[mode]=regionalDeck;
 function round(n=0){
  const deck=decks[mode],count=deck?.length||3,duel=mode==="duel";
  if(n===count){

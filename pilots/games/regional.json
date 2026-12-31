@@ -1,0 +1,98 @@
+{
+  "mumbai": [
+    "Marine Drive",
+    "Which seafront promenade curves around Back Bay?",
+    "Churchgate",
+    "Which Western Line terminus is near the Oval Maidan?",
+    "Elephanta Caves",
+    "Which island attraction can you reach by ferry from the Gateway?"
+  ],
+  "pune": [
+    "Aga Khan Palace",
+    "Which palace is associated with Gandhi’s wartime detention?",
+    "Shivajinagar",
+    "Which station lies between Khadki and Pune Junction?",
+    "Parvati Hill",
+    "Which hill gives its name to a hilltop temple complex?"
+  ],
+  "kolkata": [
+    "Indian Museum",
+    "Which museum stands on Jawaharlal Nehru Road?",
+    "Esplanade",
+    "Which Metro interchange is near the Maidan’s northern edge?",
+    "Prinsep Ghat",
+    "Which ghat sits near Vidyasagar Setu?"
+  ],
+  "bhubaneswar": [
+    "Udayagiri Caves",
+    "Which caves face Khandagiri hill?",
+    "Bhubaneswar New",
+    "Which station serving the city has New in its name?",
+    "Nandankanan",
+    "Which zoological park lies beside Kanjia Lake?"
+  ],
+  "chennai": [
+    "Marina Beach",
+    "Which beach lies east of the University of Madras’s Chepauk campus?",
+    "Chennai Egmore",
+    "Which mainline terminus sits on Gandhi Irwin Road?",
+    "Fort St George",
+    "Which fort houses the Tamil Nadu Legislative Assembly?"
+  ],
+  "bengaluru": [
+    "Lalbagh",
+    "Which botanical garden contains the Glass House?",
+    "Majestic",
+    "Which Namma Metro interchange connects the Purple and Green lines?",
+    "Cubbon Park",
+    "Which park is next to the Karnataka High Court?"
+  ],
+  "patna": [
+    "Gandhi Maidan",
+    "Which large ground lies close to Golghar?",
+    "Patna Junction",
+    "Which central railway station stands near Mahavir Mandir?",
+    "Takht Sri Patna Sahib",
+    "Which site marks the birthplace of Guru Gobind Singh?"
+  ],
+  "gaya": [
+    "Vishnupad Temple",
+    "Which temple stands near the Falgu River in Gaya city?",
+    "Gaya Junction",
+    "Which railway junction serves Gaya city?",
+    "Dungeshwari Hills",
+    "Which hills near Bodh Gaya are known for meditation caves?"
+  ],
+  "indore": [
+    "Lal Bagh Palace",
+    "Which palace sits near the Khan River in southwest central Indore?",
+    "Indore Junction",
+    "Which main railway station is close to Chhoti Gwaltoli?",
+    "Sarafa Bazaar",
+    "Which jewellery market is known for its evening food stalls?"
+  ],
+  "howrah": [
+    "Belur Math",
+    "Which riverside complex is headquarters of the Ramakrishna Math and Mission?",
+    "Howrah Maidan",
+    "Which East–West Metro station lies farther west from the Hooghly than Howrah station?",
+    "Botanic Garden",
+    "Which garden in Shibpur is home to the Great Banyan?"
+  ],
+  "secunderabad": [
+    "Hussain Sagar",
+    "Which lake lies southwest of Secunderabad Junction?",
+    "Secunderabad East",
+    "Which Blue Line Metro station is near the east side of the main railway station?",
+    "Secunderabad Clock Tower",
+    "Which landmark near SD Road was built to mark Queen Victoria’s Diamond Jubilee?"
+  ],
+  "hyderabad": [
+    "Golconda Fort",
+    "Which fort is west of the Charminar?",
+    "MGBS",
+    "Which Metro interchange adjoins the Mahatma Gandhi Bus Station?",
+    "Salar Jung Museum",
+    "Which museum stands near the south bank of the Musi?"
+  ]
+}

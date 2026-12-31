@@ -1,5 +1,7 @@
 # Change summary
 
+- 31 December 2026. Added a private game dashboard and two local games for each city outside Delhi.
+
 - 31 December 2026. Made the homepage Games link clickable over the map.
 
 - 31 December 2026. Added the homepage games link, city landmark quizzes and private game statistics.
