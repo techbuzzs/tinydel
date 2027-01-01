@@ -1,0 +1,41 @@
+name: Validate TinyDel
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: node scripts/verify-worker.mjs
+      - name: Check production PWA
+        run: |
+          test -s dist/manifest.webmanifest
+          test -s dist/sw.js
+          test -z "$(find dist -name '*.map' -print -quit)"
+          if grep -Eq '"(/?api/)?play/' dist/sw.js; then
+            echo "Game routes must stay out of the service worker precache"
+            exit 1
+          fi
+      - name: Test game routes
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4271 --strictPort &
+          for attempt in {1..30}; do
+            if curl -fsS http://127.0.0.1:4271/ >/dev/null; then break; fi
+            sleep 1
+          done
+          node scripts/verify-g01.mjs
+          node scripts/verify-games.mjs

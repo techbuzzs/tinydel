@@ -1,5 +1,7 @@
 # Change summary
 
+- 1 January 2027. Unified map canonical URLs across both public domains, kept the manual share link in sync with note edits, and added PR validation for the Worker, PWA, and games.
+
 - 31 December 2026. Archived TinyDel product, architecture, operating history and backlog for main.
 
 - 31 December 2026. Added a private game dashboard and two local games for each city outside Delhi.

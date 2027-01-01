@@ -6,6 +6,20 @@ import { predictedFlightDistance } from "../src/lib/flightReports.ts";
 import { delhiAirports } from "../src/data/delhiAirports.ts";
 const { transit_realtime } = bindings;
 
+const previewBundle = await build({ entryPoints: ["worker/sharePreview.ts"], bundle: true, write: false, format: "esm" });
+const { withSharePreview } = await import(`data:text/javascript;base64,${Buffer.from(previewBundle.outputFiles[0].text).toString("base64")}`);
+for (const host of ["tinydel.0040444.xyz", "tinydel.004044.xyz"]) {
+  const url = new URL(`https://${host}/?city=pune&via=copy#note=private`);
+  const shell = new Response("<!-- share-preview:start -->old<!-- share-preview:end -->", {
+    headers: { "Content-Type": "text/html" },
+  });
+  const html = await (await withSharePreview(url, shell, false)).text();
+  const canonical = "https://tinydel.0040444.xyz/?city=pune";
+  assert.ok(html.includes(`<link rel="canonical" href="${canonical}">`));
+  assert.ok(html.includes(`<meta property="og:url" content="${canonical}">`));
+  assert.ok(!html.includes("via=copy") && !html.includes("note=private"));
+}
+
 const formUrl = "https://tinydel.0040444.xyz/api/contact";
 const formOrigin = new URL(formUrl).origin;
 const draft = { from: "rider@example.com", subject: "Metro platform", message: "Please check the station pin." };
