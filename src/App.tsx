@@ -66,6 +66,7 @@ function initialMode(key: string, fallback: DownloadMode): DownloadMode {
 export default function App() {
   const { t } = useLocale();
   const [{ city, starter }, setDestination] = useState<{ city: CityId; starter?: Promise<CityPack> }>(() => ({ city: cityFromUrl() }));
+  const openingRequest = useRef<AbortController | null>(null);
   const [delhi3D, setDelhi3D] = useState(() => new URLSearchParams(location.hash.slice(1)).has("v"));
   const [globalMode, setGlobalMode] = useState(() => initialMode(preference, "automatic"));
   const [regionalModes, setRegionalModes] = useState(() => Object.fromEntries(
@@ -82,10 +83,13 @@ export default function App() {
   const updateDetail = useCallback((state: DetailState) => setDetailStates((saved) => ({ ...saved, [city]: state })), [city]);
   const state = detailStates[city] ?? "idle";
 
+  useEffect(() => () => openingRequest.current?.abort(), []);
+
   useEffect(() => {
     const update = () => {
       const next = cityFromUrl();
       if (next === city) return;
+      openingRequest.current?.abort();
       setDetailStates((saved) => saved[city] === "loading" ? { ...saved, [city]: "idle" } : saved);
       setReadyCity(undefined);
       setRequested(undefined);
@@ -147,9 +151,17 @@ export default function App() {
 
   function choose(next: CityId) {
     if (next === city) return;
+    openingRequest.current?.abort();
     // Start the selected map while its renderer mounts.
-    const nextStarter = next === "delhi" ? undefined : loadCityPack(next, "starter").then(({ data }) => data);
-    void nextStarter?.catch(() => undefined);
+    let nextStarter: Promise<CityPack> | undefined;
+    if (next !== "delhi") {
+      const controller = new AbortController();
+      openingRequest.current = controller;
+      nextStarter = loadCityPack(next, "starter", controller.signal).then(({ data }) => data).finally(() => {
+        if (openingRequest.current === controller) openingRequest.current = null;
+      });
+      void nextStarter.catch(() => undefined);
+    }
     const url = new URL(location.href);
     if (next === "delhi" || isPickerOnlyCity(next)) url.searchParams.delete("city");
     else url.searchParams.set("city", next);
