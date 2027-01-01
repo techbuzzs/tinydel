@@ -1,6 +1,6 @@
 import { useLocale } from "../lib/locale";
 import { Camera, Clipboard, Linkedin, MessageCircle, Send, Share2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Modal } from "./SupportModal";
 import { cities, type CityId } from "../lib/cities";
 import { trackShare } from "../lib/shareAnalytics";
@@ -28,6 +28,10 @@ export function ShareView({ city, note, setNote, makeUrl, savePostcard, close }:
   const { t } = useLocale();
   const [status, setStatus] = useState("");
   const [showManualLink, setShowManualLink] = useState(false);
+  const manualInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (showManualLink) manualInput.current?.focus();
+  }, [showManualLink]);
   const title = t("{city} in Miniature", { city: t(cities[city].name) });
   const text = note.trim() || t("Explore {title}", { title });
   function link(channel: ShareChannel) {
@@ -89,7 +93,7 @@ export function ShareView({ city, note, setNote, makeUrl, savePostcard, close }:
         } catch { setStatus("Could not save the postcard"); }
       }}><Camera size={16} aria-hidden="true" />{t("PNG postcard")}</button>
     </div>
-    {showManualLink && <input className="share-manual-link" readOnly value={link("copy")} aria-label={t("View link")} onFocus={(event) => event.target.select()} />}
+    {showManualLink && <input ref={manualInput} className="share-manual-link" readOnly value={link("copy")} aria-label={t("View link")} onFocus={(event) => event.target.select()} />}
     {status && <p role="status">{t(status)}</p>}
   </Modal>;
 }

@@ -48,3 +48,4 @@ jobs:
           curl -fsS --max-time 2 http://127.0.0.1:4271/play/ >/dev/null
           node scripts/verify-g01.mjs
           node scripts/verify-games.mjs
+          node scripts/verify-share.mjs

@@ -1,5 +1,5 @@
 import { useLocale } from "../lib/locale";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { Heart, QrCode, X } from "lucide-react";
 import { APP_CONFIG, CONTACT, httpsUrl } from "../lib/appConfig";
@@ -15,6 +15,7 @@ export function Modal({
 }) {
   const { t } = useLocale();
   const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     if (dialog.current && !dialog.current.open) dialog.current.showModal();
   }, []);
@@ -24,10 +25,10 @@ export function Modal({
       className="modal ui-card"
       ref={dialog}
       onClose={onClose}
-      aria-labelledby="modal-title"
+      aria-labelledby={titleId}
     >
       <div className="modal__heading">
-        <h2 id="modal-title">{title}</h2>
+        <h2 id={titleId}>{title}</h2>
         <button
           type="button"
           className="icon-button"

@@ -1,5 +1,7 @@
 # Change summary
 
+- 1 January 2027. Focused and selected the manual share link on clipboard denial, gave dialogs distinct accessible labels, and added a keyboard regression check.
+
 - 1 January 2027. Added a generated sitemap and crawler discovery for canonical maps, guides, contact and the game hub.
 
 - 1 January 2027. Made the CI game checks stop promptly when the production preview exits or never becomes ready.
