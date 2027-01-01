@@ -11,6 +11,7 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,9 +34,16 @@ jobs:
       - name: Test game routes
         run: |
           npm run preview -- --host 127.0.0.1 --port 4271 --strictPort &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
           for attempt in {1..30}; do
-            if curl -fsS http://127.0.0.1:4271/ >/dev/null; then break; fi
+            if ! kill -0 "$preview_pid" 2>/dev/null; then
+              echo "Vite preview exited before serving the games"
+              exit 1
+            fi
+            if curl -fs --max-time 2 http://127.0.0.1:4271/play/ >/dev/null; then break; fi
             sleep 1
           done
+          curl -fsS --max-time 2 http://127.0.0.1:4271/play/ >/dev/null
           node scripts/verify-g01.mjs
           node scripts/verify-games.mjs
