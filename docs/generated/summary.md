@@ -1,5 +1,7 @@
 # Change summary
 
+- 1 January 2027. Added a generated sitemap and crawler discovery for canonical maps, guides, contact and the game hub.
+
 - 1 January 2027. Made the CI game checks stop promptly when the production preview exits or never becomes ready.
 
 - 1 January 2027. Unified map canonical URLs across both public domains, kept the manual share link in sync with note edits, and added PR validation for the Worker, PWA, and games.

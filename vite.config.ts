@@ -22,6 +22,30 @@ export default defineConfig({
   },
   plugins: [
     {
+      name: "tinydel-search-discovery",
+      apply: "build",
+      generateBundle() {
+        const origin = "https://tinydel.0040444.xyz";
+        const pages = ["/", "/blog/", "/contact/", "/api/play/"];
+        for (const city of Object.keys(cities)) {
+          if (city !== "delhi" && !isPickerOnlyCity(city)) {
+            pages.push(`/?city=${city}`);
+          }
+        }
+        const entries = pages.map((path) => `  <url><loc>${origin}${path}</loc></url>`).join("\n");
+        this.emitFile({
+          type: "asset",
+          fileName: "sitemap.xml",
+          source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`,
+        });
+        this.emitFile({
+          type: "asset",
+          fileName: "robots.txt",
+          source: `User-agent: *\nSitemap: ${origin}/sitemap.xml\n`,
+        });
+      },
+    },
+    {
       name: "tinydel-static-late-editions",
       apply: "build",
       generateBundle() {
