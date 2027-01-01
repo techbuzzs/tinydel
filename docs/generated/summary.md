@@ -1,5 +1,7 @@
 # Change summary
 
+- 1 January 2027. Added the Q1 audit, ranked engineering backlog and growth experiment roadmap.
+
 - 1 January 2027. Cancelled unfinished city starter fetches on another selection or browser navigation so they do not compete with the next map.
 
 - 1 January 2027. Focused and selected the manual share link on clipboard denial, gave dialogs distinct accessible labels, and added a keyboard regression check.
