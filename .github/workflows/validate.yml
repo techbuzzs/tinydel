@@ -32,7 +32,7 @@ jobs:
             echo "Game routes must stay out of the service worker precache"
             exit 1
           fi
-      - name: Test game routes
+      - name: Test browser routes
         run: |
           npm run preview -- --host 127.0.0.1 --port 4271 --strictPort &
           preview_pid=$!
@@ -50,3 +50,4 @@ jobs:
           node scripts/verify-games.mjs
           node scripts/verify-share.mjs
           node scripts/verify-city-navigation.mjs
+          node scripts/verify-discovery-navigation.mjs

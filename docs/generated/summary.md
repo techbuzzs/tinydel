@@ -1,5 +1,7 @@
 # Change summary
 
+- 1 January 2027. Scoped the service worker's map shell to map entries and added browser checks for discovery files and offline reopening.
+
 - 1 January 2027. Added the Q1 audit, ranked engineering backlog and growth experiment roadmap.
 
 - 1 January 2027. Cancelled unfinished city starter fetches on another selection or browser navigation so they do not compete with the next map.
