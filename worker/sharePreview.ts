@@ -16,7 +16,7 @@ export async function withSharePreview(url: URL, asset: Response, restricted: bo
   const description = city === "delhi"
     ? "Explore Delhi NCR in miniature, from the Yamuna to the runways at IGI."
     : `Explore ${name} in miniature, from its streets and waterways to ${landmark}.`;
-  const canonical = new URL("/", url.origin);
+  const canonical = new URL("https://tinydel.0040444.xyz/");
   if (city !== "delhi") canonical.searchParams.set("city", city);
   const image = new URL(`/social/${city}-v1.jpg`, url.origin);
   const alt = `Illustrated map of ${name} in Miniature`;

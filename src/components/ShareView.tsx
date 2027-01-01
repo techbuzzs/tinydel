@@ -27,7 +27,7 @@ export function ShareView({ city, note, setNote, makeUrl, savePostcard, close }:
 }) {
   const { t } = useLocale();
   const [status, setStatus] = useState("");
-  const [manualLink, setManualLink] = useState("");
+  const [showManualLink, setShowManualLink] = useState(false);
   const title = t("{city} in Miniature", { city: t(cities[city].name) });
   const text = note.trim() || t("Explore {title}", { title });
   function link(channel: ShareChannel) {
@@ -51,9 +51,10 @@ export function ShareView({ city, note, setNote, makeUrl, savePostcard, close }:
     try {
       await navigator.clipboard.writeText(url);
       trackShare(city, "copy", "action");
+      setShowManualLink(false);
       setStatus("View link copied");
     } catch {
-      setManualLink(url);
+      setShowManualLink(true);
       setStatus("Select and copy this link.");
     }
   }
@@ -88,7 +89,7 @@ export function ShareView({ city, note, setNote, makeUrl, savePostcard, close }:
         } catch { setStatus("Could not save the postcard"); }
       }}><Camera size={16} aria-hidden="true" />{t("PNG postcard")}</button>
     </div>
-    {manualLink && <input className="share-manual-link" readOnly value={manualLink} aria-label={t("View link")} onFocus={(event) => event.target.select()} />}
+    {showManualLink && <input className="share-manual-link" readOnly value={link("copy")} aria-label={t("View link")} onFocus={(event) => event.target.select()} />}
     {status && <p role="status">{t(status)}</p>}
   </Modal>;
 }
