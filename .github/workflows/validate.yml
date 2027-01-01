@@ -49,3 +49,4 @@ jobs:
           node scripts/verify-g01.mjs
           node scripts/verify-games.mjs
           node scripts/verify-share.mjs
+          node scripts/verify-city-navigation.mjs
