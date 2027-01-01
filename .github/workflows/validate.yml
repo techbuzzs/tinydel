@@ -22,6 +22,7 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: node scripts/verify-worker.mjs
+      - run: node scripts/verify-discovery.mjs
       - name: Check production PWA
         run: |
           test -s dist/manifest.webmanifest
